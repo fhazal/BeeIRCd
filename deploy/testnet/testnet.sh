@@ -52,6 +52,7 @@ enabled = $3
 database = "/data/services.db"
 admin = "ztnadmin"
 reg_delay = "0s"
+reg_interval = "0s"
 force_email = false
 
 [limits]

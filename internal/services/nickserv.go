@@ -29,7 +29,7 @@ var nickServAliases = map[string]string{
 func nickServCommands() map[string]svcCmd {
 	return map[string]svcCmd{
 		"REGISTER": {"REGISTER <password> [email]", "register the nick you are using",
-			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password.\nExample: /ns register honeypot42 bee@example.org", nsRegister},
+			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password. You must be online a little while first (reg_delay), and one\nconnection or IP waits between two REGISTERs (reg_interval; 30 s each).\nExample: /ns register honeypot42 bee@example.org", nsRegister},
 		"IDENTIFY": {"IDENTIFY [account] <password>", "prove the nick is yours",
 			"Identifies you to your account. Give an account to identify to it while\nusing another nick.\nExample: /ns identify honeypot42", nsIdentify},
 		"LOGOUT": {"LOGOUT", "stop being identified",
@@ -131,6 +131,10 @@ func nsRegister(s *Services, c *Client, args []string) {
 		s.ns(c, "You must have been using this nick for at least %d seconds to register.", int(d.Seconds()))
 		return
 	}
+	if w := s.regWait(c); w > 0 {
+		s.ns(c, "Please wait %d seconds before using the %s command again.", regWaitSeconds(w), "REGISTER")
+		return
+	}
 	if a, err := s.store.AccountByNick(u.Nick); err != nil {
 		s.dbErr(c, s.nickServ, err)
 		return
@@ -191,6 +195,7 @@ func nsRegister(s *Services, c *Client, args []string) {
 			s.store.SaveAccount(a)
 		}
 		s.log.Printf("registered nick %s (%s)", nick, c.ip)
+		s.noteRegister(c)
 		s.ns(c, "%s is now registered to you. Keep your password safe: you need it to identify.", nick)
 		c.cmdName = cmd
 		s.nsLogCmd(c, "to register %s (email: %s)", nick, orNone(email))

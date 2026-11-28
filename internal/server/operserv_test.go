@@ -57,6 +57,7 @@ database = "services.db"
 admin = "Boss"
 admin_hosts = ["*@127.0.0.1"]
 reg_delay = "0s"
+reg_interval = "0s"
 force_email = false
 memo_send_delay = "0s"
 # AKILL reasons as typed; TestAkillOperAndID turns these on

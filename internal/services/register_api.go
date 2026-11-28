@@ -62,6 +62,10 @@ func (s *Services) RegisterAccount(uid, account, email, pw string, done func(Reg
 		fail("TEMPORARILY_UNAVAILABLE", "You must have been using this nick for at least "+strconv.Itoa(int(d.Seconds()))+" seconds to register")
 		return
 	}
+	if w := s.regWait(c); w > 0 {
+		fail("TEMPORARILY_UNAVAILABLE", "Please wait "+strconv.Itoa(regWaitSeconds(w))+" seconds before registering again")
+		return
+	}
 	if a, err := s.store.AccountByNick(u.Nick); err != nil {
 		fail("TEMPORARILY_UNAVAILABLE", "Something went wrong on the server")
 		return
@@ -129,6 +133,7 @@ func (s *Services) RegisterAccount(uid, account, email, pw string, done func(Reg
 			s.store.SaveAccount(a)
 		}
 		s.log.Printf("registered nick %s (%s)", nick, c.ip)
+		s.noteRegister(c)
 		c.cmdName = "REGISTER"
 		s.nsLogCmd(c, "to register %s (email: %s)", nick, orNone(email))
 		s.login(c, a)

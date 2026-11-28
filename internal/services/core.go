@@ -165,6 +165,7 @@ type Services struct {
 	holds          map[string]nickHold              // nicks held after a Guest rename, by folded nick (hold.go)
 	holdHook       func()                           // see OnNickHolds
 	sessionHits    map[string]int                   // session limit refusals by IP while it has connections (max_session_kill)
+	lastReg        map[string]time.Time             // last REGISTER by IP (or UID without one), for reg_interval
 	banRegexps     map[string]*regexp.Regexp        // compiled SNLINE /regex/ masks
 	news           []store.News
 	sessionExcepts []store.SessionExcept
@@ -256,6 +257,7 @@ func New(host Host, cfg *config.Config, logger *log.Logger, net *state.Network, 
 		hitCaps:     make(map[string]*hitCap),
 		holds:       make(map[string]nickHold),
 		sessionHits: make(map[string]int),
+		lastReg:     make(map[string]time.Time),
 	}
 	if err := s.loadOperData(); err != nil {
 		return nil, err
@@ -468,6 +470,7 @@ func (s *Services) Expire(now time.Time) {
 	s.expireBans(now)
 	s.expireSpamFilters(now)
 	s.expireSeen(now)
+	s.expireLastReg(now)
 	s.liveIgnores()
 	s.Flush()
 }

@@ -19,8 +19,8 @@ func (lc *liveCheck) bots() {
 	a.clear()
 	b.clear()
 	a.send("NS REGISTER " + PW + " zt6a@example.org")
-	if a.wait("at least 30 seconds", 3*time.Second) != "" {
-		println("waiting out reg_delay (30 s)...")
+	if a.wait("at least 30 seconds|REGISTER command again", 3*time.Second) != "" {
+		println("waiting out reg_delay / reg_interval (30 s)...")
 		time.Sleep(31 * time.Second)
 		a.send("NS REGISTER " + PW + " zt6a@example.org")
 	}

@@ -1534,7 +1534,8 @@ difference is a warning to opers, not a refusal.
 | `session_autokill_expiry` | `30m` | How long that AKILL lasts (Anope's `sessionautokillexpiry`) |
 | `guest_prefix` | `"Guest"` | Start of the nick given to people who didn't identify |
 | `max_logins` | `10` | Connections identified to one account at once |
-| `reg_delay` | `30s` | Time online before `REGISTER` works (`0s` off) |
+| `reg_delay` | `30s` | Time online (on the nick) before `REGISTER` works, Anope's `nickregdelay` (`0s` off; opers don't wait) |
+| `reg_interval` | `30s` | Time one connection or IP waits between two `REGISTER`s, also from a new connection (Anope's `regdelay`; `0s` off; opers don't wait). Also for the `draft/account-registration` REGISTER |
 | `cert_max` | `5` | Certificate fingerprints per account |
 | `ajoin_max` | `10` | Auto-join list length |
 | `list_max` | `50` | Entries NickServ `LIST` shows |

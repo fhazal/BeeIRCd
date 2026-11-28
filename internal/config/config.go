@@ -636,8 +636,12 @@ type Services struct {
 	// at once (Anope's maxlogins, 10).
 	MaxLogins int `toml:"max_logins"`
 	// RegDelay is how long someone must be connected before REGISTER works
-	// (Anope's regdelay, 30 s). "0s" switches it off.
+	// (Anope's nickregdelay; 30 s here). "0s" switches it off.
 	RegDelay *Duration `toml:"reg_delay"`
+	// RegInterval is how long one connection or IP waits between two
+	// REGISTERs (Anope's regdelay, 30 s; opers don't wait). "0s" switches
+	// it off. reg_delay above is Anope's nickregdelay.
+	RegInterval *Duration `toml:"reg_interval"`
 	// CertMax is how many certificate fingerprints one account may keep
 	// (ns_cert max, 5).
 	CertMax int `toml:"cert_max"`
@@ -734,6 +738,14 @@ func (s Services) ReleaseTimeoutOr() time.Duration {
 		return time.Minute
 	}
 	return s.ReleaseTimeout.Duration
+}
+
+// RegIntervalOr is reg_interval with its default (30 s).
+func (s Services) RegIntervalOr() time.Duration {
+	if s.RegInterval == nil {
+		return 30 * time.Second
+	}
+	return s.RegInterval.Duration
 }
 
 // RegDelayOr is reg_delay with its default (30 s).

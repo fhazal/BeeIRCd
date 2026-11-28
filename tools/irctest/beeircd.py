@@ -53,6 +53,7 @@ database = "services.db"
 admin = "operuser"
 admin_password = "{admin_hash}"
 reg_delay = "0s"
+reg_interval = "0s"
 force_email = false
 """
 

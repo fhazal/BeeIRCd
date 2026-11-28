@@ -16,8 +16,8 @@ func (lc *liveCheck) core() {
 	c, d := lc.connect("zt9c", ""), lc.connect("zt9d", "")
 	for _, x := range []*client{a, b, c} {
 		x.send("NS REGISTER " + PW + " " + x.nick + "@example.org")
-		if x.wait("at least 30 seconds", 3*time.Second) != "" {
-			println("waiting out reg_delay (30 s)...")
+		if x.wait("at least 30 seconds|REGISTER command again", 3*time.Second) != "" {
+			println("waiting out reg_delay / reg_interval (30 s)...")
 			lc.check("REGISTER waits for reg_delay", true)
 			time.Sleep(31 * time.Second)
 			x.send("NS REGISTER " + PW + " " + x.nick + "@example.org")

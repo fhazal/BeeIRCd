@@ -11,6 +11,7 @@ import (
 
 	"github.com/fhazal/beeircd/internal/config"
 	"github.com/fhazal/beeircd/internal/passwd"
+	"github.com/fhazal/beeircd/internal/store"
 )
 
 const pw = "honeypot42"
@@ -590,4 +591,27 @@ func TestSessionAutokill(t *testing.T) {
 	if len(bans) != 1 || bans[0] != "*@127.0.0.1 OperServ" {
 		t.Fatalf("AKILLs for 30 minutes: %q", bans)
 	}
+}
+
+// reg_interval (Anope's regdelay): one IP waits between two REGISTERs,
+// also on a new connection; opers don't.
+func TestRegInterval(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		draftsOn(c)
+		c.Services.RegInterval = &config.Duration{Duration: time.Minute}
+	})
+	registered(t, s, "Bee")
+	two := login(t, s, "Wasp")
+	two.send("NS REGISTER " + pw)
+	if l := two.expect(nsLine("Wasp", "Please wait ")); !strings.Contains(l, " seconds before using the REGISTER command again.") {
+		t.Errorf("got %q", l)
+	}
+	two.send("CAP REQ " + accountRegCap)
+	two.expect(" ACK ")
+	two.send("REGISTER * * " + pw) // draft/account-registration has the same wait
+	two.expect("FAIL REGISTER TEMPORARILY_UNAVAILABLE Wasp :Please wait ")
+	s.onLoop(func() { s.operUp(s.clients[s.net.UserByNick("Wasp").UID], &store.Oper{Class: "netadmin"}) })
+	two.expect(" 381 Wasp ")
+	two.send("NS REGISTER " + pw)
+	two.expect(nsLine("Wasp", "Wasp is now registered to you."))
 }

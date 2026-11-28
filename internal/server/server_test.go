@@ -53,7 +53,7 @@ func testServerWith(t *testing.T, tweak func(*config.Config), setup func(*Server
 		Cloak:  config.Cloak{Enabled: &off, Secret: "0123456789abcdef-test"},
 		Limits: config.Limits{FloodBurst: 10000, FloodRate: 10000, SessionLimit: 1000},
 		// AKILL reasons as typed (akill_add_oper, akill_ids off): TestAkillOperAndID turns them on.
-		Services: config.Services{Database: filepath.Join(dir, "services.db"), RegDelay: &config.Duration{}, ForceEmail: &off, MemoSendDelay: &config.Duration{},
+		Services: config.Services{Database: filepath.Join(dir, "services.db"), RegDelay: &config.Duration{}, RegInterval: &config.Duration{}, ForceEmail: &off, MemoSendDelay: &config.Duration{},
 			AkillAddOper: &off, AkillIDs: &off},
 		Update: config.Update{Check: &off},
 		GeoIP:  config.GeoIP{Enabled: &off},
