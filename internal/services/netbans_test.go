@@ -1,6 +1,7 @@
 package services
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/fhazal/beeircd/internal/store"
@@ -48,5 +49,45 @@ func TestZlineOneForm(t *testing.T) {
 	}
 	if got, p := svc.BanDelVia("Boss", "panel", store.BanZline, "2001:db8:0:0:0:0:0:1"); p != "" || got != "2001:db8:0:0:0:0:0:1" {
 		t.Errorf("panel DEL of the old full form = %q, %q", got, p)
+	}
+}
+
+// akill_add_oper and akill_ids: "[oper] reason [#ID]" within 200
+// characters, each ID new; JSON-RPC bans keep the reason as given.
+func TestAkillReasonAndID(t *testing.T) {
+	svc, _ := newServices(t)
+	r := svc.akillReason("Ann", "spam")
+	id := banID(r)
+	if len(id) != 6 || r != "[Ann] spam [#"+id+"]" {
+		t.Fatalf("reason %q, id %q", r, id)
+	}
+	if got := idArg("#" + strings.ToLower(id)); got != id {
+		t.Errorf("idArg = %q", got)
+	}
+	if idArg("[#"+id+"]") != id || idArg("*@host") != "" || idArg("#") != "" || idArg("#a.b") != "" {
+		t.Error("idArg takes the wrong things")
+	}
+	if long := svc.akillReason("Ann", strings.Repeat("x", 300)); len(long) != 200 || banID(long) == "" {
+		t.Errorf("long reason: %d chars, %q", len(long), long[len(long)-12:])
+	}
+	if r := svc.akillReason("", "flood"); !strings.HasPrefix(r, "flood [#") {
+		t.Errorf("no oper: %q", r)
+	}
+	off := false
+	svc.cfg.Services.AkillAddOper, svc.cfg.Services.AkillIDs = &off, &off
+	if r := svc.akillReason("Ann", "spam"); r != "spam" {
+		t.Errorf("both off: %q", r)
+	}
+	if _, _, problem := svc.BanVia("tool", "RPC", "akill", "*@rpc.example", "as given", 0); problem != "" {
+		t.Fatal(problem)
+	}
+	svc.cfg.Services.AkillAddOper, svc.cfg.Services.AkillIDs = nil, nil
+	if _, _, problem := svc.BanVia("tool", "RPC", "akill", "*@rpc2.example", "as given", 0); problem != "" {
+		t.Fatal(problem)
+	}
+	for _, b := range svc.liveAkills() {
+		if b.Reason != "as given" {
+			t.Errorf("RPC ban reason %q", b.Reason)
+		}
 	}
 }

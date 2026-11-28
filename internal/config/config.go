@@ -583,6 +583,13 @@ type Services struct {
 	// without +expiry lasts (Anope's autokillexpiry etc., 30 days). +0
 	// keeps one until removed.
 	BanExpiry Duration `toml:"ban_expiry"`
+	// AkillAddOper puts the oper's nick in front of an AKILL reason, like
+	// "[ann] spam" (Anope's addakiller, on). See AkillAddOperOn.
+	AkillAddOper *bool `toml:"akill_add_oper"`
+	// AkillIDs gives each new AKILL a short ID at the end of its reason,
+	// like "[#K7Q2MX]", that AKILL DEL takes (Anope's akillids, on). See
+	// AkillIDsOn.
+	AkillIDs *bool `toml:"akill_ids"`
 	// GuestPrefix starts the nick given to people who didn't identify.
 	GuestPrefix string `toml:"guest_prefix"`
 	// Admin is the account of the server admin. It always has every oper
@@ -696,6 +703,13 @@ func (s Services) MemoSendDelayOr() time.Duration {
 	}
 	return s.MemoSendDelay.Duration
 }
+
+// AkillAddOperOn reports whether AKILL reasons start with the oper's
+// nick (default on).
+func (s Services) AkillAddOperOn() bool { return s.AkillAddOper == nil || *s.AkillAddOper }
+
+// AkillIDsOn reports whether new AKILLs get an ID (default on).
+func (s Services) AkillIDsOn() bool { return s.AkillIDs == nil || *s.AkillIDs }
 
 // ReleaseTimeoutOr is release_timeout with its default (1 minute); 0
 // means no hold.

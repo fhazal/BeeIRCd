@@ -59,6 +59,9 @@ admin_hosts = ["*@127.0.0.1"]
 reg_delay = "0s"
 force_email = false
 memo_send_delay = "0s"
+# AKILL reasons as typed; TestAkillOperAndID turns these on
+akill_add_oper = false
+akill_ids = false
 `
 
 // fileServer starts a server from a real config file (AdminServ writes to
@@ -437,6 +440,36 @@ func TestKillWallopsGlobalNews(t *testing.T) {
 	victim3 := login(t, s, "victim3")
 	b.send("OS KILL victim3") // the reason is optional
 	victim3.expect(":OperServ KILL victim3 :No reason [Boss]")
+}
+
+// akill_add_oper and akill_ids (Anope's addakiller and akillids, on by
+// default): "[Boss] spam bots [#ID]", and DEL, LIST and /GLINE take #ID.
+func TestAkillOperAndID(t *testing.T) {
+	s, _, _ := fileServerWith(t, "", func(s *Server) { s.cfg.Services.AkillAddOper, s.cfg.Services.AkillIDs = nil, nil })
+	b := boss(t, s)
+	bot := login(t, s, "bot")
+	b.send("OS AKILL ADD +2h ~bot@127.0.0.* spam bots")
+	l := bot.expect(" 465 bot :You are banned from this network: [Boss] spam bots [#")
+	m := regexp.MustCompile(`\[#([A-Z0-9]{6})\]$`).FindStringSubmatch(l)
+	if m == nil {
+		t.Fatalf("no ID in %q", l)
+	}
+	id := m[1]
+	b.expect(osLine("Boss", "AKILL added: ~bot@127.0.0.* for 2 hours ([Boss] spam bots [#"+id+"]). 1 person removed."))
+	b.send("OS AKILL ADD +2h *@198.51.100.7 other")
+	b.expect("([Boss] other [#")
+	b.send("OS AKILL LIST #" + strings.ToLower(id))
+	b.expect("   ~bot@127.0.0.*  by Boss · 2 hours left · [Boss] spam bots [#" + id + "]")
+	b.expect(osLine("Boss", "1 AKILL."))
+	b.send("OS AKILL DEL [#" + id + "]")
+	b.expect(osLine("Boss", "AKILL on ~bot@127.0.0.* removed."))
+	b.send("OS AKILL DEL #" + id)
+	b.expect(osLine("Boss", "No AKILL on #"+id+". See them all: /os akill list"))
+	b.send("GLINE +*@203.0.113.9 1h by gline")
+	l = b.expect("[Boss] by gline [#")
+	id2 := regexp.MustCompile(`\[#([A-Z0-9]{6})\]`).FindStringSubmatch(l)[1]
+	b.send("GLINE -#" + id2)
+	b.expect("AKILL on *@203.0.113.9 removed.")
 }
 
 func TestAkill(t *testing.T) {

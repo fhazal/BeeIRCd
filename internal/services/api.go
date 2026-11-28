@@ -285,6 +285,9 @@ func (s *Services) autoBan(kind, ip, reason, setBy string, life time.Duration) {
 	}
 	now := time.Now()
 	b := store.NetBan{Kind: kind, Mask: mask, Reason: irc.Truncate(reason, 200), SetBy: setBy, SetAt: now, Expires: now.Add(life)}
+	if kind == store.BanAkill {
+		b.Reason = s.akillReason("", reason) // an ID, as Anope's own AKILLs (DNSBL, sessions) get
+	}
 	if err := s.store.AddNetBan(b); err != nil {
 		s.log.Printf("services database: %v", err)
 		return

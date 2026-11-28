@@ -1527,6 +1527,8 @@ difference is a warning to opers, not a refusal.
 | `release_timeout` | `1m` | After NickServ renames someone who didn't identify, the nick is held this long: only its owner may take it (Anope's `releasetimeout`). Identifying, `RECOVER` or the owner taking the nick ends it at once. Other servers get it as a timed Q-line. `0s` off |
 | `allow_kill_immed` | `false` | People may choose `SET KILL IMMED` |
 | `ban_expiry` | `30d` | AKILL, ZLINE, SHUN and friends added without an expiry |
+| `akill_add_oper` | `true` | A new AKILL's reason starts with the oper's nick, like `[Ann] spam` (Anope's `addakiller`; OperServ, `/GLINE`, `CHANKILL` and the Hive Panel; JSON-RPC bans keep the reason as given) |
+| `akill_ids` | `true` | A new AKILL gets a short ID at the end of its reason, like `[#K7Q2MX]` (Anope's `akillids`). The banned person sees it; `AKILL DEL #K7Q2MX`, `LIST #K7Q2MX` and `/GLINE -#K7Q2MX` take it. AKILLs set before keep their reasons as they were |
 | `guest_prefix` | `"Guest"` | Start of the nick given to people who didn't identify |
 | `max_logins` | `10` | Connections identified to one account at once |
 | `reg_delay` | `30s` | Time online before `REGISTER` works (`0s` off) |
