@@ -240,7 +240,7 @@ func TestSpamfilterNoticeWords(t *testing.T) {
 // A metadata value the spam filter blocks says it was the spam filter.
 func TestSpamfilterBlocksMetadataValue(t *testing.T) {
 	s, _, _ := fileServer(t, "")
-	s.do(func() { s.cfg.Server.IRCv3Drafts = true })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(true) })
 	b := boss(t, s)
 	spamRule(t, b, "a block - No_ads *visit my shop*")
 	v := mdClient(t, s, "Vic")

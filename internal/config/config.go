@@ -193,9 +193,8 @@ type Server struct {
 	// IRCv3Drafts offers the IRCv3 drafts that aren't final yet
 	// (read-marker, multiline, message-redaction, account-registration,
 	// pre-away, extended-isupport, metadata-2, channel-rename) to clients
-	// that ask.
-	// Off by default.
-	IRCv3Drafts bool `toml:"ircv3_drafts"`
+	// that ask. On by default; ircv3_drafts = false turns them off.
+	IRCv3Drafts *bool `toml:"ircv3_drafts"`
 	// IdentLookup asks the ident server (port 113) of each connecting
 	// computer for the username. Off by default: almost nobody runs one
 	// any more and waiting for an answer slows every login down.
@@ -394,6 +393,11 @@ func (c *Config) ResolveHosts() bool {
 // FindPlaceByIP reports whether [server] find_place_by_ip is on (default).
 func (c *Config) FindPlaceByIP() bool {
 	return c.Server.FindPlaceByIP == nil || *c.Server.FindPlaceByIP
+}
+
+// IRCv3Drafts reports whether [server] ircv3_drafts is on (default).
+func (c *Config) IRCv3Drafts() bool {
+	return c.Server.IRCv3Drafts == nil || *c.Server.IRCv3Drafts
 }
 
 // NeedsTLS reports whether any port uses TLS.

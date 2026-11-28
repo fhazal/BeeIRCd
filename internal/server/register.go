@@ -43,7 +43,7 @@ func (s *Server) offered() []string {
 			}
 		}
 	}
-	if !s.cfg.Server.IRCv3Drafts {
+	if !s.cfg.IRCv3Drafts() {
 		return out
 	}
 	out = append([]string(nil), out...)

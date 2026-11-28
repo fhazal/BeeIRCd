@@ -53,7 +53,21 @@ func acmeTweak(c *config.Config) {
 func capLS302(t *testing.T, c *tc) string {
 	t.Helper()
 	c.send("CAP LS 302")
-	return c.expect(" CAP * LS ")
+	return capLSAll(c)
+}
+
+// capLSAll reads every line of a CAP LS reply (a "*" before the list
+// means more lines follow) and returns them joined by spaces.
+func capLSAll(c *tc) string {
+	c.t.Helper()
+	var all []string
+	for {
+		l := c.expect(" CAP * LS ")
+		all = append(all, l)
+		if !strings.HasPrefix(l[strings.Index(l, " LS ")+4:], "* ") {
+			return strings.Join(all, " ")
+		}
+	}
 }
 
 func waitFor(t *testing.T, s *Server, what string, f func() bool) {

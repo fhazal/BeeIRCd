@@ -124,10 +124,10 @@ func TestRenameCaseOnlyWait(t *testing.T) {
 
 // With the drafts off there is no cap and no command.
 func TestRenameDraftsOff(t *testing.T) {
-	s := testServer(t, nil)
+	s := testServer(t, draftsOff)
 	r := raw(t, s)
 	r.send("CAP LS 302")
-	if l := r.expect("CAP * LS :"); strings.Contains(l, renameCap) {
+	if l := capLSAll(r); strings.Contains(l, renameCap) {
 		t.Errorf("cap offered with the drafts off: %s", l)
 	}
 	a := login(t, s, "alice")
@@ -179,7 +179,7 @@ func TestRenameHistoryAndMarkers(t *testing.T) {
 // A registered channel: who may rename it, and its ChanServ data moves.
 func TestRenameRegistered(t *testing.T) {
 	s, _, _ := fileServer(t, "")
-	s.do(func() { s.cfg.Server.IRCv3Drafts = true })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(true) })
 	b := boss(t, s)
 	f := founded(t, s, "Bee")
 	e := registered(t, s, "ember")
@@ -290,7 +290,7 @@ func channelOn(n *linkNode, name string) (got string, members int) {
 func TestRenameLinkBee(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	alice := capLogin(t, hub.s, "alice", renameCap)
 	bob := login(t, leaf.s, "bob")
@@ -328,7 +328,7 @@ func TestRenameLinkBee(t *testing.T) {
 func TestRenameLinkRefused(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	hub.s.onLoop(func() {
 		for l := range hub.s.links.conns {
@@ -426,7 +426,7 @@ func TestRenameLinkClash(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			hub, leaf := linkedPair(t)
 			for _, n := range []*linkNode{hub, leaf} {
-				n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+				n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 			}
 			alice := capLogin(t, hub.s, "alice", renameCap)
 			bob := login(t, leaf.s, "bob")
@@ -516,7 +516,7 @@ func TestRenameLinkClashTree(t *testing.T) {
 	b.start(t)
 	waitLink(t, "tree", func() bool { return len(a.servers()) == 3 && len(b.servers()) == 3 })
 	for _, n := range []*linkNode{hub, a, b} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	alice := capLogin(t, a.s, "alice", renameCap)
 	bob := login(t, b.s, "bob")
@@ -559,7 +559,7 @@ func TestRenameLinkClashTree(t *testing.T) {
 func TestRenameLinkDuringSplit(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	alice := capLogin(t, hub.s, "alice", renameCap)
 	bob := login(t, leaf.s, "bob")
@@ -657,7 +657,7 @@ func TestRenameAware(t *testing.T) {
 func TestReadOnlyOnLeaf(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	alice := capLogin(t, hub.s, "alice", "batch", metadataCap)
 	operOn(t, hub.s, alice)

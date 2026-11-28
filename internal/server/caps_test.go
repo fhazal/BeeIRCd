@@ -38,7 +38,7 @@ func TestCapNegotiation(t *testing.T) {
 	s := testServer(t, nil)
 	c := raw(t, s)
 	c.send("CAP LS 302")
-	ls := c.expect("CAP * LS :")
+	ls := capLSAll(c)
 	for _, want := range capabilities {
 		if !strings.Contains(ls, want) {
 			t.Errorf("CAP LS lacks %s: %s", want, ls)
@@ -307,7 +307,7 @@ func TestUTF8Only(t *testing.T) {
 func TestCapLSLongNo302(t *testing.T) {
 	s := testServer(t, func(cfg *config.Config) {
 		cfg.Server.Name = strings.Repeat("h", 46) + ".bee.example.org"
-		cfg.Server.IRCv3Drafts = true
+		cfg.Server.IRCv3Drafts = boolp(true)
 		cfg.Limits.NickLen = 30
 	})
 	c := raw(t, s)

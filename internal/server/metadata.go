@@ -801,7 +801,7 @@ func (s *Server) panelMyMeta(po *control.PanelOper, ip, key, value string) *cont
 	if err != nil || a == nil {
 		return &control.Response{Error: "Your account no longer exists.", Denied: "signin"}
 	}
-	if !s.cfg.Server.IRCv3Drafts {
+	if !s.cfg.IRCv3Drafts() {
 		return &control.Response{Error: "Metadata is off on this server (ircv3_drafts)."}
 	}
 	if !slices.Contains(mdKeys, key) {
