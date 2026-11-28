@@ -629,8 +629,8 @@ func TestChanServStatusUpdateUpDownKickMaskSSLOnly(t *testing.T) {
 	joinAll("#bchat", zz)
 	bee.send("CS VOICE #bchat zz")
 	zz.expect(csSrc + "MODE #bchat +v zz")
-	vee.send("CS DOWN #bchat zz") // a VOP may not take voice from others
-	vee.expect(csLine("vee", "You can't change the status of zz on #bchat: you don't have the VOICE privilege."))
+	vee.send("CS DOWN #bchat zz") // as Anope's cs_updown: only PEACE limits it, and zz's level is below vee's
+	zz.expect(csSrc + "MODE #bchat -v zz")
 	vee.send("CS UP #bchat zz")
 	vee.expect(csLine("vee", "zz's level on #bchat earns no status."))
 	ann.send("CS DOWN")
