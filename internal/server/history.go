@@ -100,8 +100,14 @@ func historyLimit(ch *state.Channel) (history.Limit, bool) {
 // mlRecordHistory is recordHistory, a line at a time for a multiline
 // message.
 func (s *Server) mlRecordHistory(ch *state.Channel, o *outMsg) {
+	s.eachHistoryLine(o, func(l *outMsg) { s.recordHistory(ch, l) })
+}
+
+// eachHistoryLine calls f with o, or for a multiline message with each of
+// its lines (the first keeps o's msgid, the others get new ones).
+func (s *Server) eachHistoryLine(o *outMsg, f func(*outMsg)) {
 	if o.multi == nil {
-		s.recordHistory(ch, o)
+		f(o)
 		return
 	}
 	for i, t := range s.mlTexts(o.msg.Param(1)) {
@@ -111,7 +117,7 @@ func (s *Server) mlRecordHistory(ch *state.Channel, o *outMsg) {
 		if i > 0 {
 			l.msgid = s.newMsgID()
 		}
-		s.recordHistory(ch, &l)
+		f(&l)
 	}
 }
 
@@ -121,6 +127,12 @@ func (s *Server) recordHistory(ch *state.Channel, o *outMsg) {
 	if !ok {
 		return
 	}
+	s.hist.store.Add(ch.Name, lim, historyLine(o, ch.Name))
+	s.hist.dirty = true
+}
+
+// historyLine is o as history keeps it, sent to target.
+func historyLine(o *outMsg, target string) history.Line {
 	var tags map[string]string
 	for k, v := range o.tags {
 		if k == "+typing" || k == "+draft/typing" {
@@ -131,18 +143,17 @@ func (s *Server) recordHistory(ch *state.Channel, o *outMsg) {
 		}
 		tags[k] = v
 	}
-	s.hist.store.Add(ch.Name, lim, history.Line{
+	return history.Line{
 		At:      o.at,
 		MsgID:   o.msgid,
 		Source:  o.msg.Source,
 		Account: o.account,
 		Bot:     o.bot,
 		Verb:    o.msg.Command,
-		Target:  ch.Name,
+		Target:  target,
 		Text:    o.msg.Param(1),
 		Tags:    tags,
-	})
-	s.hist.dirty = true
+	}
 }
 
 // historyModeChanged follows +H/-H on a channel.
@@ -216,6 +227,7 @@ func (s *Server) closing() bool {
 func (s *Server) historyTick(now time.Time) {
 	if now.Sub(s.hist.lastSweep) >= time.Minute {
 		s.hist.lastSweep = now
+		s.privateSweep()
 		before := s.hist.store.Bytes()
 		s.hist.store.Expire(now)
 		if s.hist.store.Bytes() != before {
@@ -380,34 +392,50 @@ func (s *Server) cmdChathistory(c *Client, m irc.Message) {
 			return
 		}
 	}
+	if !irc.IsChannel(target) {
+		// A nick: the private conversation with them ([history] private).
+		key, ok := s.privateKeyFor(c, target)
+		if !ok {
+			s.chathistoryFail(c, "INVALID_TARGET", sub, target, "Messages could not be retrieved")
+			return
+		}
+		s.sendHistoryBatch(c, target, s.historyQuery(key, sub, ref, ref2, limit))
+		return
+	}
 	ch := s.net.Channel(target)
-	if !irc.IsChannel(target) || ch == nil || ch.Member(c.user) == nil {
-		// Only channel history is kept; you must be in the channel.
+	if ch == nil || ch.Member(c.user) == nil {
+		// You must be in the channel.
 		s.chathistoryFail(c, "INVALID_TARGET", sub, target, "Messages could not be retrieved")
 		return
 	}
 	var lines []history.Line
 	if ch.HasMode('H') {
-		st := s.hist.store
-		switch sub {
-		case "BEFORE":
-			lines = st.Before(ch.Name, ref, limit)
-		case "AFTER":
-			lines = st.After(ch.Name, ref, limit)
-		case "LATEST":
-			lines = st.Latest(ch.Name, ref, limit)
-		case "AROUND":
-			lines = st.Around(ch.Name, ref, limit)
-		case "BETWEEN":
-			lines = st.Between(ch.Name, ref, ref2, limit)
-		}
+		lines = s.historyQuery(ch.Name, sub, ref, ref2, limit)
 	}
 	// Always a batch, even when empty.
 	s.sendHistoryBatch(c, ch.Name, lines)
 }
 
-// chathistoryTargets is CHATHISTORY TARGETS: the caller's +H channels with
-// lines between two timestamps.
+// historyQuery runs CHATHISTORY sub on the log kept under name.
+func (s *Server) historyQuery(name, sub string, ref, ref2 history.Ref, limit int) []history.Line {
+	st := s.hist.store
+	switch sub {
+	case "BEFORE":
+		return st.Before(name, ref, limit)
+	case "AFTER":
+		return st.After(name, ref, limit)
+	case "LATEST":
+		return st.Latest(name, ref, limit)
+	case "AROUND":
+		return st.Around(name, ref, limit)
+	case "BETWEEN":
+		return st.Between(name, ref, ref2, limit)
+	}
+	return nil
+}
+
+// chathistoryTargets is CHATHISTORY TARGETS: the caller's +H channels and
+// private conversations with lines between two timestamps.
 func (s *Server) chathistoryTargets(c *Client, a, b, limitArg string) {
 	from, ok1 := parseRef(a, false)
 	to, ok2 := parseRef(b, false)
@@ -426,7 +454,11 @@ func (s *Server) chathistoryTargets(c *Client, a, b, limitArg string) {
 			names = append(names, ch.Name)
 		}
 	}
+	names = append(names, s.privateConversations(c)...)
 	found := s.hist.store.Targets(names, from.At, to.At, limit)
+	for i := range found {
+		found[i].Name = s.privateTargetName(c, found[i].Name)
+	}
 	name := s.cfg.Server.Name
 	id := ""
 	if c.caps["batch"] {

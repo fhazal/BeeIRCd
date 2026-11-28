@@ -233,6 +233,7 @@ func (s *Server) message(c *Client, m irc.Message, verb string) {
 			s.mlRouteUser(u.UID, t, verb, text, tags, o.msgid)
 		} else {
 			s.deliverTo(t, o)
+			s.recordPrivate(c, t, o)
 		}
 		if verb == "PRIVMSG" && t.Away != "" {
 			s.reply(c, irc.RplAway, t.Nick, t.Away)

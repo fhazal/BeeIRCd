@@ -9,7 +9,8 @@ import (
 )
 
 // History is the [history] section: channel history for +H and IRCv3
-// CHATHISTORY, with UnrealIRCd's set::history::channel defaults.
+// CHATHISTORY, with UnrealIRCd's set::history::channel defaults, and
+// (off by default) private chat history.
 type History struct {
 	// Default is the +H every new channel gets ("" = none), like UnrealIRCd's
 	// modes-on-join "+H 50:1d". Example: "100:1d".
@@ -35,6 +36,11 @@ type History struct {
 	// File is where history is saved (history.db next to the services
 	// database).
 	File string `toml:"file"`
+	// Private keeps private messages between two logged-in people for
+	// CHATHISTORY, for PrivateDays days (7). Off by default, for privacy;
+	// each person can still say no with PRIVATEHISTORY OFF.
+	Private     bool `toml:"private"`
+	PrivateDays int  `toml:"private_days"`
 }
 
 func (h *History) setDefaults(servicesDB string) {
@@ -47,6 +53,7 @@ func (h *History) setDefaults(servicesDB string) {
 	setInt(&h.MaxLinesUnregistered, 200)
 	setDur(&h.MaxTime, 31*24*time.Hour)
 	setInt(&h.MaxMemoryMB, 32)
+	setInt(&h.PrivateDays, 7)
 	if h.File == "" {
 		h.File = filepath.Join(filepath.Dir(servicesDB), "history.db")
 	}
@@ -63,6 +70,9 @@ func (h *History) check() error {
 	}
 	if h.PlaybackLines < 0 || h.PlaybackLines > 1000 {
 		return fmt.Errorf("[history] playback_lines must be between 0 and 1000")
+	}
+	if h.PrivateDays < 1 || h.PrivateDays > 365 {
+		return fmt.Errorf("[history] private_days must be between 1 and 365")
 	}
 	return nil
 }

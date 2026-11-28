@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fhazal/beeircd/internal/history"
 	"github.com/fhazal/beeircd/internal/irc"
 	"github.com/fhazal/beeircd/internal/link"
 	"github.com/fhazal/beeircd/internal/state"
@@ -114,7 +115,20 @@ func (s *Server) cmdRedact(c *Client, m irc.Message) {
 		return
 	}
 	switch {
-	case !known || rec.target != irc.Fold(t.Nick):
+	case !known:
+		// Gone from memory (older, or before a restart): private history
+		// may still have it, but then it is too late to take back.
+		if l, ok := s.privateLine(u, t, msgid); ok {
+			if u.Account != "" && l.Account == u.Account {
+				s.redactFail(c, "REDACT_WINDOW_EXPIRED", target, msgid, strconv.Itoa(int(redactWindow.Seconds())), "Too late: you can redact your messages for "+redactMinutes())
+			} else {
+				s.redactFail(c, "REDACT_FORBIDDEN", target, msgid, "You can only redact your own messages")
+			}
+			return
+		}
+		s.redactFail(c, "UNKNOWN_MSGID", target, msgid, "This message doesn't exist or is too old")
+		return
+	case rec.target != irc.Fold(t.Nick):
 		s.redactFail(c, "UNKNOWN_MSGID", target, msgid, "This message doesn't exist or is too old")
 		return
 	case !own:
@@ -124,6 +138,7 @@ func (s *Server) cmdRedact(c *Client, m irc.Message) {
 		s.redactFail(c, "REDACT_WINDOW_EXPIRED", target, msgid, strconv.Itoa(int(redactWindow.Seconds())), "Too late: you can redact your messages for "+redactMinutes())
 		return
 	}
+	s.redactPrivate(u, t, msgid)
 	o := s.redactOut(u, t.Nick, msgid, reason)
 	c.deliver(o)
 	if s.ours(t.UID) {
@@ -131,6 +146,31 @@ func (s *Server) cmdRedact(c *Client, m irc.Message) {
 	} else {
 		s.linkRedact(nil, u.UID, t.UID, msgid, reason)
 	}
+}
+
+// privateKeyOf is the private history key of u and t ("" when they
+// don't have one: not both logged in, or the same account).
+func privateKeyOf(u, t *state.User) string {
+	if u.Account == "" || t.Account == "" || irc.Fold(u.Account) == irc.Fold(t.Account) {
+		return ""
+	}
+	return history.PrivateKey(irc.Fold(u.Account), irc.Fold(t.Account))
+}
+
+// privateLine finds msgid in the private history of u and t.
+func (s *Server) privateLine(u, t *state.User, msgid string) (history.Line, bool) {
+	if key := privateKeyOf(u, t); key != "" {
+		return s.hist.store.Find(key, msgid)
+	}
+	return history.Line{}, false
+}
+
+// redactPrivate forgets msgid in the private history of u and t.
+func (s *Server) redactPrivate(u, t *state.User, msgid string) {
+	if key := privateKeyOf(u, t); key != "" && s.hist.store.Remove(key, msgid) {
+		s.hist.dirty = true
+	}
+	delete(s.recent.by, msgid)
 }
 
 func redactMinutes() string { return strconv.Itoa(int(redactWindow.Minutes())) + " minutes" }

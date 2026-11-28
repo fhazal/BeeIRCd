@@ -58,6 +58,7 @@ type Client struct {
 	mlIn                  *mlIn                // the draft/multiline batch being sent
 	marks                 map[string]time.Time // read markers without an account (draft/read-marker)
 	capture               *[]string            // lines held back for labeled-response
+	listing               *listJob             // the LIST still being sent (list.go)
 
 	// SASL and oper state (services keep their own record per user).
 	pwBusy      bool     // a SASL or /oper password check is running

@@ -36,10 +36,10 @@ func TestMetadataCap(t *testing.T) {
 	if l := c.expect("CAP * LS :"); !strings.Contains(first+l, "draft/metadata-2=max-subs=20,max-keys=20,max-value-bytes=300") {
 		t.Errorf("cap value missing: %s / %s", first, l)
 	}
-	off := testServer(t, nil)
+	off := testServer(t, draftsOff)
 	o := raw(t, off)
 	o.send("CAP LS 302")
-	if l := o.expect("CAP * LS :"); strings.Contains(l, metadataCap) {
+	if l := capLSAll(o); strings.Contains(l, metadataCap) {
 		t.Errorf("metadata offered with the drafts off: %s", l)
 	}
 	plain := login(t, s, "plain")
@@ -230,7 +230,7 @@ func TestMetadataAccount(t *testing.T) {
 
 func TestMetadataOperAndReadOnly(t *testing.T) {
 	s, _, _ := fileServer(t, "")
-	s.do(func() { s.cfg.Server.IRCv3Drafts = true })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(true) })
 	b := boss(t, s)
 	b.send("CAP REQ :batch " + metadataCap)
 	b.expect("CAP Boss ACK :batch " + metadataCap)
@@ -260,7 +260,7 @@ func TestMetadataOperAndReadOnly(t *testing.T) {
 func TestLinkMetadata(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	bee := mdClient(t, hub.s, "Bee")
 	bob := mdClient(t, leaf.s, "bob")
@@ -315,7 +315,7 @@ func TestLinkMetadata(t *testing.T) {
 // The Hive Panel: a member edits their own keys (My nick), an oper clears
 // a person's or a channel's.
 func TestPanelMetadata(t *testing.T) {
-	s, _, _ := fileServer(t, membersOn)
+	s, _, _ := fileServerWith(t, membersOn, func(s *Server) { draftsOff(s.cfg) })
 	e := registered(t, s, "ember")
 	m := memberSession(t, s, "ember", pw)
 	myMeta := func(key, value string) *control.Response {
@@ -329,7 +329,7 @@ func TestPanelMetadata(t *testing.T) {
 	if my := panelAsk(t, s, as(m, control.CmdMyNick)).MyNick; my == nil || my.MetaOn {
 		t.Errorf("my-nick with the drafts off: %+v", my)
 	}
-	s.do(func() { s.cfg.Server.IRCv3Drafts = true })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(true) })
 
 	if r := myMeta("color", "#ff0000"); r.Done == nil || r.Done.Text != "Your colour is saved." {
 		t.Fatalf("my-meta color: %+v", r)
@@ -430,7 +430,7 @@ func TestMetadataSASLLogin(t *testing.T) {
 func TestLinkMetadataSASL(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	bob := mdClient(t, leaf.s, "bob")
 	hub.seen(t, "bob")

@@ -47,7 +47,7 @@ func (s *Server) renameFail(c *Client, code string, params ...string) {
 
 // cmdRename is RENAME <old> <new> [reason].
 func (s *Server) cmdRename(c *Client, m irc.Message) {
-	if !s.cfg.Server.IRCv3Drafts {
+	if !s.cfg.IRCv3Drafts() {
 		s.reply(c, irc.ErrUnknownCommand, "RENAME", "Unknown command")
 		return
 	}

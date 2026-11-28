@@ -43,7 +43,7 @@ func (s *Server) offered() []string {
 			}
 		}
 	}
-	if !s.cfg.Server.IRCv3Drafts {
+	if !s.cfg.IRCv3Drafts() {
 		return out
 	}
 	out = append([]string(nil), out...)
@@ -613,6 +613,7 @@ func (s *Server) isupport(c *Client) []string {
 		"CHANNELLEN=" + strconv.Itoa(l.ChannelLen),
 		"CHANTYPES=#",
 		"CHATHISTORY=" + strconv.Itoa(chathistoryMax),
+		"ELIST=" + elistLetters,
 		"EXTBAN=~," + irc.ExtbanLetters,
 		"EXCEPTS=e",
 		"HOSTLEN=63",
@@ -626,9 +627,10 @@ func (s *Server) isupport(c *Client) []string {
 		"NETWORK=" + s.cfg.Server.Network,
 		"NICKLEN=" + strconv.Itoa(l.NickLen),
 		"PREFIX=(" + s.rankModes() + ")" + s.rankPrefixes(),
+		"SAFELIST",
 		"SILENCE=" + strconv.Itoa(maxSilence),
 		"STATUSMSG=" + s.rankPrefixes(),
-		"TARGMAX=JOIN:,KICK:4,NAMES:1,NOTICE:4,PART:,PRIVMSG:4,WHOIS:1",
+		"TARGMAX=JOIN:,KICK:4,NAMES:1,NOTICE:4,PART:,PRIVMSG:4,TAGMSG:4,WHOIS:1",
 		"TOPICLEN=" + strconv.Itoa(l.TopicLen),
 		"USERLEN=10",
 		"WATCH=" + strconv.Itoa(watchMax),

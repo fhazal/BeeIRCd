@@ -14,7 +14,7 @@ func TestFullPrefixesISupport(t *testing.T) {
 	c.send("NICK Bee")
 	c.send("USER bee 0 * :Bee")
 	c.expect(" 004 Bee irc.test.local BeeIRCd-")
-	l := c.expect(" 005 Bee ") + c.expect(" 005 Bee ")
+	l := c.expect(" 005 Bee ") + c.expect(" 005 Bee ") + c.expect(" 005 Bee ")
 	for _, tok := range []string{"PREFIX=(qaohv)~&@%+", "STATUSMSG=~&@%+"} {
 		if !contains(l, tok) {
 			t.Errorf("005 lacks %s: %s", tok, l)

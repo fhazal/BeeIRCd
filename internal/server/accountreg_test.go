@@ -51,7 +51,7 @@ func TestAccountRegistration(t *testing.T) {
 func TestAccountRegistrationMail(t *testing.T) {
 	s, _, _ := fileServerWith(t, mailConf, func(s *Server) {
 		s.cfg.Mail.Delay = &config.Duration{Duration: time.Second}
-		s.cfg.Server.IRCv3Drafts = true
+		s.cfg.Server.IRCv3Drafts = boolp(true)
 	})
 	got := fakeMail(s)
 	s.onLoop(func() { s.cfg.Services.Registration = "mail" })

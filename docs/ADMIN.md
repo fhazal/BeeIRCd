@@ -545,6 +545,12 @@ restart ends it too. It applies to the server you type it on.
   (channel ops) makes someone leave as a PART instead of a KICK, and
   `UNINVITE nick #channel` takes an invite back.
 - WHOWAS remembers people for a week, also across a restart.
+- **LIST with conditions** (ELIST=CMNTU, like UnrealIRCd), comma-separated:
+  `>5` / `<100` users, `#*bee*` name matches, `!#*bot*` name doesn't
+  match, `C<60` / `C>60` channel made less / more than 60 minutes ago,
+  `T<60` / `T>60` topic set less / more than 60 minutes ago. Example:
+  `/LIST >10,#*help*`. A long list goes out a part at a time as the
+  client reads it, so a big LIST never fills the send queue (SAFELIST).
 
 ### DCC file rules
 
@@ -1409,7 +1415,7 @@ Unknown settings are refused, so a typo shows up in `beeircd check`.
 | `ping_cookie` | `false` | Every new connection must answer a PING with a random word before it is let in; this stops programs that send without reading |
 | `web_redirect` | – | A web address, like `"https://chat.example.org/"`: browsers that open an IRC port by mistake are sent there. Browsers refuse ports 6665–6669 and 6697 themselves (ERR_UNSAFE_PORT) and never reach the server, so this only helps on a port like 8067; or link people straight to the web chat or the Hive Panel |
 | `oper_tag` | – | A short text after every oper's rank in WHOIS, like `"(IRCop)"`: "is a Network Administrator (IRCop)" |
-| `ircv3_drafts` | `false` | Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history forgets it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels) and `draft/channel-rename` (`RENAME`); both are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
+| `ircv3_drafts` | `true` | On by default since 1.7.3 (`ircv3_drafts = false` turns them off). Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history and private chat history forget it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels) and `draft/channel-rename` (`RENAME`); both are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
 
 ### Metadata and channel rename
 
@@ -1661,8 +1667,23 @@ oper_commands = true
 
 ### [history]
 
-Channel history for `+H` and IRCv3 `CHATHISTORY`. Private messages are not
-kept.
+Channel history for `+H` and IRCv3 `CHATHISTORY`, and (off by default, for
+privacy) private chat history.
+
+Private chat history (`private = true`): private messages and notices
+between two people who are both logged in to an account are kept for
+`private_days`, so their devices can fetch them with `CHATHISTORY` and a
+nick. A conversation is kept under the two account names, so it follows
+people across nick changes and devices. Never kept: messages to or from
+services and BotServ bots, CTCP other than ACTION (`/me`), and TAGMSG.
+Everyone can say no with `/PRIVATEHISTORY OFF`: nothing of theirs is kept
+and what was kept is deleted at once (`/PRIVATEHISTORY ON` turns it back
+on). Dropping or renaming an account deletes its conversations. It is kept
+only on the server that runs services, for people connected to that server
+(its database knows every account and every OFF); on a leaf nothing is
+kept. It shares `max_memory_mb` and the encrypted file with channel
+history; `max_lines_registered` is the most one conversation keeps.
+Turning `private` off deletes it all within a minute.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -1675,6 +1696,8 @@ kept.
 | `max_memory_mb` | `32` | Memory cap for all history; the oldest lines go first |
 | `secret` | – | Encrypts `history.db`. Empty: history is lost on restart. A new secret can't read the old file (restart) |
 | `file` | `history.db` next to the database | (restart) |
+| `private` | `false` | Keep private messages between two logged-in people for `CHATHISTORY` (see above). Off by default, for privacy |
+| `private_days` | `7` | How many days private chat history is kept (1 to 365) |
 
 ### [[dnsbl]]
 

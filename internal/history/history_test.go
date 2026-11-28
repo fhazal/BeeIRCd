@@ -140,3 +140,33 @@ func TestSaveLoad(t *testing.T) {
 		t.Errorf("missing file: %d %d %v", c, n, err)
 	}
 }
+
+func TestPrivateConversations(t *testing.T) {
+	s := New(0, strings.ToLower)
+	k := PrivateKey("nova", "bee")
+	if k != PrivateKey("bee", "nova") {
+		t.Fatalf("key depends on the order: %s", k)
+	}
+	if a, b, ok := PrivatePair(k); !ok || a != "bee" || b != "nova" || !IsPrivate(k) || IsPrivate("#bee") {
+		t.Fatalf("pair of %s: %s %s %v", k, a, b, ok)
+	}
+	fill(s, k, 3, Limit{Lines: 10, Age: time.Hour})
+	fill(s, PrivateKey("bee", "ember"), 2, Limit{Lines: 10, Age: time.Hour})
+	fill(s, "#bee", 2, Limit{Lines: 10, Age: time.Hour})
+	if s.Channels() != 1 {
+		t.Errorf("Channels counts conversations: %d", s.Channels())
+	}
+	if got := s.ConversationsOf("bee"); len(got) != 2 {
+		t.Errorf("bee's conversations: %v", got)
+	}
+	if got := s.ConversationsOf("nova"); len(got) != 1 || got[0] != k {
+		t.Errorf("nova's conversations: %v", got)
+	}
+	if got := texts(s.Latest(k, Ref{Star: true}, 10)); got != "0,1,2" {
+		t.Errorf("conversation lines: %s", got)
+	}
+	s.Drop(k)
+	if len(s.ConversationsOf("nova")) != 0 || s.Lines(k) != 0 {
+		t.Errorf("dropped conversation still there")
+	}
+}

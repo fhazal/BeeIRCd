@@ -72,7 +72,7 @@ var helpTopics = map[string][]string{
 	"REDACT":       {"REDACT <target> <msgid> [reason]", "Takes back a message: your own for 15 minutes; channel ops and IRC operators any message in their channel (IRCv3 message-redaction)."},
 	"REGISTER":     {"REGISTER <account|*> <email|*> <password>", "Registers your current nick from your client's sign-up screen (IRCv3 account-registration), with the same rules as /msg NickServ REGISTER."},
 	"VERIFY":       {"VERIFY <account> <code>", "Confirms a new account with the code from the registration mail (IRCv3 account-registration), like /msg NickServ CONFIRM."},
-	"CHATHISTORY":  {"CHATHISTORY LATEST|BEFORE|AFTER|AROUND|BETWEEN|TARGETS ...", "Fetches the history of a +H channel you are in (IRCv3 chathistory); your client does this for you. At most 100 lines per request."},
+	"CHATHISTORY":  {"CHATHISTORY LATEST|BEFORE|AFTER|AROUND|BETWEEN|TARGETS ...", "Fetches the history of a +H channel you are in, or of a private chat with a nick when the server keeps private history (IRCv3 chathistory); your client does this for you. At most 100 lines per request."},
 	"CHMODES":      chmodesHelp,
 	"EXTBANS":      extbansHelp,
 	"UMODES":       umodesHelp,
@@ -120,7 +120,7 @@ var helpTopics = map[string][]string{
 		" A rule that would also catch normal chat is refused unless -force.",
 		"del <id> removes a rule. test <targets> <text> shows which rules would catch text."},
 	"ADMIN":    {"ADMIN [server]", "Shows who runs a server."},
-	"LIST":     {"LIST [#channel|mask]", "Lists channels and their topics."},
+	"LIST":     {"LIST [#channel|mask|condition,...]", "Lists channels and their topics. Conditions, comma-separated: >5 (more than 5 users), <100 (fewer than 100), #*bee* (name matches), !#*bot* (name doesn't match), C<60 / C>60 (made less / more than 60 minutes ago), T<60 / T>60 (topic set less / more than 60 minutes ago). Example: LIST >10,#*help*"},
 	"LUSERS":   {"LUSERS", "Shows how many people and channels there are."},
 	"MODE":     {"MODE <#channel|nick> [modes [params]]", "Shows or changes modes. See HELP CHMODES for channel modes."},
 	"MONITOR":  {"MONITOR +|-|C|L|S [nick,...]", "Tells you when the nicks you watch come online or leave."},
@@ -146,6 +146,8 @@ var helpTopics = map[string][]string{
 	"WHO":      {"WHO <#channel|mask> [o][%fields[,token]]", "Lists people on a channel or matching a mask; o shows only opers. With %fields (WHOX: t c u i h s n f d l a o r) each person is one line with just those fields, a for the account."},
 	"WHOIS":    {"WHOIS <nick>", "Shows who someone is."},
 	"WHOWAS":   {"WHOWAS <nick> [count]", "Shows who used a nick that is gone."},
+
+	"PRIVATEHISTORY": {"PRIVATEHISTORY [ON|OFF]", "Shows or changes whether the server keeps your private messages so your devices can fetch them (only where the network turned private history on; you must be logged in). OFF: nothing of yours is kept and what was kept is deleted."},
 }
 
 // cmdHelp answers HELP and HELPOP with the modern help numerics:

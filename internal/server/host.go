@@ -125,6 +125,7 @@ func (h host) AccountGone(id int64) {
 			h.s.deoper(c, "Your account is gone, so you are no longer an operator.")
 		}
 	}
+	h.s.privateSweep() // its private chat history goes with it
 }
 
 func (h host) IsAdminAccount(a *store.Account) bool { return h.s.isAdminAccount(a) }

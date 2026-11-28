@@ -9,7 +9,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | Feature | | Notes |
 | --- | --- | --- |
 | Registration, PING, QUIT, NICK, USER, PASS | ✅ | PASS is ignored (no server password) |
-| JOIN, PART, KICK, INVITE, TOPIC, NAMES, LIST | ✅ | KICK takes `#a,#b nick1,nick2` pairs (RFC 2812) |
+| JOIN, PART, KICK, INVITE, TOPIC, NAMES, LIST | ✅ | KICK takes `#a,#b nick1,nick2` pairs (RFC 2812); LIST takes UnrealIRCd's conditions (ELIST=CMNTU: `>n` `<n` users, `#mask`, `!#mask`, `C<n` `C>n` made, `T<n` `T>n` topic, in minutes) and goes out a part at a time (SAFELIST) |
 | PRIVMSG, NOTICE, TAGMSG, STATUSMSG (`@#`, `+#`) | ✅ | |
 | WHO, WHOIS, WHOWAS, ISON, USERHOST, AWAY | ✅ | `WHO exactnick` shows +i users; `WHO *` also lists the services; WHOWAS is kept across restarts (a week) |
 | MOTD, LUSERS, VERSION, TIME, INFO, HELP, HELPOP | ✅ | HELP covers every command and the channel modes |
@@ -34,6 +34,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | `+W seconds` newcomers wait before they can talk, `+U` what `+m` or a ban stops goes to the ops | ✅ | InspIRCd's delaymsg and opmoderated |
 | `+u` auditorium: only the ops are seen in the list of names, and only the ops see who joins and leaves | ✅ | InspIRCd's auditorium |
 | Channel history `+H lines:time`, playback on join, CHATHISTORY | ✅ | kept encrypted on disk (AES-256-GCM), so a restart keeps it |
+| Private chat history for CHATHISTORY with a nick (`[history] private`) | ✅ | off by default, for privacy; only between two logged-in accounts, kept `private_days` (7); `/PRIVATEHISTORY OFF` says no and deletes what was kept; never services, bots or CTCP (ACTION is kept); on the services server |
 | KNOCK, SILENCE, SETNAME, CHGNAME | ✅ | |
 | CYCLE, REMOVE / FPART, UNINVITE | ✅ | REMOVE is a kick that shows as a PART, so clients don't rejoin by themselves |
 | DCC file rules: `[[deny_dcc]]`, `[[allow_dcc]]`, DCCALLOW | ✅ | UnrealIRCd's deny dcc: file types refused for everyone, or only until the receiver allows the sender |
@@ -93,7 +94,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | draft/chathistory | ✅ |
 | UTF8ONLY (`[limits] utf8_only`, off by default) | ✅ |
 | standard-replies: FAIL, WARN and NOTE with codes for BeeIRCd's own errors (spam filter, K-lines, SETHOST/CHGHOST, OPER, SANICK, SATOPIC, nick collisions); clients without it keep the server notices | ✅ |
-| IRCv3 drafts behind `[server] ircv3_drafts` (off by default): draft/read-marker (read position shared by all your devices, across linked servers), draft/pre-away (AWAY while connecting), draft/extended-isupport (ISUPPORT command, 005 before sign-in, in a batch), draft/multiline (up to 24 lines / 4096 bytes as one message; others and other servers get plain lines), draft/message-redaction (REDACT: your own message for 15 minutes, channel ops and opers any time; leaves +H history, crosses BeeIRCd links), draft/account-registration (REGISTER / VERIFY from the client's sign-up screen, NickServ's rules; on the services server) | ✅ |
+| IRCv3 drafts behind `[server] ircv3_drafts` (on by default since 1.7.3; `ircv3_drafts = false` turns them off): draft/read-marker (read position shared by all your devices, across linked servers), draft/pre-away (AWAY while connecting), draft/extended-isupport (ISUPPORT command, 005 before sign-in, in a batch), draft/multiline (up to 24 lines / 4096 bytes as one message; others and other servers get plain lines), draft/message-redaction (REDACT: your own message for 15 minutes, channel ops and opers any time; leaves +H history and private chat history, crosses BeeIRCd links), draft/account-registration (REGISTER / VERIFY from the client's sign-up screen, NickServ's rules; on the services server) | ✅ |
 | draft/metadata-2 (same switch): METADATA with avatar, display-name, color, status, pronouns, homepage and bot on people and channels; kept by NickServ / ChanServ, passed between BeeIRCd servers; Hive Panel My nick and Clear metadata | ✅ |
 | draft/channel-rename (same switch): `/RENAME #old #new [reason]` moves members, modes, lists, topic, history, read markers and ChanServ data; refused if anyone in the channel is on UnrealIRCd / InspIRCd; Rename button in the Hive Panel | ✅ |
 | draft/account-registration on leaf servers | 📋 |

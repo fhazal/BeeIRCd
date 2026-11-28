@@ -87,7 +87,7 @@ func TestRedactHistory(t *testing.T) {
 func TestLinkRedact(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	bee := capLogin(t, hub.s, "Bee", "message-tags", redactCap)
 	bob := capLogin(t, leaf.s, "bob", "message-tags", redactCap)

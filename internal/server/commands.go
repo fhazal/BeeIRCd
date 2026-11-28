@@ -108,6 +108,9 @@ func init() {
 		"SANICK":       {2, false, (*Server).cmdSanick},
 		"SAMODE":       {2, false, (*Server).cmdSamode},
 		"SATOPIC":      {2, false, (*Server).cmdSatopic},
+
+		// [history] private (privhistory.go).
+		"PRIVATEHISTORY": {0, false, (*Server).cmdPrivatehistory},
 	}
 }
 

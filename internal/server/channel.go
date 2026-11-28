@@ -256,28 +256,6 @@ func (s *Server) sendNames(c *Client, ch *state.Channel) {
 	s.reply(c, irc.RplEndOfNames, ch.Name, "End of /NAMES list.")
 }
 
-func (s *Server) cmdList(c *Client, m irc.Message) {
-	var chans []*state.Channel
-	if len(m.Params) > 0 && m.Params[0] != "" {
-		for _, name := range strings.Split(m.Params[0], ",") {
-			if ch := s.net.Channel(name); ch != nil {
-				chans = append(chans, ch)
-			}
-		}
-	} else {
-		chans = s.net.Channels()
-	}
-	s.reply(c, irc.RplListStart, "Channel", "Users  Name")
-	for _, ch := range chans {
-		if (ch.HasMode('s') || ch.HasMode('p')) && ch.Member(c.user) == nil && !c.can('h') {
-			continue
-		}
-		modes, _ := ch.ModeString(false)
-		s.reply(c, irc.RplList, ch.Name, strconv.Itoa(len(ch.Members)), "["+modes+"] "+ch.Topic)
-	}
-	s.reply(c, irc.RplListEnd, "End of /LIST")
-}
-
 // cmdKick takes "KICK #chan nick[,nick]" or RFC 2812 pairs
 // "KICK #a,#b nick1,nick2" (one channel per nick).
 func (s *Server) cmdKick(c *Client, m irc.Message) {

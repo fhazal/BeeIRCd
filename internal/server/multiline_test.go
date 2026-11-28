@@ -89,7 +89,7 @@ func TestMultilineCapValue(t *testing.T) {
 // Other servers get the lines one by one; +H history keeps each line.
 func TestLinkMultiline(t *testing.T) {
 	hub, leaf := linkedPair(t)
-	hub.s.do(func() { hub.s.cfg.Server.IRCv3Drafts = true })
+	hub.s.do(func() { hub.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	bee := capLogin(t, hub.s, "Bee", "batch", multilineCap)
 	bob := login(t, leaf.s, "bob")
 	hub.seen(t, "bob")
@@ -147,7 +147,7 @@ func TestMultilineLabel(t *testing.T) {
 // The spam filter checks a multiline message as a whole: one bad line,
 // or a bad word split over concat lines, stops the batch.
 func TestMultilineSpamfilter(t *testing.T) {
-	s, _, _ := fileServerWith(t, "", func(s *Server) { s.cfg.Server.IRCv3Drafts = true })
+	s, _, _ := fileServerWith(t, "", func(s *Server) { s.cfg.Server.IRCv3Drafts = boolp(true) })
 	b := boss(t, s)
 	spamRule(t, b, "c block - No_spam *qaspamword*")
 	v := capLogin(t, s, "Vic", "batch", multilineCap)

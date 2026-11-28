@@ -9,7 +9,13 @@ import (
 	"github.com/fhazal/beeircd/internal/store"
 )
 
-func draftsOn(c *config.Config) { c.Server.IRCv3Drafts = true }
+func draftsOn(c *config.Config) { c.Server.IRCv3Drafts = boolp(true) }
+
+// draftsOff turns [server] ircv3_drafts off (it is on by default).
+func draftsOff(c *config.Config) { c.Server.IRCv3Drafts = boolp(false) }
+
+// boolp is a *bool for config settings that are on unless set.
+func boolp(b bool) *bool { return &b }
 
 func TestReadMarker(t *testing.T) {
 	s := testServer(t, draftsOn)
@@ -57,21 +63,21 @@ func TestReadMarker(t *testing.T) {
 }
 
 func TestDraftsSwitch(t *testing.T) {
-	s := testServer(t, nil)
+	s := testServer(t, draftsOff)
 	c := raw(t, s)
 	c.send("CAP LS 302")
-	if l := c.expect("CAP * LS :"); contains(l, readMarkerCap) {
+	if l := capLSAll(c); contains(l, readMarkerCap) {
 		t.Errorf("drafts offered while off: %s", l)
 	}
 	c.send("CAP REQ " + readMarkerCap)
 	c.expect("CAP * NAK :" + readMarkerCap)
 
 	on := capLogin(t, s, "Bee", "cap-notify")
-	s.do(func() { s.cfg.Server.IRCv3Drafts = true; s.draftsChanged(true) })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(true); s.draftsChanged(true) })
 	on.expect("CAP Bee NEW :" + readMarkerCap)
 	on.send("CAP REQ " + readMarkerCap)
 	on.expect("CAP Bee ACK :" + readMarkerCap)
-	s.do(func() { s.cfg.Server.IRCv3Drafts = false; s.draftsChanged(false) })
+	s.do(func() { s.cfg.Server.IRCv3Drafts = boolp(false); s.draftsChanged(false) })
 	on.expect("CAP Bee DEL :" + readMarkerCap)
 	on.send("MARKREAD #a")
 	on.expect(" 421 Bee MARKREAD ")
@@ -88,7 +94,7 @@ func (s *Server) do(f func()) {
 func TestLinkReadMarker(t *testing.T) {
 	hub, leaf := linkedPair(t)
 	for _, n := range []*linkNode{hub, leaf} {
-		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = true })
+		n.s.do(func() { n.s.cfg.Server.IRCv3Drafts = boolp(true) })
 	}
 	pc := capLogin(t, hub.s, "Bee", readMarkerCap)
 	pc.send("NS REGISTER " + pw)
