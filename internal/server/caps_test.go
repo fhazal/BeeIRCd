@@ -85,6 +85,10 @@ func TestTypingAndReplyTags(t *testing.T) {
 
 	bee.send("@+typing=paused TAGMSG ember")
 	ember.expect(":Bee!~bee@127.0.0.1 TAGMSG ember")
+
+	// TAGMSG takes as many targets as PRIVMSG, and 005 says so.
+	nova.send("VERSION")
+	nova.expect(",PRIVMSG:4,TAGMSG:4,")
 }
 
 func TestServerTimeAndEcho(t *testing.T) {

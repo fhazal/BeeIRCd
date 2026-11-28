@@ -614,7 +614,7 @@ func (s *Server) isupport(c *Client) []string {
 		"PREFIX=(" + s.rankModes() + ")" + s.rankPrefixes(),
 		"SILENCE=" + strconv.Itoa(maxSilence),
 		"STATUSMSG=" + s.rankPrefixes(),
-		"TARGMAX=JOIN:,KICK:4,NAMES:1,NOTICE:4,PART:,PRIVMSG:4,WHOIS:1",
+		"TARGMAX=JOIN:,KICK:4,NAMES:1,NOTICE:4,PART:,PRIVMSG:4,TAGMSG:4,WHOIS:1",
 		"TOPICLEN=" + strconv.Itoa(l.TopicLen),
 		"USERLEN=10",
 		"WATCH=" + strconv.Itoa(watchMax),
