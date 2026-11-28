@@ -64,8 +64,8 @@ func chanServCommands() map[string]svcCmd {
 		"DEPROTECT": {"DEPROTECT #chan [nick]", "take admin (&) status away", "Needs PROTECT for others; anyone can take it from themself.", csModeCmd('a', false)},
 		"OWNER":     {"OWNER #chan [nick]", "give owner (~) status", "Needs OWNER for others (the founder by default), OWNERME for yourself (QOP).\nOnly with ~&@%+ prefixes.", csModeCmd('q', true)},
 		"DEOWNER":   {"DEOWNER #chan [nick]", "take owner (~) status away", "Needs OWNER for others; anyone can take it from themself.", csModeCmd('q', false)},
-		"UP":        {"UP [#chan [nick]]", "give yourself every status you earn", "Gives you the modes your level earns, like when you join. Without a channel:\nin every channel you are in. With a nick: gives them what their level earns\n(you need the right to give those modes, and PEACE stops it on someone at\nyour level or above).", csUp},
-		"DOWN":      {"DOWN [#chan [nick]]", "drop all your channel status", "Takes every status mode you have in the channel. Without a channel: in every\nchannel you are in. With a nick: takes theirs (you need the right to take\nthose modes, and PEACE stops it on someone at your level or above).", csDown},
+		"UP":        {"UP [#chan [nick]]", "give yourself every status you earn", "Gives you the modes your level earns, like when you join. Without a channel:\nin every channel you are in. With a nick: gives them what their level earns\n(PEACE stops it on someone at your level or above).", csUp},
+		"DOWN":      {"DOWN [#chan [nick]]", "drop all your channel status", "Takes every status mode you have in the channel. Without a channel: in every\nchannel you are in. With a nick: takes theirs (PEACE stops it on someone\nat your level or above).", csDown},
 		"SYNC":      {"SYNC #chan", "give everyone the status they earn", "Gives everyone in the channel the modes their level earns and, with SECUREOPS\non, takes status from those not allowed it. Needs ACCESS_CHANGE.", csSyncCmd},
 		"KICK":      {"KICK #chan {<nick> | <mask>} [reason]", "kick through ChanServ", "Needs KICK (HOP by default). With PEACE on, nobody can kick someone on the\nsame level or above, except the founder. The founder may give a mask, like\n*!*@*.example.org: everyone it matches is kicked (not you, not services).", csKick},
 		"BAN":       {"BAN #chan [+expiry] <nick|mask> [reason]", "ban and kick", "Needs BAN (HOP by default). A nick bans that person's host, the way BANTYPE\nsays. With +expiry (+30m, +2h, +7d) the ban lifts itself (a ~t: ban).\nExtbans work too: ~a:account, ~r:realname, ~m:mask (mute),\n~f:#other:mask (sends them to #other instead).", csBan},
@@ -1772,10 +1772,11 @@ func (s *Services) dropStatus(ch *state.Channel, u *state.User) int {
 	return len(changes)
 }
 
-// upDownOther checks UP/DOWN #chan <nick> on someone else: c must be in
-// the channel, PEACE must allow it, and c needs the privilege to give (or
-// take) each mode involved. It answers c and returns nil when not.
-func (s *Services) upDownOther(c *Client, reg *store.Channel, lvl access, nick string, modes string) (*state.Channel, *state.User) {
+// upDownOther checks UP/DOWN #chan <nick> on someone else, as Anope's
+// cs_updown does: c must be in the channel and PEACE must allow it. UP
+// only ever gives what their own level earns. It answers c and returns
+// nil when not.
+func (s *Services) upDownOther(c *Client, reg *store.Channel, lvl access, nick string) (*state.Channel, *state.User) {
 	live, t, ok := s.liveTarget(c, reg, nick)
 	if !ok {
 		return nil, nil
@@ -1791,12 +1792,6 @@ func (s *Services) upDownOther(c *Client, reg *store.Channel, lvl access, nick s
 	if s.peaceStops(reg, lvl, t) {
 		s.cs(c, "You can't change %s: their level is the same as or above yours.", t.Nick)
 		return nil, nil
-	}
-	for _, m := range []byte(modes) {
-		if !s.levelHas(reg, lvl, modePrivs[m][0]) {
-			s.cs(c, "You can't change the status of %s on %s: you don't have the %s privilege.", t.Nick, reg.Name, modePrivs[m][0])
-			return nil, nil
-		}
 	}
 	return live, t
 }
@@ -1821,7 +1816,7 @@ func csUp(s *Services, c *Client, args []string) {
 		if t != nil {
 			earned = s.earnedModes(reg, s.userLevel(reg, t))
 		}
-		live, t := s.upDownOther(c, reg, lvl, nick, earned)
+		live, t := s.upDownOther(c, reg, lvl, nick)
 		if t == nil {
 			return
 		}
@@ -1879,7 +1874,7 @@ func csDown(s *Services, c *Client, args []string) {
 				}
 			}
 		}
-		live, t := s.upDownOther(c, reg, lvl, nick, held)
+		live, t := s.upDownOther(c, reg, lvl, nick)
 		if t == nil {
 			return
 		}
