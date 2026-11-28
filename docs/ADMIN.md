@@ -545,6 +545,12 @@ restart ends it too. It applies to the server you type it on.
   (channel ops) makes someone leave as a PART instead of a KICK, and
   `UNINVITE nick #channel` takes an invite back.
 - WHOWAS remembers people for a week, also across a restart.
+- **LIST with conditions** (ELIST=CMNTU, like UnrealIRCd), comma-separated:
+  `>5` / `<100` users, `#*bee*` name matches, `!#*bot*` name doesn't
+  match, `C<60` / `C>60` channel made less / more than 60 minutes ago,
+  `T<60` / `T>60` topic set less / more than 60 minutes ago. Example:
+  `/LIST >10,#*help*`. A long list goes out a part at a time as the
+  client reads it, so a big LIST never fills the send queue (SAFELIST).
 
 ### DCC file rules
 

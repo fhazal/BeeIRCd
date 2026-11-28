@@ -9,7 +9,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | Feature | | Notes |
 | --- | --- | --- |
 | Registration, PING, QUIT, NICK, USER, PASS | ✅ | PASS is ignored (no server password) |
-| JOIN, PART, KICK, INVITE, TOPIC, NAMES, LIST | ✅ | KICK takes `#a,#b nick1,nick2` pairs (RFC 2812) |
+| JOIN, PART, KICK, INVITE, TOPIC, NAMES, LIST | ✅ | KICK takes `#a,#b nick1,nick2` pairs (RFC 2812); LIST takes UnrealIRCd's conditions (ELIST=CMNTU: `>n` `<n` users, `#mask`, `!#mask`, `C<n` `C>n` made, `T<n` `T>n` topic, in minutes) and goes out a part at a time (SAFELIST) |
 | PRIVMSG, NOTICE, TAGMSG, STATUSMSG (`@#`, `+#`) | ✅ | |
 | WHO, WHOIS, WHOWAS, ISON, USERHOST, AWAY | ✅ | `WHO exactnick` shows +i users; `WHO *` also lists the services; WHOWAS is kept across restarts (a week) |
 | MOTD, LUSERS, VERSION, TIME, INFO, HELP, HELPOP | ✅ | HELP covers every command and the channel modes |

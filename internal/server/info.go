@@ -120,7 +120,7 @@ var helpTopics = map[string][]string{
 		" A rule that would also catch normal chat is refused unless -force.",
 		"del <id> removes a rule. test <targets> <text> shows which rules would catch text."},
 	"ADMIN":    {"ADMIN [server]", "Shows who runs a server."},
-	"LIST":     {"LIST [#channel|mask]", "Lists channels and their topics."},
+	"LIST":     {"LIST [#channel|mask|condition,...]", "Lists channels and their topics. Conditions, comma-separated: >5 (more than 5 users), <100 (fewer than 100), #*bee* (name matches), !#*bot* (name doesn't match), C<60 / C>60 (made less / more than 60 minutes ago), T<60 / T>60 (topic set less / more than 60 minutes ago). Example: LIST >10,#*help*"},
 	"LUSERS":   {"LUSERS", "Shows how many people and channels there are."},
 	"MODE":     {"MODE <#channel|nick> [modes [params]]", "Shows or changes modes. See HELP CHMODES for channel modes."},
 	"MONITOR":  {"MONITOR +|-|C|L|S [nick,...]", "Tells you when the nicks you watch come online or leave."},
