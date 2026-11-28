@@ -17,10 +17,11 @@ const (
 	maxAccessMasks  = 32 // Anope's accessmax
 )
 
-// nickServAliases are names that still work but HELP doesn't show. Anope
-// 2.0.20 ships GHOST and RELEASE commented out in its config; we keep them
-// on because many people type them by habit.
+// nickServAliases are names that still work but HELP doesn't show. ID is
+// in Anope 2.0.20's default config (hidden). Anope ships GHOST and RELEASE
+// commented out; we keep them on because many people type them by habit.
 var nickServAliases = map[string]string{
+	"ID":      "IDENTIFY",
 	"GHOST":   "RECOVER",
 	"RELEASE": "RECOVER",
 }
@@ -28,13 +29,13 @@ var nickServAliases = map[string]string{
 func nickServCommands() map[string]svcCmd {
 	return map[string]svcCmd{
 		"REGISTER": {"REGISTER <password> [email]", "register the nick you are using",
-			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password.\nExample: /ns register honeypot42 bee@example.org", nsRegister},
+			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password. You must be online a little while first (reg_delay), and one\nconnection or IP waits between two REGISTERs (reg_interval; 30 s each).\nExample: /ns register honeypot42 bee@example.org", nsRegister},
 		"IDENTIFY": {"IDENTIFY [account] <password>", "prove the nick is yours",
 			"Identifies you to your account. Give an account to identify to it while\nusing another nick.\nExample: /ns identify honeypot42", nsIdentify},
 		"LOGOUT": {"LOGOUT", "stop being identified",
 			"You stay connected with the same nick, but no longer identified.", nsLogout},
 		"RECOVER": {"RECOVER <nick> [password]", "get your nick back",
-			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already.\nExample: /ns recover Bee honeypot42", nsRecover},
+			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already. It also ends the hold NickServ\nputs on a nick for a minute after renaming someone off it.\nExample: /ns recover Bee honeypot42", nsRecover},
 		"GROUP": {"GROUP <nick> [password]", "add this nick to your account",
 			"Adds the nick you are using now to the account that owns <nick>. After that\nboth nicks are yours and share one password and one memo box. No password\nneeded when you are identified to that account.\nExample, while using Bee_: /ns group Bee honeypot42", nsGroup},
 		"UNGROUP": {"UNGROUP [nick]", "make a nick an account of its own",
@@ -130,6 +131,10 @@ func nsRegister(s *Services, c *Client, args []string) {
 		s.ns(c, "You must have been using this nick for at least %d seconds to register.", int(d.Seconds()))
 		return
 	}
+	if w := s.regWait(c); w > 0 {
+		s.ns(c, "Please wait %d seconds before using the %s command again.", regWaitSeconds(w), "REGISTER")
+		return
+	}
 	if a, err := s.store.AccountByNick(u.Nick); err != nil {
 		s.dbErr(c, s.nickServ, err)
 		return
@@ -190,6 +195,7 @@ func nsRegister(s *Services, c *Client, args []string) {
 			s.store.SaveAccount(a)
 		}
 		s.log.Printf("registered nick %s (%s)", nick, c.ip)
+		s.noteRegister(c)
 		s.ns(c, "%s is now registered to you. Keep your password safe: you need it to identify.", nick)
 		c.cmdName = cmd
 		s.nsLogCmd(c, "to register %s (email: %s)", nick, orNone(email))
@@ -345,6 +351,7 @@ func nsRecover(s *Services, c *Client, args []string) {
 	}
 	s.withOwnership(c, a, argAt(args, 1), func() {
 		s.nsLogCmd(c, "for %s", nick)
+		s.releaseHolds(a.ID) // identified already: login won't free it
 		s.ghost(c, nick)
 		fresh, err := s.store.AccountByID(a.ID)
 		if err != nil || fresh == nil {

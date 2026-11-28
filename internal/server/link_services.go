@@ -510,13 +510,15 @@ func qlineBan(src string, add bool, mask, setBy, reason string, setAt, expires i
 		SetAt: setAt, Expires: expires, Reason: orStr(reason, "No reason")}
 }
 
-// ourQlines are the services' nick forbids as Q-lines, by mask.
+// ourQlines are the services' nick forbids and nick holds (Anope's
+// releasetimeout SVSHOLD/SQLINE) as Q-lines, by mask. A forbid wins over
+// a hold on the same nick.
 func (s *Server) ourQlines() map[string]*link.Ban {
 	out := map[string]*link.Ban{}
 	if s.svc.Off() {
 		return out
 	}
-	for _, f := range s.svc.NickForbids() {
+	for _, f := range append(s.svc.NickHolds(), s.svc.NickForbids()...) {
 		var exp int64
 		if !f.Expires.IsZero() {
 			exp = f.Expires.Unix()

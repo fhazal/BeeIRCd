@@ -96,7 +96,7 @@ func osChanKill(s *Services, c *Client, args []string) {
 			continue
 		}
 		have[mask] = true
-		b := store.NetBan{Kind: store.BanAkill, Mask: mask, Reason: reason, SetBy: c.user.Nick, SetAt: now}
+		b := store.NetBan{Kind: store.BanAkill, Mask: mask, Reason: s.akillReason(c.user.Nick, reason), SetBy: c.user.Nick, SetAt: now}
 		if life > 0 {
 			b.Expires = now.Add(life)
 		}

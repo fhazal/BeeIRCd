@@ -249,6 +249,10 @@ func (s *Server) cmdNick(c *Client, m irc.Message) {
 	if nick == u.Nick {
 		return
 	}
+	if !irc.EqualFold(nick, u.Nick) && s.svc.NickHeld(nick, u.Account) {
+		s.reply(c, irc.ErrErroneusNickname, nick, services.HeldNickReason)
+		return
+	}
 	if c.nickLocked {
 		s.reply(c, irc.ErrNoNickChange, "You may not change your nickname: an IRC operator locked it")
 		return
@@ -373,6 +377,16 @@ func (s *Server) tryRegister(c *Client) {
 			s.quit(c, s.cfg.Messages.TooManyText())
 			return
 		}
+	}
+	acct := ""
+	if c.saslAccount != nil {
+		acct = c.saslAccount.Name
+	}
+	if s.svc.NickHeld(c.nick, acct) {
+		// Held for its owner after a Guest rename; SASL as the owner is fine.
+		s.reply(c, irc.ErrErroneusNickname, c.nick, services.HeldNickReason)
+		c.nick = ""
+		return
 	}
 	now := time.Now()
 	u := &state.User{

@@ -298,3 +298,41 @@ func TestRemoteSpamFilterRemovedDuringSplit(t *testing.T) {
 		t.Errorf("new rule: changed %v, stale %v", changed, stale)
 	}
 }
+
+// A nick hold (release_timeout) keeps everyone but the owner off the nick
+// until it runs out or the owner identifies.
+func TestNickHold(t *testing.T) {
+	svc, _ := newServices(t)
+	a, err := svc.store.CreateAccount("Bee", "x", "", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.holdNick("Bee", a)
+	if !svc.NickHeld("bee", "") || !svc.NickHeld("Bee", "someone") {
+		t.Fatal("not held")
+	}
+	if svc.NickHeld("Bee", "BEE") || svc.NickHeld("other", "") {
+		t.Fatal("held for the owner, or the wrong nick")
+	}
+	if h := svc.NickHolds(); len(h) != 1 || h[0].Name != "Bee" || h[0].Expires.IsZero() {
+		t.Fatalf("holds for links: %+v", h)
+	}
+	svc.expireHolds(time.Now().Add(59 * time.Second))
+	if !svc.NickHeld("Bee", "") {
+		t.Fatal("gone too soon")
+	}
+	svc.expireHolds(time.Now().Add(61 * time.Second))
+	if svc.NickHeld("Bee", "") || len(svc.NickHolds()) != 0 {
+		t.Fatal("still held after release_timeout")
+	}
+	svc.holdNick("Bee", a)
+	svc.releaseHolds(a.ID)
+	if svc.NickHeld("Bee", "") {
+		t.Fatal("still held after the owner identified")
+	}
+	svc.cfg.Services.ReleaseTimeout = &config.Duration{}
+	svc.holdNick("Bee", a)
+	if svc.NickHeld("Bee", "") {
+		t.Fatal("held with release_timeout 0")
+	}
+}

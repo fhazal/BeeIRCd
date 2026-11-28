@@ -274,6 +274,7 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 		return in.Country, in.ASN
 	})
 	svc.OnOperData(func() { s.syncQlines(); s.syncExcepts(); s.gateDenyChanged() })
+	svc.OnNickHolds(s.syncQlines)
 	s.sinks = append(s.sinks, svc.Event)
 	svc.OnServerHelp(s.helpLines)
 	svc.Start()

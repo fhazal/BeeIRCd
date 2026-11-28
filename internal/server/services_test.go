@@ -11,6 +11,7 @@ import (
 
 	"github.com/fhazal/beeircd/internal/config"
 	"github.com/fhazal/beeircd/internal/passwd"
+	"github.com/fhazal/beeircd/internal/store"
 )
 
 const pw = "honeypot42"
@@ -84,6 +85,11 @@ func TestRegisterAndIdentify(t *testing.T) {
 	again.expect(" 901 Bee Bee!~bee@127.0.0.1 :You are now logged out")
 	again.expect(":irc.test.local MODE Bee -r")
 	again.expect(nsLine("Bee", "You are no longer identified as Bee."))
+	again.send("NS ID " + pw) // Anope's hidden ID alias
+	again.expect(" 900 Bee ")
+	again.send("NS LOGOUT")
+	again.expect(" 901 Bee ")
+	again.expect(nsLine("Bee", "You are no longer identified as Bee."))
 
 	again.send("NS HELP")
 	again.expect(nsLine("Bee", "NickServ keeps your nick yours. Commands:"))
@@ -91,6 +97,8 @@ func TestRegisterAndIdentify(t *testing.T) {
 	again.expect(nsLine("Bee", "More on one command: /ns help <command>"))
 	again.send("NS HELP GHOST") // a hidden alias shows the command it stands for
 	again.expect(nsLine("Bee", "Syntax: RECOVER <nick> [password]"))
+	again.send("NS HELP ID")
+	again.expect(nsLine("Bee", "Syntax: IDENTIFY [account] <password>"))
 	again.send("NS FLY")
 	again.expect(nsLine("Bee", "Unknown command FLY. Type /ns help for a list."))
 }
@@ -114,7 +122,29 @@ func TestEnforce(t *testing.T) {
 	impostor.expect("You didn't identify, so your nick was changed to Guest")
 	friend.expect(":Bee!~bee@127.0.0.1 NICK Guest")
 
+	// The nick is held for its owner now (release_timeout): no going back,
+	// and no new connection gets it either.
+	impostor.send("NICK Bee")
+	if l := impostor.expect(" 432 "); !strings.Contains(l, "Being held for a registered user") {
+		t.Errorf("got %q", l)
+	}
+	other := raw(t, s)
+	other.send("NICK Bee")
+	other.send("USER bee 0 * :x")
+	other.expect(" 432 Bee Bee :Being held")
+	other.send("NICK Bee2")
+	other.expect(" 001 Bee2 ")
+	// Identifying to the owner's account frees it at once.
+	impostor.send("NS IDENTIFY Bee " + pw)
+	impostor.expect(" 900 ")
+	impostor.send("NICK Bee")
+	impostor.expect(" NICK Bee")
+	impostor.send("NS LOGOUT")
+	impostor.expect(" 901 ")
+
 	// Changing to a registered nick later is enforced too; identifying stops it.
+	impostor.send("NICK Guest1")
+	impostor.expect(" NICK Guest1")
 	impostor.send("NICK Bee")
 	impostor.expect("If you do not change within")
 	impostor.send("NS IDENTIFY " + pw)
@@ -122,6 +152,21 @@ func TestEnforce(t *testing.T) {
 	time.Sleep(time.Second)
 	impostor.send("WHOIS Bee")
 	impostor.expect(" 311 Bee Bee ")
+}
+
+// release_timeout = 0 holds nothing: the renamed person may come back.
+func TestEnforceNoHold(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		c.Services.IdentifyWithin.Duration = 300 * time.Millisecond
+		c.Services.ReleaseTimeout = &config.Duration{}
+	})
+	bee := registered(t, s, "Bee")
+	bee.send("QUIT")
+	bee.expect("ERROR")
+	impostor := login(t, s, "Bee")
+	impostor.expect("You didn't identify, so your nick was changed to Guest")
+	impostor.send("NICK Bee")
+	impostor.expect("If you do not change within")
 }
 
 func TestGhostRecoverGroupUngroup(t *testing.T) {
@@ -518,4 +563,55 @@ func TestNickServHideStatusNonOper(t *testing.T) {
 	c := registered(t, s, "plain")
 	c.send("NS SET HIDE STATUS ON")
 	c.expect("plain has no oper entry now, so INFO shows no oper status anyway; this applies if it gets one.")
+}
+
+// max_session_kill (Anope's maxsessionkill): an IP refused for its
+// session limit that many times gets a timed AKILL, and its people go.
+func TestSessionAutokill(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		c.Limits.SessionLimit = 1
+		c.Services.MaxSessionKill = 2
+	})
+	first := login(t, s, "first")
+	for range 2 {
+		c := raw(t, s)
+		c.send("NICK x")
+		c.expect("ERROR")
+	}
+	first.expect(" 465 first :You are banned from this network: Session limit exceeded")
+	first.expect("ERROR")
+	var bans []string
+	s.onLoop(func() {
+		for _, b := range s.svc.LinkedBans() {
+			if left := time.Until(b.Expires); left > 29*time.Minute && left <= 30*time.Minute {
+				bans = append(bans, b.Mask+" "+b.SetBy)
+			}
+		}
+	})
+	if len(bans) != 1 || bans[0] != "*@127.0.0.1 OperServ" {
+		t.Fatalf("AKILLs for 30 minutes: %q", bans)
+	}
+}
+
+// reg_interval (Anope's regdelay): one IP waits between two REGISTERs,
+// also on a new connection; opers don't.
+func TestRegInterval(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		draftsOn(c)
+		c.Services.RegInterval = &config.Duration{Duration: time.Minute}
+	})
+	registered(t, s, "Bee")
+	two := login(t, s, "Wasp")
+	two.send("NS REGISTER " + pw)
+	if l := two.expect(nsLine("Wasp", "Please wait ")); !strings.Contains(l, " seconds before using the REGISTER command again.") {
+		t.Errorf("got %q", l)
+	}
+	two.send("CAP REQ " + accountRegCap)
+	two.expect(" ACK ")
+	two.send("REGISTER * * " + pw) // draft/account-registration has the same wait
+	two.expect("FAIL REGISTER TEMPORARILY_UNAVAILABLE Wasp :Please wait ")
+	s.onLoop(func() { s.operUp(s.clients[s.net.UserByNick("Wasp").UID], &store.Oper{Class: "netadmin"}) })
+	two.expect(" 381 Wasp ")
+	two.send("NS REGISTER " + pw)
+	two.expect(nsLine("Wasp", "Wasp is now registered to you."))
 }

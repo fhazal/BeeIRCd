@@ -107,6 +107,7 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	}
 	if s.perIP[old]--; s.perIP[old] <= 0 {
 		delete(s.perIP, old)
+		s.svc.SessionsGone(old) // max_session_kill counts again from 0
 	}
 	s.doneUnregistered(c)
 	c.ip, c.host = ip, host

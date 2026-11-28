@@ -1,7 +1,9 @@
 package services
 
 import (
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/fhazal/beeircd/internal/store"
 )
@@ -48,5 +50,74 @@ func TestZlineOneForm(t *testing.T) {
 	}
 	if got, p := svc.BanDelVia("Boss", "panel", store.BanZline, "2001:db8:0:0:0:0:0:1"); p != "" || got != "2001:db8:0:0:0:0:0:1" {
 		t.Errorf("panel DEL of the old full form = %q, %q", got, p)
+	}
+}
+
+// akill_add_oper and akill_ids: "[oper] reason [#ID]" within 200
+// characters, each ID new; JSON-RPC bans keep the reason as given.
+func TestAkillReasonAndID(t *testing.T) {
+	svc, _ := newServices(t)
+	r := svc.akillReason("Ann", "spam")
+	id := banID(r)
+	if len(id) != 6 || r != "[Ann] spam [#"+id+"]" {
+		t.Fatalf("reason %q, id %q", r, id)
+	}
+	if got := idArg("#" + strings.ToLower(id)); got != id {
+		t.Errorf("idArg = %q", got)
+	}
+	if idArg("[#"+id+"]") != id || idArg("*@host") != "" || idArg("#") != "" || idArg("#a.b") != "" {
+		t.Error("idArg takes the wrong things")
+	}
+	if long := svc.akillReason("Ann", strings.Repeat("x", 300)); len(long) != 200 || banID(long) == "" {
+		t.Errorf("long reason: %d chars, %q", len(long), long[len(long)-12:])
+	}
+	if r := svc.akillReason("", "flood"); !strings.HasPrefix(r, "flood [#") {
+		t.Errorf("no oper: %q", r)
+	}
+	off := false
+	svc.cfg.Services.AkillAddOper, svc.cfg.Services.AkillIDs = &off, &off
+	if r := svc.akillReason("Ann", "spam"); r != "spam" {
+		t.Errorf("both off: %q", r)
+	}
+	if _, _, problem := svc.BanVia("tool", "RPC", "akill", "*@rpc.example", "as given", 0); problem != "" {
+		t.Fatal(problem)
+	}
+	svc.cfg.Services.AkillAddOper, svc.cfg.Services.AkillIDs = nil, nil
+	if _, _, problem := svc.BanVia("tool", "RPC", "akill", "*@rpc2.example", "as given", 0); problem != "" {
+		t.Fatal(problem)
+	}
+	for _, b := range svc.liveAkills() {
+		if b.Reason != "as given" {
+			t.Errorf("RPC ban reason %q", b.Reason)
+		}
+	}
+}
+
+// max_session_kill counts refusals while the IP still has connections;
+// SessionsGone starts the count again. Off (0) by default.
+func TestSessionAutokillCount(t *testing.T) {
+	svc, _ := newServices(t)
+	for range 20 {
+		svc.LogSessionLimit("192.0.2.1", 3, "")
+	}
+	if len(svc.liveAkills()) != 0 {
+		t.Fatal("AKILL with max_session_kill 0")
+	}
+	svc.cfg.Services.MaxSessionKill = 3
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.SessionsGone("192.0.2.1")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	if len(svc.liveAkills()) != 0 {
+		t.Fatal("the count didn't start again")
+	}
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	ak := svc.liveAkills()
+	if len(ak) != 1 || ak[0].Mask != "*@192.0.2.1" || !strings.HasPrefix(ak[0].Reason, "Session limit exceeded [#") {
+		t.Fatalf("AKILLs: %+v", ak)
+	}
+	if left := time.Until(ak[0].Expires); left < 29*time.Minute || left > 30*time.Minute {
+		t.Errorf("lasts %s, want 30m", left)
 	}
 }

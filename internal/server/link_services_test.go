@@ -271,6 +271,37 @@ func TestLinkNickAndRealnameBans(t *testing.T) {
 	}
 }
 
+// A nick held after a Guest rename (release_timeout) goes to the links
+// as a Q-line, and goes off when the owner identifies.
+func TestLinkNickHold(t *testing.T) {
+	hub, leaf := linkedPair(t)
+	bee := login(t, hub.s, "Bee")
+	bee.send("NS REGISTER " + pw)
+	bee.expect(" 900 Bee ")
+	bee.send("QUIT")
+	bee.expect("ERROR")
+	hub.s.onLoop(func() { hub.s.cfg.Services.IdentifyWithin.Duration = 0; hub.s.retick() })
+	imp := login(t, leaf.s, "Bee")
+	imp.expect("You didn't identify, so your nick was changed to Guest")
+	waitLink(t, "hold on the leaf", func() bool {
+		var ok bool
+		leaf.s.onLoop(func() { _, ok = leaf.s.qlineFor("Bee") })
+		return ok
+	})
+	imp.send("NICK Bee")
+	if l := imp.expect(" 432 "); !strings.Contains(l, "Being held for a registered user") {
+		t.Errorf("got %q", l)
+	}
+	owner := login(t, hub.s, "owner")
+	owner.send("NS IDENTIFY Bee " + pw)
+	owner.expect(" 900 ")
+	waitLink(t, "hold gone on the leaf", func() bool {
+		var ok bool
+		leaf.s.onLoop(func() { _, ok = leaf.s.qlineFor("Bee") })
+		return !ok
+	})
+}
+
 // UnrealIRCd passes Anope's saslmechlist on with the services SID as the
 // target ("MD client 00B saslmechlist ..."), seen on the prod link test.
 func TestLinkSASLServerBySID(t *testing.T) {

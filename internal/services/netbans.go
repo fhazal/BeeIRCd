@@ -405,6 +405,9 @@ func (s *Services) netBanCommand(c *Client, k banKind, args []string) {
 		}
 		now := time.Now()
 		b := store.NetBan{Kind: k.kind, Mask: mask, Reason: irc.Truncate(strings.Join(rest[1:], " "), 200), SetBy: c.user.Nick, SetAt: now}
+		if k.kind == store.BanAkill {
+			b.Reason = s.akillReason(c.user.Nick, strings.Join(rest[1:], " "))
+		}
 		if life > 0 {
 			b.Expires = now.Add(life)
 		}
@@ -464,7 +467,13 @@ func (s *Services) netBanCommand(c *Client, k banKind, args []string) {
 			return
 		}
 		var masks []string
-		if nums, isList := numList(arg, len(live)); isList {
+		if id := idArg(arg); id != "" {
+			for _, b := range live {
+				if banID(b.Reason) == id {
+					masks = append(masks, b.Mask)
+				}
+			}
+		} else if nums, isList := numList(arg, len(live)); isList {
 			for _, n := range nums {
 				masks = append(masks, live[n-1].Mask)
 			}
@@ -537,7 +546,16 @@ func (s *Services) netBanCommand(c *Client, k banKind, args []string) {
 			s.os(c, "%s removed: %s.", plural(len(gone), k.name), strings.Join(gone, ", "))
 		}
 	case "LIST", "VIEW", "":
-		show := pickEntries(argAt(args, 1), len(live), func(i int) string { return live[i].Mask })
+		var show []int
+		if id := idArg(argAt(args, 1)); id != "" {
+			for i, b := range live {
+				if banID(b.Reason) == id {
+					show = append(show, i)
+				}
+			}
+		} else {
+			show = pickEntries(argAt(args, 1), len(live), func(i int) string { return live[i].Mask })
+		}
 		if len(show) == 0 {
 			s.os(c, "No %ss.", k.name)
 			return

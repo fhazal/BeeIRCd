@@ -361,6 +361,11 @@ func csEnforce(s *Services, c *Client, args []string) {
 	case "REGONLY":
 		n = s.enforceKick(reg, func(u *state.User) bool { return u.Account == "" }, false,
 			"Identify to a registered nick to stay in "+reg.Name+".")
+	case "SSLONLY":
+		// Anope's SSLONLY: without +z they could come back, so they are banned
+		// too. Not the one asking (Anope would kick them as well).
+		n = s.enforceKick(reg, func(u *state.User) bool { return !u.TLS && !u.HasMode('z') && u != c.user }, !live.HasMode('z'),
+			"This channel is for TLS connections only.")
 	case "BANS":
 		n = s.enforceKick(reg, func(u *state.User) bool { return live.IsBanned(u) }, false, "Banned")
 	case "LIMIT":
@@ -393,11 +398,11 @@ func csEnforce(s *Services, c *Client, args []string) {
 			n++
 		}
 	default:
-		s.cs(c, "Syntax: ENFORCE %s SECUREOPS|RESTRICTED|REGONLY|BANS|LIMIT", reg.Name)
+		s.cs(c, "Syntax: ENFORCE %s SECUREOPS|RESTRICTED|REGONLY|SSLONLY|BANS|LIMIT", reg.Name)
 		return
 	}
 	s.csUsed(c, reg)
-	s.csLog(c, reg.Name, false, "to enforce %s", map[string]string{"RESTRICTED": "restricted", "REGONLY": "registered only", "BANS": "bans", "LIMIT": "limit"}[what])
+	s.csLog(c, reg.Name, false, "to enforce %s", map[string]string{"RESTRICTED": "restricted", "REGONLY": "registered only", "SSLONLY": "SSL only", "BANS": "bans", "LIMIT": "limit"}[what])
 	s.cs(c, "%s enforced on %s: %s kicked.", what, reg.Name, plural(n, "person"))
 }
 

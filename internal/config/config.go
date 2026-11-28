@@ -569,6 +569,11 @@ type Services struct {
 	ChanExpire Duration `toml:"chan_expire"`
 	// IdentifyWithin is how long someone on a protected nick has.
 	IdentifyWithin Duration `toml:"identify_within"`
+	// ReleaseTimeout is how long a nick stays held for its owner after
+	// NickServ renamed someone who didn't identify (Anope's
+	// releasetimeout, 1m): only the owner may take it meanwhile. "0s"
+	// switches it off. See ReleaseTimeoutOr.
+	ReleaseTimeout *Duration `toml:"release_timeout"`
 	// KillQuick is how long SET KILL QUICK gives (Anope's killquick, 20 s).
 	KillQuick Duration `toml:"kill_quick"`
 	// AllowKillImmed lets people choose SET KILL IMMED: renamed at once,
@@ -578,6 +583,20 @@ type Services struct {
 	// without +expiry lasts (Anope's autokillexpiry etc., 30 days). +0
 	// keeps one until removed.
 	BanExpiry Duration `toml:"ban_expiry"`
+	// AkillAddOper puts the oper's nick in front of an AKILL reason, like
+	// "[ann] spam" (Anope's addakiller, on). See AkillAddOperOn.
+	AkillAddOper *bool `toml:"akill_add_oper"`
+	// AkillIDs gives each new AKILL a short ID at the end of its reason,
+	// like "[#K7Q2MX]", that AKILL DEL takes (Anope's akillids, on). See
+	// AkillIDsOn.
+	AkillIDs *bool `toml:"akill_ids"`
+	// MaxSessionKill AKILLs an IP that went over its session limit this
+	// many times while it still had connections here (Anope's
+	// maxsessionkill). 0 (the default; Anope's example uses 15) is off.
+	MaxSessionKill int `toml:"max_session_kill"`
+	// SessionAutokillExpiry is how long that AKILL lasts (Anope's
+	// sessionautokillexpiry, 30m). See SessionAutokillExpiryOr.
+	SessionAutokillExpiry *Duration `toml:"session_autokill_expiry"`
 	// GuestPrefix starts the nick given to people who didn't identify.
 	GuestPrefix string `toml:"guest_prefix"`
 	// Admin is the account of the server admin. It always has every oper
@@ -617,8 +636,12 @@ type Services struct {
 	// at once (Anope's maxlogins, 10).
 	MaxLogins int `toml:"max_logins"`
 	// RegDelay is how long someone must be connected before REGISTER works
-	// (Anope's regdelay, 30 s). "0s" switches it off.
+	// (Anope's nickregdelay; 30 s here). "0s" switches it off.
 	RegDelay *Duration `toml:"reg_delay"`
+	// RegInterval is how long one connection or IP waits between two
+	// REGISTERs (Anope's regdelay, 30 s; opers don't wait). "0s" switches
+	// it off. reg_delay above is Anope's nickregdelay.
+	RegInterval *Duration `toml:"reg_interval"`
 	// CertMax is how many certificate fingerprints one account may keep
 	// (ns_cert max, 5).
 	CertMax int `toml:"cert_max"`
@@ -690,6 +713,39 @@ func (s Services) MemoSendDelayOr() time.Duration {
 		return 3 * time.Second
 	}
 	return s.MemoSendDelay.Duration
+}
+
+// AkillAddOperOn reports whether AKILL reasons start with the oper's
+// nick (default on).
+func (s Services) AkillAddOperOn() bool { return s.AkillAddOper == nil || *s.AkillAddOper }
+
+// AkillIDsOn reports whether new AKILLs get an ID (default on).
+func (s Services) AkillIDsOn() bool { return s.AkillIDs == nil || *s.AkillIDs }
+
+// SessionAutokillExpiryOr is session_autokill_expiry with its default
+// (30 minutes).
+func (s Services) SessionAutokillExpiryOr() time.Duration {
+	if s.SessionAutokillExpiry == nil || s.SessionAutokillExpiry.Duration <= 0 {
+		return 30 * time.Minute
+	}
+	return s.SessionAutokillExpiry.Duration
+}
+
+// ReleaseTimeoutOr is release_timeout with its default (1 minute); 0
+// means no hold.
+func (s Services) ReleaseTimeoutOr() time.Duration {
+	if s.ReleaseTimeout == nil {
+		return time.Minute
+	}
+	return s.ReleaseTimeout.Duration
+}
+
+// RegIntervalOr is reg_interval with its default (30 s).
+func (s Services) RegIntervalOr() time.Duration {
+	if s.RegInterval == nil {
+		return 30 * time.Second
+	}
+	return s.RegInterval.Duration
 }
 
 // RegDelayOr is reg_delay with its default (30 s).

@@ -284,16 +284,28 @@ func (s *Services) accessChange(c *Client, reg *store.Channel, lvl access, old, 
 	return true
 }
 
-// afterAccessChange gives the new modes to target's connections in reg.
+// afterAccessChange brings the status of target's connections in reg in
+// line with their access now (Anope's cs_statusupdate): a status mode
+// their level no longer gets on join is taken, then what it gets is given.
 func (s *Services) afterAccessChange(reg *store.Channel, accountID int64) {
 	live := s.net.Channel(reg.Name)
 	if live == nil {
 		return
 	}
 	for _, oc := range s.onlineClients(accountID) {
-		if live.Member(oc.user) != nil {
-			s.csAutoModes(reg, live, oc.user)
+		mem := live.Member(oc.user)
+		if mem == nil {
+			continue
 		}
+		lvl := s.userLevel(reg, oc.user)
+		var take []modeChange
+		for _, r := range state.Ranks {
+			if mem.Has(r.Rank) && !s.levelHas(reg, lvl, autoPrivs[r.Mode]) {
+				take = append(take, modeChange{false, r.Mode, oc.user.Nick})
+			}
+		}
+		s.csMode(live, take)
+		s.csAutoModes(reg, live, oc.user)
 	}
 }
 
@@ -375,6 +387,7 @@ func csAccess(s *Services, c *Client, args []string) {
 				s.dbErr(c, s.chanServ, err)
 				return
 			}
+			s.afterAccessChange(reg, e.AccountID)
 		}
 		s.csUsed(c, reg)
 		s.csLog(c, reg.Name, false, "to clear the access list")
@@ -470,6 +483,7 @@ func (s *Services) accessDel(c *Client, reg *store.Channel, lvl access, level in
 			return
 		}
 		names = append(names, e.Account)
+		s.afterAccessChange(reg, e.AccountID)
 	}
 	if len(names) > 0 {
 		s.csUsed(c, reg)

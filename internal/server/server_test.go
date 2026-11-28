@@ -50,11 +50,13 @@ func testServerWith(t *testing.T, tweak func(*config.Config), setup func(*Server
 		TLS:    config.TLS{Cert: filepath.Join(dir, "cert.pem"), Key: filepath.Join(dir, "key.pem"), SelfSigned: true},
 		MOTD:   config.MOTD{Text: "Welcome to BeeNet\nbe kind, stay curious"},
 		// Cloaks off and room for fast test clients; tests of those turn them back.
-		Cloak:    config.Cloak{Enabled: &off, Secret: "0123456789abcdef-test"},
-		Limits:   config.Limits{FloodBurst: 10000, FloodRate: 10000, SessionLimit: 1000},
-		Services: config.Services{Database: filepath.Join(dir, "services.db"), RegDelay: &config.Duration{}, ForceEmail: &off, MemoSendDelay: &config.Duration{}},
-		Update:   config.Update{Check: &off},
-		GeoIP:    config.GeoIP{Enabled: &off},
+		Cloak:  config.Cloak{Enabled: &off, Secret: "0123456789abcdef-test"},
+		Limits: config.Limits{FloodBurst: 10000, FloodRate: 10000, SessionLimit: 1000},
+		// AKILL reasons as typed (akill_add_oper, akill_ids off): TestAkillOperAndID turns them on.
+		Services: config.Services{Database: filepath.Join(dir, "services.db"), RegDelay: &config.Duration{}, RegInterval: &config.Duration{}, ForceEmail: &off, MemoSendDelay: &config.Duration{},
+			AkillAddOper: &off, AkillIDs: &off},
+		Update: config.Update{Check: &off},
+		GeoIP:  config.GeoIP{Enabled: &off},
 	}
 	if tweak != nil {
 		tweak(cfg)

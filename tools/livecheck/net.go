@@ -96,8 +96,8 @@ func (lc *liveCheck) network(n netCheck) {
 
 	// Services from a leaf: NickServ and ChanServ run on the hub.
 	l1.send("NS REGISTER " + PW + " ztn1@example.org")
-	if l1.wait("at least 30 seconds", 3*time.Second) != "" {
-		println("waiting out reg_delay (30 s)...")
+	if l1.wait("at least 30 seconds|REGISTER command again", 3*time.Second) != "" {
+		println("waiting out reg_delay / reg_interval (30 s)...")
 		time.Sleep(31 * time.Second)
 		l1.send("NS REGISTER " + PW + " ztn1@example.org")
 	}

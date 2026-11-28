@@ -110,6 +110,10 @@ func (s *Services) BanVia(by, via, kind, arg, reason string, life time.Duration)
 	}
 	now := time.Now()
 	b := store.NetBan{Kind: kind, Mask: mask, Reason: reason, SetBy: by, SetAt: now}
+	if kind == store.BanAkill && via != "RPC" {
+		// As OperServ AKILL; JSON-RPC keeps the reason as given, as on UnrealIRCd.
+		b.Reason = s.akillReason(by, reason)
+	}
 	if life > 0 {
 		b.Expires = now.Add(life)
 	}
