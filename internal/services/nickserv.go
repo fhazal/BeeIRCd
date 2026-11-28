@@ -17,10 +17,11 @@ const (
 	maxAccessMasks  = 32 // Anope's accessmax
 )
 
-// nickServAliases are names that still work but HELP doesn't show. Anope
-// 2.0.20 ships GHOST and RELEASE commented out in its config; we keep them
-// on because many people type them by habit.
+// nickServAliases are names that still work but HELP doesn't show. ID is
+// in Anope 2.0.20's default config (hidden). Anope ships GHOST and RELEASE
+// commented out; we keep them on because many people type them by habit.
 var nickServAliases = map[string]string{
+	"ID":      "IDENTIFY",
 	"GHOST":   "RECOVER",
 	"RELEASE": "RECOVER",
 }

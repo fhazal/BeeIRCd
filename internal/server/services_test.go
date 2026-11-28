@@ -84,6 +84,11 @@ func TestRegisterAndIdentify(t *testing.T) {
 	again.expect(" 901 Bee Bee!~bee@127.0.0.1 :You are now logged out")
 	again.expect(":irc.test.local MODE Bee -r")
 	again.expect(nsLine("Bee", "You are no longer identified as Bee."))
+	again.send("NS ID " + pw) // Anope's hidden ID alias
+	again.expect(" 900 Bee ")
+	again.send("NS LOGOUT")
+	again.expect(" 901 Bee ")
+	again.expect(nsLine("Bee", "You are no longer identified as Bee."))
 
 	again.send("NS HELP")
 	again.expect(nsLine("Bee", "NickServ keeps your nick yours. Commands:"))
@@ -91,6 +96,8 @@ func TestRegisterAndIdentify(t *testing.T) {
 	again.expect(nsLine("Bee", "More on one command: /ns help <command>"))
 	again.send("NS HELP GHOST") // a hidden alias shows the command it stands for
 	again.expect(nsLine("Bee", "Syntax: RECOVER <nick> [password]"))
+	again.send("NS HELP ID")
+	again.expect(nsLine("Bee", "Syntax: IDENTIFY [account] <password>"))
 	again.send("NS FLY")
 	again.expect(nsLine("Bee", "Unknown command FLY. Type /ns help for a list."))
 }
