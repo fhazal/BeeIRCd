@@ -64,10 +64,10 @@ func chanServCommands() map[string]svcCmd {
 		"DEPROTECT": {"DEPROTECT #chan [nick]", "take admin (&) status away", "Needs PROTECT for others; anyone can take it from themself.", csModeCmd('a', false)},
 		"OWNER":     {"OWNER #chan [nick]", "give owner (~) status", "Needs OWNER for others (the founder by default), OWNERME for yourself (QOP).\nOnly with ~&@%+ prefixes.", csModeCmd('q', true)},
 		"DEOWNER":   {"DEOWNER #chan [nick]", "take owner (~) status away", "Needs OWNER for others; anyone can take it from themself.", csModeCmd('q', false)},
-		"UP":        {"UP #chan", "give yourself every status you earn", "Gives you the modes your level earns, like when you join.", csUp},
-		"DOWN":      {"DOWN #chan", "drop all your channel status", "Takes every status mode you have in the channel.", csDown},
+		"UP":        {"UP [#chan [nick]]", "give yourself every status you earn", "Gives you the modes your level earns, like when you join. Without a channel:\nin every channel you are in. With a nick: gives them what their level earns\n(you need the right to give those modes, and PEACE stops it on someone at\nyour level or above).", csUp},
+		"DOWN":      {"DOWN [#chan [nick]]", "drop all your channel status", "Takes every status mode you have in the channel. Without a channel: in every\nchannel you are in. With a nick: takes theirs (you need the right to take\nthose modes, and PEACE stops it on someone at your level or above).", csDown},
 		"SYNC":      {"SYNC #chan", "give everyone the status they earn", "Gives everyone in the channel the modes their level earns and, with SECUREOPS\non, takes status from those not allowed it. Needs ACCESS_CHANGE.", csSyncCmd},
-		"KICK":      {"KICK #chan <nick> [reason]", "kick through ChanServ", "Needs KICK (HOP by default). With PEACE on, nobody can kick someone on the\nsame level or above, except the founder.", csKick},
+		"KICK":      {"KICK #chan {<nick> | <mask>} [reason]", "kick through ChanServ", "Needs KICK (HOP by default). With PEACE on, nobody can kick someone on the\nsame level or above, except the founder. The founder may give a mask, like\n*!*@*.example.org: everyone it matches is kicked (not you, not services).", csKick},
 		"BAN":       {"BAN #chan [+expiry] <nick|mask> [reason]", "ban and kick", "Needs BAN (HOP by default). A nick bans that person's host, the way BANTYPE\nsays. With +expiry (+30m, +2h, +7d) the ban lifts itself (a ~t: ban).\nExtbans work too: ~a:account, ~r:realname, ~m:mask (mute),\n~f:#other:mask (sends them to #other instead).", csBan},
 		"UNBAN":     {"UNBAN [#chan [nick|mask]]", "remove bans", "Needs UNBAN (HOP by default). UNBAN #chan removes every ban on you there;\nwith a nick, the bans on them. UNBAN alone unbans you in every channel where\nyou have UNBAN.", csUnban},
 		"INVITE":    {"INVITE #chan [nick]", "invite yourself or someone", "Needs INVITE (AOP by default). Without a nick it invites you.", csInvite},
@@ -96,7 +96,7 @@ Example: /cs flags #bchat ember +Otv`, csFlags},
 		"ENTRYMSG": {"ENTRYMSG #chan ADD|DEL|LIST|CLEAR ...", "notices people get when they join",
 			"ENTRYMSG #chan ADD <text>\nENTRYMSG #chan DEL <num>\nENTRYMSG #chan LIST\nENTRYMSG #chan CLEAR\nUp to 5 lines, sent to everyone who joins. Needs SET.", csEntryMsg},
 		"ENFORCE": {"ENFORCE #chan <what>", "apply a rule to everyone in the channel now",
-			"ENFORCE #chan SECUREOPS    take status from those not allowed it\nENFORCE #chan RESTRICTED   kick and ban everyone not on the access list\nENFORCE #chan REGONLY      kick everyone who isn't identified\nENFORCE #chan BANS         kick everyone a ban matches\nENFORCE #chan LIMIT        kick the newest people over the +l limit\nNeeds AKICK (SOP by default).", csEnforce},
+			"ENFORCE #chan SECUREOPS    take status from those not allowed it\nENFORCE #chan RESTRICTED   kick and ban everyone not on the access list\nENFORCE #chan REGONLY      kick everyone who isn't identified\nENFORCE #chan SSLONLY      kick everyone not on TLS but you (and ban them without +z)\nENFORCE #chan BANS         kick everyone a ban matches\nENFORCE #chan LIMIT        kick the newest people over the +l limit\nNeeds AKICK (SOP by default).", csEnforce},
 		"LOG": {"LOG #chan [<command> <method> [status]]", "tell the channel when ChanServ is used",
 			"LOG #chan                       show the log settings\nLOG #chan <command> <method>    method is MESSAGE, NOTICE or MEMO\nLOG #chan <command> <method> @  only to those with that status or higher\nLOG #chan <command> NONE        stop logging a command\nExample: /cs log #bchat kick notice @   tells ops whenever someone uses KICK.\nNeeds SET.", csLog},
 		"SUSPEND": {"SUSPEND #chan [+expiry] [reason]", "close a channel, keeping its data (opers)",
@@ -774,7 +774,15 @@ func csKick(s *Services, c *Client, args []string) {
 		return
 	}
 	if argAt(args, 1) == "" {
-		s.cs(c, "Syntax: KICK %s <nick> [reason]", reg.Name)
+		s.cs(c, "Syntax: KICK %s {<nick> | <mask>} [reason]", reg.Name)
+		return
+	}
+	reason := strings.Join(args[2:], " ")
+	if reason == "" {
+		reason = "Requested"
+	}
+	if strings.ContainsAny(args[1], "!@*?") {
+		s.csKickMask(c, reg, lvl, args[1], reason)
 		return
 	}
 	live, t, ok := s.liveTarget(c, reg, args[1])
@@ -785,17 +793,58 @@ func csKick(s *Services, c *Client, args []string) {
 		s.cs(c, "%s is a network service.", t.Nick)
 		return
 	}
-	if reg.Peace && s.userLevel(reg, t).level >= lvl.level && lvl.level != store.LevelFounder {
+	if s.peaceStops(reg, lvl, t) {
 		s.cs(c, "You can't kick %s: their level is the same as or above yours.", t.Nick)
 		return
-	}
-	reason := strings.Join(args[2:], " ")
-	if reason == "" {
-		reason = "Requested"
 	}
 	s.csUsed(c, reg)
 	s.csLog(c, reg.Name, false, "for %s", t.Nick)
 	s.csKickUser(live, t, s.signed(reg, c, lvl, reason))
+}
+
+// peaceStops reports whether PEACE keeps someone at lvl from acting on t
+// (kick, UP, DOWN): t is at the same level or above; the founder may.
+func (s *Services) peaceStops(reg *store.Channel, lvl access, t *state.User) bool {
+	return reg.Peace && s.userLevel(reg, t).level >= lvl.level && lvl.level != store.LevelFounder
+}
+
+// csKickMask is KICK #chan <mask> (Anope: founders only): everyone the
+// mask matches is kicked, with the checks KICK <nick> does for each. The
+// one asking and services are never kicked.
+func (s *Services) csKickMask(c *Client, reg *store.Channel, lvl access, mask, reason string) {
+	if !s.levelHas(reg, lvl, "FOUNDER") {
+		s.cs(c, "Only the founder of %s can kick by mask.", reg.Name)
+		return
+	}
+	live := s.net.Channel(reg.Name)
+	if live == nil {
+		s.cs(c, "%s is empty right now.", reg.Name)
+		return
+	}
+	mask = irc.NormalizeMask(mask)
+	s.csUsed(c, reg)
+	s.csLog(c, reg.Name, false, "for %s", mask)
+	matched, kicked := 0, 0
+	for _, m := range live.SortedMembers() {
+		t := m.User
+		if t.Service || !state.MatchUser(mask, t) {
+			continue
+		}
+		matched++
+		if t == c.user || s.peaceStops(reg, lvl, t) {
+			continue
+		}
+		kicked++
+		s.csKickUser(live, t, s.signed(reg, c, lvl, reason+" (Matches "+mask+")"))
+		if s.net.Channel(reg.Name) == nil {
+			break
+		}
+	}
+	if matched == 0 {
+		s.cs(c, "No users on %s match %s.", reg.Name, mask)
+		return
+	}
+	s.cs(c, "Kicked %d/%d users matching %s from %s.", kicked, matched, mask, reg.Name)
 }
 
 // signed puts "(nick) " in front of a kick reason when SIGNKICK says so.
@@ -1677,9 +1726,112 @@ func (s *Services) secureAllows(reg *store.Channel, lvl access, mode byte) bool 
 	return s.levelHas(reg, lvl, autoPrivs[mode]) || s.levelHas(reg, lvl, modePrivs[mode][1])
 }
 
+// upDownAll is UP or DOWN without a channel: every channel c is in
+// (Anope's cs_updown). UP only where c's level earns status.
+func (s *Services) upDownAll(c *Client, up bool) {
+	n := 0
+	for _, ch := range c.user.Channels {
+		reg, err := s.store.ChannelByName(ch.Name)
+		if err != nil || reg == nil || reg.Suspended(s.KeepNow()) {
+			if !up && err == nil {
+				n += s.dropStatus(ch, c.user)
+			}
+			continue
+		}
+		if up {
+			if s.chanAccount(c, reg) != 0 && s.earnedModes(reg, s.clientLevel(c, reg)) != "" {
+				s.giveModes(reg, ch, c.user)
+				n++
+			}
+			continue
+		}
+		n += s.dropStatus(ch, c.user)
+	}
+	if up {
+		s.csLog(c, "", false, "on all channels to update their status modes")
+		s.cs(c, "Your status is updated in %s.", plural(n, "channel"))
+		return
+	}
+	s.csLog(c, "", false, "on all channels to remove their status modes")
+	s.cs(c, "%s taken.", plural(n, "status mode"))
+}
+
+// dropStatus takes every status mode u has in ch; it returns how many.
+func (s *Services) dropStatus(ch *state.Channel, u *state.User) int {
+	mem := ch.Member(u)
+	if mem == nil {
+		return 0
+	}
+	var changes []modeChange
+	for _, r := range state.Ranks {
+		if mem.Has(r.Rank) {
+			changes = append(changes, modeChange{false, r.Mode, u.Nick})
+		}
+	}
+	s.csMode(ch, changes)
+	return len(changes)
+}
+
+// upDownOther checks UP/DOWN #chan <nick> on someone else: c must be in
+// the channel, PEACE must allow it, and c needs the privilege to give (or
+// take) each mode involved. It answers c and returns nil when not.
+func (s *Services) upDownOther(c *Client, reg *store.Channel, lvl access, nick string, modes string) (*state.Channel, *state.User) {
+	live, t, ok := s.liveTarget(c, reg, nick)
+	if !ok {
+		return nil, nil
+	}
+	if live.Member(c.user) == nil {
+		s.cs(c, "You must be in %s to use this command.", reg.Name)
+		return nil, nil
+	}
+	if t.Service {
+		s.cs(c, "%s is a network service.", t.Nick)
+		return nil, nil
+	}
+	if s.peaceStops(reg, lvl, t) {
+		s.cs(c, "You can't change %s: their level is the same as or above yours.", t.Nick)
+		return nil, nil
+	}
+	for _, m := range []byte(modes) {
+		if !s.levelHas(reg, lvl, modePrivs[m][0]) {
+			s.cs(c, "You can't change the status of %s on %s: you don't have the %s privilege.", t.Nick, reg.Name, modePrivs[m][0])
+			return nil, nil
+		}
+	}
+	return live, t
+}
+
 func csUp(s *Services, c *Client, args []string) {
+	if len(args) == 0 {
+		s.upDownAll(c, true)
+		return
+	}
 	reg, lvl, ok := s.csChan(c, argAt(args, 0), 0)
 	if !ok {
+		return
+	}
+	if nick := argAt(args, 1); nick != "" && !irc.EqualFold(nick, c.user.Nick) {
+		if s.chanAccount(c, reg) == 0 {
+			s.cs(c, "Identify first: /ns identify <password>")
+			s.logDeniedUnreg(c, s.chanServ)
+			return
+		}
+		t := s.net.UserByNick(nick)
+		earned := ""
+		if t != nil {
+			earned = s.earnedModes(reg, s.userLevel(reg, t))
+		}
+		live, t := s.upDownOther(c, reg, lvl, nick, earned)
+		if t == nil {
+			return
+		}
+		if earned == "" {
+			s.cs(c, "%s's level on %s earns no status.", t.Nick, reg.Name)
+			return
+		}
+		s.csUsed(c, reg)
+		s.csLog(c, reg.Name, false, "to update the status modes of %s", t.Nick)
+		s.giveModes(reg, live, t)
 		return
 	}
 	if s.chanAccount(c, reg) == 0 {
@@ -1701,8 +1853,39 @@ func csUp(s *Services, c *Client, args []string) {
 }
 
 func csDown(s *Services, c *Client, args []string) {
-	reg, _, ok := s.csChan(c, argAt(args, 0), 0)
+	if len(args) == 0 {
+		s.upDownAll(c, false)
+		return
+	}
+	reg, lvl, ok := s.csChan(c, argAt(args, 0), 0)
 	if !ok {
+		return
+	}
+	if nick := argAt(args, 1); nick != "" && !irc.EqualFold(nick, c.user.Nick) {
+		if s.chanAccount(c, reg) == 0 {
+			s.cs(c, "Identify first: /ns identify <password>")
+			s.logDeniedUnreg(c, s.chanServ)
+			return
+		}
+		held := ""
+		if t := s.net.UserByNick(nick); t != nil {
+			if ch := s.net.Channel(reg.Name); ch != nil {
+				if mem := ch.Member(t); mem != nil {
+					for _, r := range state.Ranks {
+						if mem.Has(r.Rank) {
+							held += string(r.Mode)
+						}
+					}
+				}
+			}
+		}
+		live, t := s.upDownOther(c, reg, lvl, nick, held)
+		if t == nil {
+			return
+		}
+		s.csUsed(c, reg)
+		s.csLog(c, reg.Name, false, "to remove the status modes from %s", t.Nick)
+		s.dropStatus(live, t)
 		return
 	}
 	live, _, ok := s.liveTarget(c, reg, c.user.Nick)

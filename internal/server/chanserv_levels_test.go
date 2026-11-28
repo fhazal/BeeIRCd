@@ -507,7 +507,7 @@ func TestEnforceGetkeySync(t *testing.T) {
 	z.expect(csSrc + "KICK #bchat z :This channel is for its access list only.")
 	bee.expect(csLine("Bee", "RESTRICTED enforced on #bchat: 1 person kicked."))
 	bee.send("CS ENFORCE #bchat EVERYTHING")
-	bee.expect(csLine("Bee", "Syntax: ENFORCE #bchat SECUREOPS|RESTRICTED|REGONLY|BANS|LIMIT"))
+	bee.expect(csLine("Bee", "Syntax: ENFORCE #bchat SECUREOPS|RESTRICTED|REGONLY|SSLONLY|BANS|LIMIT"))
 }
 
 func TestChanServLog(t *testing.T) {
@@ -592,4 +592,73 @@ func TestChanServSuspend(t *testing.T) {
 	b.send("CS HELP")
 	b.expect(csLine("Boss", "Commands for IRC operators"))
 	b.expect(csLine("Boss", "  SUSPEND, UNSUSPEND"))
+}
+
+// Anope parity: cs_statusupdate (a lowered or deleted entry loses the
+// status it no longer earns), UP/DOWN on all channels and on someone
+// else, KICK by mask (founders) and ENFORCE SSLONLY.
+func TestChanServStatusUpdateUpDownKickMaskSSLOnly(t *testing.T) {
+	s := testServer(t, nil)
+	bee := founded(t, s, "Bee")
+	ann := registered(t, s, "Ann")
+	joinAll("#bchat", ann)
+
+	bee.send("CS ACCESS #bchat ADD Ann AOP")
+	ann.expect(csSrc + "MODE #bchat +o Ann")
+	bee.send("CS ACCESS #bchat ADD Ann VOP")
+	ann.expect(csSrc + "MODE #bchat -o Ann")
+	ann.expect(csSrc + "MODE #bchat +v Ann")
+	bee.send("CS ACCESS #bchat DEL Ann")
+	ann.expect(csSrc + "MODE #bchat -v Ann")
+
+	bee.send("CS ACCESS #bchat ADD Ann AOP")
+	ann.expect(csSrc + "MODE #bchat +o Ann")
+	bee.send("CS DOWN #bchat Ann")
+	ann.expect(csSrc + "MODE #bchat -o Ann")
+	bee.send("CS UP #bchat Ann")
+	ann.expect(csSrc + "MODE #bchat +o Ann")
+	ann.send("CS DOWN #bchat Bee")
+	ann.expect(csLine("Ann", "You can't change Bee: their level is the same as or above yours.")) // PEACE
+	vee := registered(t, s, "vee")
+	joinAll("#bchat", vee)
+	bee.send("CS ACCESS #bchat ADD vee VOP")
+	vee.expect(csSrc + "MODE #bchat +v vee")
+	ann.send("CS DOWN #bchat vee")
+	vee.expect(csSrc + "MODE #bchat -v vee")
+	zz := login(t, s, "zz")
+	joinAll("#bchat", zz)
+	bee.send("CS VOICE #bchat zz")
+	zz.expect(csSrc + "MODE #bchat +v zz")
+	vee.send("CS DOWN #bchat zz") // a VOP may not take voice from others
+	vee.expect(csLine("vee", "You can't change the status of zz on #bchat: you don't have the VOICE privilege."))
+	vee.send("CS UP #bchat zz")
+	vee.expect(csLine("vee", "zz's level on #bchat earns no status."))
+	ann.send("CS DOWN")
+	ann.expect(csSrc + "MODE #bchat -o Ann")
+	ann.expect(csLine("Ann", "1 status mode taken."))
+	ann.send("CS UP")
+	ann.expect(csSrc + "MODE #bchat +o Ann")
+	ann.expect(csLine("Ann", "Your status is updated in 1 channel."))
+
+	xa, xb := login(t, s, "xa"), login(t, s, "xb")
+	joinAll("#bchat", xa, xb)
+	ann.send("CS KICK #bchat x* bye")
+	ann.expect(csLine("Ann", "Only the founder of #bchat can kick by mask."))
+	bee.send("CS KICK #bchat nobody*")
+	bee.expect(csLine("Bee", "No users on #bchat match nobody*!*@*."))
+	bee.send("CS KICK #bchat x* bye")
+	xa.expect(csSrc + "KICK #bchat xa :bye (Matches x*!*@*)")
+	xb.expect(csSrc + "KICK #bchat xb :bye (Matches x*!*@*)")
+	bee.expect(csLine("Bee", "Kicked 2/2 users matching x*!*@* from #bchat."))
+	bee.send("CS KICK #bchat *!*@127.0.0.1") // Bee matches too, but isn't kicked
+	ann.expect(csSrc + "KICK #bchat Ann :Requested (Matches *!*@127.0.0.1)")
+	bee.expect(csLine("Bee", "Kicked 3/4 users matching *!*@127.0.0.1 from #bchat."))
+
+	sec, plain := loginTLS(t, s, "sec"), login(t, s, "pl")
+	joinAll("#bchat", sec, plain)
+	bee.send("CS ENFORCE #bchat SSLONLY")
+	plain.expect(csSrc + "MODE #bchat +b ")
+	plain.expect(csSrc + "KICK #bchat pl :This channel is for TLS connections only.")
+	bee.expect(csLine("Bee", "SSLONLY enforced on #bchat: 1 person kicked."))
+	sec.quiet("KICK #bchat sec")
 }
