@@ -3,6 +3,7 @@ package services
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/fhazal/beeircd/internal/store"
 )
@@ -89,5 +90,34 @@ func TestAkillReasonAndID(t *testing.T) {
 		if b.Reason != "as given" {
 			t.Errorf("RPC ban reason %q", b.Reason)
 		}
+	}
+}
+
+// max_session_kill counts refusals while the IP still has connections;
+// SessionsGone starts the count again. Off (0) by default.
+func TestSessionAutokillCount(t *testing.T) {
+	svc, _ := newServices(t)
+	for range 20 {
+		svc.LogSessionLimit("192.0.2.1", 3, "")
+	}
+	if len(svc.liveAkills()) != 0 {
+		t.Fatal("AKILL with max_session_kill 0")
+	}
+	svc.cfg.Services.MaxSessionKill = 3
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.SessionsGone("192.0.2.1")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	if len(svc.liveAkills()) != 0 {
+		t.Fatal("the count didn't start again")
+	}
+	svc.LogSessionLimit("192.0.2.1", 3, "")
+	ak := svc.liveAkills()
+	if len(ak) != 1 || ak[0].Mask != "*@192.0.2.1" || !strings.HasPrefix(ak[0].Reason, "Session limit exceeded [#") {
+		t.Fatalf("AKILLs: %+v", ak)
+	}
+	if left := time.Until(ak[0].Expires); left < 29*time.Minute || left > 30*time.Minute {
+		t.Errorf("lasts %s, want 30m", left)
 	}
 }

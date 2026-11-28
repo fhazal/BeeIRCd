@@ -618,6 +618,7 @@ func (s *Server) quitAs(c *Client, reason, own string) {
 	s.monitorDrop(c)
 	if s.perIP[c.ip]--; s.perIP[c.ip] <= 0 {
 		delete(s.perIP, c.ip)
+		s.svc.SessionsGone(c.ip) // max_session_kill counts again from 0
 	}
 	s.doneUnregistered(c)
 	if c.registered {

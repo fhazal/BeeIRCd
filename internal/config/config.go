@@ -590,6 +590,13 @@ type Services struct {
 	// like "[#K7Q2MX]", that AKILL DEL takes (Anope's akillids, on). See
 	// AkillIDsOn.
 	AkillIDs *bool `toml:"akill_ids"`
+	// MaxSessionKill AKILLs an IP that went over its session limit this
+	// many times while it still had connections here (Anope's
+	// maxsessionkill). 0 (the default; Anope's example uses 15) is off.
+	MaxSessionKill int `toml:"max_session_kill"`
+	// SessionAutokillExpiry is how long that AKILL lasts (Anope's
+	// sessionautokillexpiry, 30m). See SessionAutokillExpiryOr.
+	SessionAutokillExpiry *Duration `toml:"session_autokill_expiry"`
 	// GuestPrefix starts the nick given to people who didn't identify.
 	GuestPrefix string `toml:"guest_prefix"`
 	// Admin is the account of the server admin. It always has every oper
@@ -710,6 +717,15 @@ func (s Services) AkillAddOperOn() bool { return s.AkillAddOper == nil || *s.Aki
 
 // AkillIDsOn reports whether new AKILLs get an ID (default on).
 func (s Services) AkillIDsOn() bool { return s.AkillIDs == nil || *s.AkillIDs }
+
+// SessionAutokillExpiryOr is session_autokill_expiry with its default
+// (30 minutes).
+func (s Services) SessionAutokillExpiryOr() time.Duration {
+	if s.SessionAutokillExpiry == nil || s.SessionAutokillExpiry.Duration <= 0 {
+		return 30 * time.Minute
+	}
+	return s.SessionAutokillExpiry.Duration
+}
 
 // ReleaseTimeoutOr is release_timeout with its default (1 minute); 0
 // means no hold.

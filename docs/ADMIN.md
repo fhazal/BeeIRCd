@@ -1368,6 +1368,7 @@ inspircd.conf; see [link] below for services and SASL there.
 - `session_limit` (3) caps connections per IP; OperServ `EXCEPTION` raises it
   for an IP, a CIDR range or a host name (`*.example.org`, checked once the
   hostname is known). A limit of 0 means no limit, as in Anope.
+- `[services] max_session_kill` (off) AKILLs an IP that keeps going over it.
 - `[[dnsbl]]` lists check new connections against DNS blocklists.
 - `[[webirc]]` gateways are trusted to tell the real IP; list only your own
   gateway's IPs. A plain gateway password in a file others can read is warned
@@ -1529,6 +1530,8 @@ difference is a warning to opers, not a refusal.
 | `ban_expiry` | `30d` | AKILL, ZLINE, SHUN and friends added without an expiry |
 | `akill_add_oper` | `true` | A new AKILL's reason starts with the oper's nick, like `[Ann] spam` (Anope's `addakiller`; OperServ, `/GLINE`, `CHANKILL` and the Hive Panel; JSON-RPC bans keep the reason as given) |
 | `akill_ids` | `true` | A new AKILL gets a short ID at the end of its reason, like `[#K7Q2MX]` (Anope's `akillids`). The banned person sees it; `AKILL DEL #K7Q2MX`, `LIST #K7Q2MX` and `/GLINE -#K7Q2MX` take it. AKILLs set before keep their reasons as they were |
+| `max_session_kill` | `0` | An IP refused for its `session_limit` this many times, while it still has connections here, gets an AKILL `*@ip` ("Session limit exceeded") and its people are removed (Anope's `maxsessionkill`). `0` is off: unlike Anope's example config (15), so servers that update don't change. Counted on the services server's own connections |
+| `session_autokill_expiry` | `30m` | How long that AKILL lasts (Anope's `sessionautokillexpiry`) |
 | `guest_prefix` | `"Guest"` | Start of the nick given to people who didn't identify |
 | `max_logins` | `10` | Connections identified to one account at once |
 | `reg_delay` | `30s` | Time online before `REGISTER` works (`0s` off) |

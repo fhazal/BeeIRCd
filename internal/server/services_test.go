@@ -563,3 +563,31 @@ func TestNickServHideStatusNonOper(t *testing.T) {
 	c.send("NS SET HIDE STATUS ON")
 	c.expect("plain has no oper entry now, so INFO shows no oper status anyway; this applies if it gets one.")
 }
+
+// max_session_kill (Anope's maxsessionkill): an IP refused for its
+// session limit that many times gets a timed AKILL, and its people go.
+func TestSessionAutokill(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		c.Limits.SessionLimit = 1
+		c.Services.MaxSessionKill = 2
+	})
+	first := login(t, s, "first")
+	for range 2 {
+		c := raw(t, s)
+		c.send("NICK x")
+		c.expect("ERROR")
+	}
+	first.expect(" 465 first :You are banned from this network: Session limit exceeded")
+	first.expect("ERROR")
+	var bans []string
+	s.onLoop(func() {
+		for _, b := range s.svc.LinkedBans() {
+			if left := time.Until(b.Expires); left > 29*time.Minute && left <= 30*time.Minute {
+				bans = append(bans, b.Mask+" "+b.SetBy)
+			}
+		}
+	})
+	if len(bans) != 1 || bans[0] != "*@127.0.0.1 OperServ" {
+		t.Fatalf("AKILLs for 30 minutes: %q", bans)
+	}
+}

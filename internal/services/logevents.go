@@ -114,9 +114,11 @@ func (s *Services) ShunBan(u *state.User) *store.NetBan {
 	return s.firstBan(store.BanShun, u.TrueIdent(), u.RealHost, u.IP, u.Realname)
 }
 
-// LogSessionLimit posts that ip hit its session limit, from OperServ.
-// who is the refused nick!ident@host, "" when not known yet.
+// LogSessionLimit posts that ip hit its session limit, from OperServ,
+// and counts it for max_session_kill (see sessionHit). who is the refused
+// nick!ident@host, "" when not known yet.
 func (s *Services) LogSessionLimit(ip string, limit int, who string) {
+	s.sessionHit(ip)
 	if !s.logEventOn("other") {
 		return
 	}
