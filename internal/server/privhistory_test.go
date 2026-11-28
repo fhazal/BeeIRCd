@@ -148,3 +148,45 @@ func tagOf(line, key string) string {
 	}
 	return ""
 }
+
+// REDACT takes a private message out of the conversation's history too,
+// and the other person still hears of it.
+func TestPrivateHistoryRedact(t *testing.T) {
+	s := testServer(t, privateOn)
+	alice := regCapLogin(t, s, "alice", append(histCaps, "echo-message", redactCap)...)
+	bob := regCapLogin(t, s, "bob", "message-tags", redactCap)
+
+	alice.send("PRIVMSG bob :oops")
+	id := msgidOf(t, bob.expect("PRIVMSG bob :oops"))
+	alice.send("PRIVMSG bob :keep this")
+	bob.expect("PRIVMSG bob :keep this")
+	bob.send("PRIVMSG alice :mine")
+	bobID := msgidOf(t, alice.expect("PRIVMSG alice :mine"))
+
+	// Only your own message (bob's went to alice, so not "to bob" either).
+	alice.send("REDACT bob " + bobID)
+	alice.expect("FAIL REDACT UNKNOWN_MSGID bob " + bobID + " ")
+	alice.send("REDACT alice " + bobID)
+	alice.expect("FAIL REDACT REDACT_FORBIDDEN alice " + bobID + " ")
+
+	alice.send("REDACT bob " + id + " :typo")
+	bob.expect(":alice!~alice@127.0.0.1 REDACT bob " + id + " :typo")
+	alice.expect("REDACT bob " + id)
+	got := historyLines(alice, "CHATHISTORY LATEST bob * 10")
+	if len(got) != 2 || !strings.HasSuffix(got[0], ":keep this") || !strings.HasSuffix(got[1], ":mine") {
+		t.Errorf("history after REDACT: %q", got)
+	}
+
+	// Forgotten by the server (too old, or a restart): history still has
+	// it, but it is too late to take back, and it stays.
+	alice.send("PRIVMSG bob :old one")
+	old := msgidOf(t, bob.expect("PRIVMSG bob :old one"))
+	s.do(func() { delete(s.recent.by, old); delete(s.recent.by, bobID) })
+	alice.send("REDACT bob " + old)
+	alice.expect("FAIL REDACT REDACT_WINDOW_EXPIRED bob " + old + " ")
+	alice.send("REDACT bob " + bobID)
+	alice.expect("FAIL REDACT REDACT_FORBIDDEN bob " + bobID + " ")
+	if got := historyLines(alice, "CHATHISTORY LATEST bob * 10"); len(got) != 3 {
+		t.Errorf("history after refused REDACTs: %q", got)
+	}
+}
