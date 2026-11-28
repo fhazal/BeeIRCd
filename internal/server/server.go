@@ -86,6 +86,8 @@ type Server struct {
 	hist histState // channel history (+H, CHATHISTORY)
 	// marks are the read markers of accounts (draft/read-marker).
 	marks map[markKey]time.Time
+	// pmOff: accounts (case-folded) that said PRIVATEHISTORY OFF.
+	pmOff map[string]bool
 	ml    *mlOut // the multiline message being delivered
 	// recent are the last minutes' messages, for REDACT.
 	recent recentMsgs
@@ -251,6 +253,7 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 	}
 	s.store = db
 	s.loadReadMarkers()
+	s.loadPrivateHistoryOff()
 	s.loadReputation(time.Now())
 	s.loadWhowas(time.Now())
 	for _, n := range db.Notes() {

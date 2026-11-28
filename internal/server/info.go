@@ -72,7 +72,7 @@ var helpTopics = map[string][]string{
 	"REDACT":       {"REDACT <target> <msgid> [reason]", "Takes back a message: your own for 15 minutes; channel ops and IRC operators any message in their channel (IRCv3 message-redaction)."},
 	"REGISTER":     {"REGISTER <account|*> <email|*> <password>", "Registers your current nick from your client's sign-up screen (IRCv3 account-registration), with the same rules as /msg NickServ REGISTER."},
 	"VERIFY":       {"VERIFY <account> <code>", "Confirms a new account with the code from the registration mail (IRCv3 account-registration), like /msg NickServ CONFIRM."},
-	"CHATHISTORY":  {"CHATHISTORY LATEST|BEFORE|AFTER|AROUND|BETWEEN|TARGETS ...", "Fetches the history of a +H channel you are in (IRCv3 chathistory); your client does this for you. At most 100 lines per request."},
+	"CHATHISTORY":  {"CHATHISTORY LATEST|BEFORE|AFTER|AROUND|BETWEEN|TARGETS ...", "Fetches the history of a +H channel you are in, or of a private chat with a nick when the server keeps private history (IRCv3 chathistory); your client does this for you. At most 100 lines per request."},
 	"CHMODES":      chmodesHelp,
 	"EXTBANS":      extbansHelp,
 	"UMODES":       umodesHelp,
@@ -146,6 +146,8 @@ var helpTopics = map[string][]string{
 	"WHO":      {"WHO <#channel|mask> [o][%fields[,token]]", "Lists people on a channel or matching a mask; o shows only opers. With %fields (WHOX: t c u i h s n f d l a o r) each person is one line with just those fields, a for the account."},
 	"WHOIS":    {"WHOIS <nick>", "Shows who someone is."},
 	"WHOWAS":   {"WHOWAS <nick> [count]", "Shows who used a nick that is gone."},
+
+	"PRIVATEHISTORY": {"PRIVATEHISTORY [ON|OFF]", "Shows or changes whether the server keeps your private messages so your devices can fetch them (only where the network turned private history on; you must be logged in). OFF: nothing of yours is kept and what was kept is deleted."},
 }
 
 // cmdHelp answers HELP and HELPOP with the modern help numerics:

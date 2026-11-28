@@ -1660,8 +1660,23 @@ oper_commands = true
 
 ### [history]
 
-Channel history for `+H` and IRCv3 `CHATHISTORY`. Private messages are not
-kept.
+Channel history for `+H` and IRCv3 `CHATHISTORY`, and (off by default, for
+privacy) private chat history.
+
+Private chat history (`private = true`): private messages and notices
+between two people who are both logged in to an account are kept for
+`private_days`, so their devices can fetch them with `CHATHISTORY` and a
+nick. A conversation is kept under the two account names, so it follows
+people across nick changes and devices. Never kept: messages to or from
+services and BotServ bots, CTCP other than ACTION (`/me`), and TAGMSG.
+Everyone can say no with `/PRIVATEHISTORY OFF`: nothing of theirs is kept
+and what was kept is deleted at once (`/PRIVATEHISTORY ON` turns it back
+on). Dropping or renaming an account deletes its conversations. It is kept
+only on the server that runs services, for people connected to that server
+(its database knows every account and every OFF); on a leaf nothing is
+kept. It shares `max_memory_mb` and the encrypted file with channel
+history; `max_lines_registered` is the most one conversation keeps.
+Turning `private` off deletes it all within a minute.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -1674,6 +1689,8 @@ kept.
 | `max_memory_mb` | `32` | Memory cap for all history; the oldest lines go first |
 | `secret` | – | Encrypts `history.db`. Empty: history is lost on restart. A new secret can't read the old file (restart) |
 | `file` | `history.db` next to the database | (restart) |
+| `private` | `false` | Keep private messages between two logged-in people for `CHATHISTORY` (see above). Off by default, for privacy |
+| `private_days` | `7` | How many days private chat history is kept (1 to 365) |
 
 ### [[dnsbl]]
 

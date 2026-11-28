@@ -371,8 +371,16 @@ func (s *Store) Targets(names []string, from, to time.Time, limit int) []Target 
 	return out
 }
 
-// Channels counts the channels with history.
-func (s *Store) Channels() int { return len(s.logs) }
+// Channels counts the channels with history (not private conversations).
+func (s *Store) Channels() int {
+	n := 0
+	for _, l := range s.logs {
+		if !IsPrivate(l.name) {
+			n++
+		}
+	}
+	return n
+}
 
 // SetMax changes the memory cap (REHASH) and trims to it.
 func (s *Store) SetMax(maxBytes int64) {

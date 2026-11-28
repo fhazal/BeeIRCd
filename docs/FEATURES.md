@@ -34,6 +34,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | `+W seconds` newcomers wait before they can talk, `+U` what `+m` or a ban stops goes to the ops | ✅ | InspIRCd's delaymsg and opmoderated |
 | `+u` auditorium: only the ops are seen in the list of names, and only the ops see who joins and leaves | ✅ | InspIRCd's auditorium |
 | Channel history `+H lines:time`, playback on join, CHATHISTORY | ✅ | kept encrypted on disk (AES-256-GCM), so a restart keeps it |
+| Private chat history for CHATHISTORY with a nick (`[history] private`) | ✅ | off by default, for privacy; only between two logged-in accounts, kept `private_days` (7); `/PRIVATEHISTORY OFF` says no and deletes what was kept; never services, bots or CTCP (ACTION is kept); on the services server |
 | KNOCK, SILENCE, SETNAME, CHGNAME | ✅ | |
 | CYCLE, REMOVE / FPART, UNINVITE | ✅ | REMOVE is a kick that shows as a PART, so clients don't rejoin by themselves |
 | DCC file rules: `[[deny_dcc]]`, `[[allow_dcc]]`, DCCALLOW | ✅ | UnrealIRCd's deny dcc: file types refused for everyone, or only until the receiver allows the sender |
