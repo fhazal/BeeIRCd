@@ -114,7 +114,29 @@ func TestEnforce(t *testing.T) {
 	impostor.expect("You didn't identify, so your nick was changed to Guest")
 	friend.expect(":Bee!~bee@127.0.0.1 NICK Guest")
 
+	// The nick is held for its owner now (release_timeout): no going back,
+	// and no new connection gets it either.
+	impostor.send("NICK Bee")
+	if l := impostor.expect(" 432 "); !strings.Contains(l, "Being held for a registered user") {
+		t.Errorf("got %q", l)
+	}
+	other := raw(t, s)
+	other.send("NICK Bee")
+	other.send("USER bee 0 * :x")
+	other.expect(" 432 Bee Bee :Being held")
+	other.send("NICK Bee2")
+	other.expect(" 001 Bee2 ")
+	// Identifying to the owner's account frees it at once.
+	impostor.send("NS IDENTIFY Bee " + pw)
+	impostor.expect(" 900 ")
+	impostor.send("NICK Bee")
+	impostor.expect(" NICK Bee")
+	impostor.send("NS LOGOUT")
+	impostor.expect(" 901 ")
+
 	// Changing to a registered nick later is enforced too; identifying stops it.
+	impostor.send("NICK Guest1")
+	impostor.expect(" NICK Guest1")
 	impostor.send("NICK Bee")
 	impostor.expect("If you do not change within")
 	impostor.send("NS IDENTIFY " + pw)
@@ -122,6 +144,21 @@ func TestEnforce(t *testing.T) {
 	time.Sleep(time.Second)
 	impostor.send("WHOIS Bee")
 	impostor.expect(" 311 Bee Bee ")
+}
+
+// release_timeout = 0 holds nothing: the renamed person may come back.
+func TestEnforceNoHold(t *testing.T) {
+	s := testServer(t, func(c *config.Config) {
+		c.Services.IdentifyWithin.Duration = 300 * time.Millisecond
+		c.Services.ReleaseTimeout = &config.Duration{}
+	})
+	bee := registered(t, s, "Bee")
+	bee.send("QUIT")
+	bee.expect("ERROR")
+	impostor := login(t, s, "Bee")
+	impostor.expect("You didn't identify, so your nick was changed to Guest")
+	impostor.send("NICK Bee")
+	impostor.expect("If you do not change within")
 }
 
 func TestGhostRecoverGroupUngroup(t *testing.T) {

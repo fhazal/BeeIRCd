@@ -569,6 +569,11 @@ type Services struct {
 	ChanExpire Duration `toml:"chan_expire"`
 	// IdentifyWithin is how long someone on a protected nick has.
 	IdentifyWithin Duration `toml:"identify_within"`
+	// ReleaseTimeout is how long a nick stays held for its owner after
+	// NickServ renamed someone who didn't identify (Anope's
+	// releasetimeout, 1m): only the owner may take it meanwhile. "0s"
+	// switches it off. See ReleaseTimeoutOr.
+	ReleaseTimeout *Duration `toml:"release_timeout"`
 	// KillQuick is how long SET KILL QUICK gives (Anope's killquick, 20 s).
 	KillQuick Duration `toml:"kill_quick"`
 	// AllowKillImmed lets people choose SET KILL IMMED: renamed at once,
@@ -690,6 +695,15 @@ func (s Services) MemoSendDelayOr() time.Duration {
 		return 3 * time.Second
 	}
 	return s.MemoSendDelay.Duration
+}
+
+// ReleaseTimeoutOr is release_timeout with its default (1 minute); 0
+// means no hold.
+func (s Services) ReleaseTimeoutOr() time.Duration {
+	if s.ReleaseTimeout == nil {
+		return time.Minute
+	}
+	return s.ReleaseTimeout.Duration
 }
 
 // RegDelayOr is reg_delay with its default (30 s).

@@ -162,6 +162,8 @@ type Services struct {
 	geoLookup      func(ip string) (string, uint32) // see SetGeoLookup
 	spam           spamState                        // spam filter rules (spamfilter.go)
 	operHook       func()                           // see OnOperData
+	holds          map[string]nickHold              // nicks held after a Guest rename, by folded nick (hold.go)
+	holdHook       func()                           // see OnNickHolds
 	banRegexps     map[string]*regexp.Regexp        // compiled SNLINE /regex/ masks
 	news           []store.News
 	sessionExcepts []store.SessionExcept
@@ -251,6 +253,7 @@ func New(host Host, cfg *config.Config, logger *log.Logger, net *state.Network, 
 		off:        !cfg.Services.On(),
 		now:        time.Now,
 		hitCaps:    make(map[string]*hitCap),
+		holds:      make(map[string]nickHold),
 	}
 	if err := s.loadOperData(); err != nil {
 		return nil, err
@@ -424,6 +427,7 @@ func (s *Services) Tick(now time.Time) {
 		s.SaveChanStats()
 	}
 	s.flushHitCaps(now)
+	s.expireHolds(now)
 	s.Flush()
 }
 

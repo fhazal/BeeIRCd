@@ -34,7 +34,7 @@ func nickServCommands() map[string]svcCmd {
 		"LOGOUT": {"LOGOUT", "stop being identified",
 			"You stay connected with the same nick, but no longer identified.", nsLogout},
 		"RECOVER": {"RECOVER <nick> [password]", "get your nick back",
-			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already.\nExample: /ns recover Bee honeypot42", nsRecover},
+			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already. It also ends the hold NickServ\nputs on a nick for a minute after renaming someone off it.\nExample: /ns recover Bee honeypot42", nsRecover},
 		"GROUP": {"GROUP <nick> [password]", "add this nick to your account",
 			"Adds the nick you are using now to the account that owns <nick>. After that\nboth nicks are yours and share one password and one memo box. No password\nneeded when you are identified to that account.\nExample, while using Bee_: /ns group Bee honeypot42", nsGroup},
 		"UNGROUP": {"UNGROUP [nick]", "make a nick an account of its own",
@@ -345,6 +345,7 @@ func nsRecover(s *Services, c *Client, args []string) {
 	}
 	s.withOwnership(c, a, argAt(args, 1), func() {
 		s.nsLogCmd(c, "for %s", nick)
+		s.releaseHolds(a.ID) // identified already: login won't free it
 		s.ghost(c, nick)
 		fresh, err := s.store.AccountByID(a.ID)
 		if err != nil || fresh == nil {

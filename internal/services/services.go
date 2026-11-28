@@ -548,6 +548,7 @@ func (s *Services) login(c *Client, a *store.Account) {
 	s.emit(&state.Login{UID: u.UID, Account: a.Name})
 	c.accountID = a.ID
 	c.enforceAt = time.Time{}
+	s.releaseHolds(a.ID)
 	s.markSeen(a, u.TrueIdent()+"@"+u.RealHost)
 	s.setRegistered(c, true)
 	s.csOnIdentify(c)
@@ -682,7 +683,11 @@ func (s *Services) nickCheck(c *Client) {
 		s.log.Printf("services database: %v", err)
 		return
 	}
-	if a == nil || c.accountID == a.ID {
+	if a == nil {
+		return
+	}
+	if c.accountID == a.ID {
+		s.releaseHolds(a.ID) // the owner took the nick back
 		return
 	}
 	if a.Suspended(s.KeepNow()) {
@@ -706,9 +711,11 @@ func (s *Services) nickCheck(c *Client) {
 	}
 	if immed {
 		s.ns(c, "This nickname has been registered; you may not use it.")
+		nick := u.Nick
 		guest := s.guestNick()
 		s.forceNick(c, guest)
 		s.ns(c, "Your nick was changed to %s.", guest)
+		s.holdNick(nick, a)
 		return
 	}
 	wait := s.killDelay(a)
@@ -741,9 +748,11 @@ func (s *Services) enforce(c *Client) {
 	if err != nil || a == nil || c.accountID == a.ID {
 		return
 	}
+	nick := u.Nick
 	guest := s.guestNick()
 	s.forceNick(c, guest)
 	s.ns(c, "You didn't identify, so your nick was changed to %s.", guest)
+	s.holdNick(nick, a)
 }
 
 func (s *Services) guestNick() string {

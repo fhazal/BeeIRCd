@@ -1524,6 +1524,7 @@ difference is a warning to opers, not a refusal.
 | `chan_expire` | `60d` | Channels no access-list member joined this long are dropped |
 | `identify_within` | `60s` | Time to identify on a protected nick |
 | `kill_quick` | `20s` | What NickServ `SET KILL QUICK` gives |
+| `release_timeout` | `1m` | After NickServ renames someone who didn't identify, the nick is held this long: only its owner may take it (Anope's `releasetimeout`). Identifying, `RECOVER` or the owner taking the nick ends it at once. Other servers get it as a timed Q-line. `0s` off |
 | `allow_kill_immed` | `false` | People may choose `SET KILL IMMED` |
 | `ban_expiry` | `30d` | AKILL, ZLINE, SHUN and friends added without an expiry |
 | `guest_prefix` | `"Guest"` | Start of the nick given to people who didn't identify |
