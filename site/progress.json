@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T20:40:00+08:00",
+ "updated": "2026-11-30T05:32:00+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -24,6 +24,10 @@
  },
  "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
  "done": [
+  [
+   "2026-11-30T05:32",
+   "BeeRoom redesign started: new Hive Speaker logo, a people list on the right grouped by rank with profile cards, and a typing indicator (\"Kai is typing…\")"
+  ],
   [
    "2026-11-29T20:30",
    "BeeRoom fix: web chat guests were being dropped by a secure-connection upgrade; fixed and live on all three web chats"
