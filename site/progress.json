@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T12:40:00+08:00",
+ "updated": "2026-11-29T12:45:00+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -24,6 +24,10 @@
  },
  "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
  "done": [
+  [
+   "2026-11-29T12:40",
+   "SKINTERNET now runs 1.7.3-rc1: all 100 people stayed connected during the update"
+  ],
   [
    "2026-11-29T12:40",
    "BeeIRCd 1.7.3-rc1 released as a test version (signed)"
