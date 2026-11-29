@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T11:50:00+08:00",
+ "updated": "2026-11-29T12:40:00+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -17,13 +17,17 @@
   }
  ],
  "now": {
-  "title": "1.7.3 ready for a test version",
-  "text": "The full 1.7.3 release test passed: race, fuzz, the 6-hour soak, links with real UnrealIRCd and InspIRCd, updates and the load test. Waiting for the go-ahead for rc1.",
-  "start": "2026-11-29T11:50:00+08:00",
-  "end": "2026-11-29T18:00:00+08:00"
+  "title": "1.7.3 test version out",
+  "text": "BeeIRCd 1.7.3-rc1 is out as a test version: the last Anope services gaps, better support for modern IRC apps and the last small UnrealIRCd and InspIRCd features. Servers on test versions can install it with beeircd update --rc.",
+  "start": "2026-11-29T12:40:00+08:00",
+  "end": "2026-12-02T12:00:00+08:00"
  },
- "next": "Publish the 1.7.3 test version (rc1).",
+ "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
  "done": [
+  [
+   "2026-11-29T12:40",
+   "BeeIRCd 1.7.3-rc1 released as a test version (signed)"
+  ],
   [
    "2026-11-29T11:45",
    "1.7.3 release test passed: 6 hours under load with no problems (memory 171 MB, lag 6 ms), faster than 1.7.2 in the load test, user mode +c checked over a real UnrealIRCd link, and BeeRoom works with the new IRCv3 drafts on"
