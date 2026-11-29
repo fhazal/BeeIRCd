@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T23:58:00+08:00",
+ "updated": "2026-11-29T11:50:00+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -17,13 +17,17 @@
   }
  ],
  "now": {
-  "title": "1.7.3 release test",
-  "text": "1.7.3 grew: the last Anope services gaps and better support for modern IRC apps were added. The full release test started again from the beginning (about 12 hours).",
-  "start": "2026-11-28T23:55:00+08:00",
-  "end": "2026-11-29T13:00:00+08:00"
+  "title": "1.7.3 ready for a test version",
+  "text": "The full 1.7.3 release test passed: race, fuzz, the 6-hour soak, links with real UnrealIRCd and InspIRCd, updates and the load test. Waiting for the go-ahead for rc1.",
+  "start": "2026-11-29T11:50:00+08:00",
+  "end": "2026-11-29T18:00:00+08:00"
  },
- "next": "Read the release test results, then a test version (rc1).",
+ "next": "Publish the 1.7.3 test version (rc1).",
  "done": [
+  [
+   "2026-11-29T11:45",
+   "1.7.3 release test passed: 6 hours under load with no problems (memory 171 MB, lag 6 ms), faster than 1.7.2 in the load test, user mode +c checked over a real UnrealIRCd link, and BeeRoom works with the new IRCv3 drafts on"
+  ],
   [
    "2026-11-28T23:50",
    "1.7.3 also gets the last Anope services gaps (NickServ holds a nick for a minute after a Guest rename, AKILL IDs, ChanServ KICK by mask and more) and modern IRC app support (IRCv3 drafts on by default, optional private chat history, LIST filters)"
