@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T16:50:00+08:00",
+  "updated": "2026-11-30T20:30:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-11-30T20:30",
+      "BeeRoom 1.2.1 is out: IRC colours (black, navy, maroon, blue text) are readable on the dark themes. All three live web chats run it, and the signed download and Docker image are ready."
+    ],
     [
       "2026-11-30T16:50",
       "All three live web chats now run BeeRoom 1.2.0, and the BeeRoom page on GitHub shows what is new."
