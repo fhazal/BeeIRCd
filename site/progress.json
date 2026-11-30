@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T15:00:00+08:00",
+ "updated": "2026-11-30T16:17:36+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -24,6 +24,10 @@
  },
  "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
  "done": [
+  [
+   "2026-11-30T16:17",
+   "BeeRoom 1.2.0 release test passed: every theme on desktop and phone, link previews too; two small fixes (settings menu position, link preview text contrast)."
+  ],
   [
    "2026-11-30T15:00",
    "BeeRoom redesign built: new Hive Glass theme, a phone layout with swipes, and every text readable on light and dark"
