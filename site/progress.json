@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T21:10:00+08:00",
+  "updated": "2026-11-30T23:30:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-11-30T23:30",
+      "SkinRoom visitors who open Settings or Help before joining now have a Connect button and a Back link, so they are never stuck. Old browsers now follow the server theme."
+    ],
     [
       "2026-11-30T21:10",
       "BeeRoom can now carry a server's own name and logo. The skinhead.com.my web chat is now SkinRoom, a red look that follows the forum's light and dark switch."
