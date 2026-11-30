@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T05:32:00+08:00",
+ "updated": "2026-11-30T09:59:00+08:00",
  "gauges": [
   {
    "id": "g-v1",
@@ -24,6 +24,10 @@
  },
  "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
  "done": [
+  [
+   "2026-11-30T09:59",
+   "BeeRoom redesign: new network rail and sidebar with Ctrl K jump, mention badges, direct messages and your nick at the bottom"
+  ],
   [
    "2026-11-30T05:32",
    "BeeRoom redesign started: new Hive Speaker logo, a people list on the right grouped by rank with profile cards, and a typing indicator (\"Kai is typing…\")"
