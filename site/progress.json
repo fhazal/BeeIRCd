@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30T23:30:00+08:00",
+  "updated": "2026-12-02T19:10:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-12-02T19:10",
+      "chat.beeircd.org and webchat.bajubesi.com.my now have the Connect button too: visitors who open Settings or Help before joining can always get back to Connect."
+    ],
     [
       "2026-11-30T23:30",
       "SkinRoom visitors who open Settings or Help before joining now have a Connect button and a Back link, so they are never stuck. Old browsers now follow the server theme."
