@@ -669,6 +669,9 @@ func (s *Server) linkUp(l *linkConn) {
 			l.send(":" + r.sid + " MD client " + r.name + " saslmechlist :" + s.links.saslMechs)
 		}
 	}
+	for _, line := range s.pmHistoryBurst(l) { // after the SASL server is known there
+		l.send(line)
+	}
 	s.lnotice("Finished bursting to \x02%s\x02.", p.Name)
 	s.linkBroadcast(l, fmt.Sprintf(":%s SID %s 2 %s :%s", s.cfg.Server.SID, p.Name, p.SID, p.Description))
 	s.saslServerBack(s.links.servers[p.SID])

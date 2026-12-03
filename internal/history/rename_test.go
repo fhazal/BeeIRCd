@@ -66,3 +66,18 @@ func TestRenameAccount(t *testing.T) {
 		t.Errorf("bytes %d (before %d)", s.Bytes(), before)
 	}
 }
+
+// Oldest is the time of the first line kept under a name.
+func TestOldest(t *testing.T) {
+	s := New(0, strings.ToLower)
+	lim := Limit{Lines: 2}
+	if !s.Oldest(PrivateKey("a", "b")).IsZero() {
+		t.Errorf("nothing kept, yet a time")
+	}
+	for sec := 1; sec <= 3; sec++ {
+		s.Add(PrivateKey("a", "b"), lim, Line{At: t0.Add(time.Duration(sec) * time.Second), Verb: "PRIVMSG", Text: "x"})
+	}
+	if got := s.Oldest(PrivateKey("b", "a")); !got.Equal(t0.Add(2 * time.Second)) {
+		t.Errorf("oldest %v, want the second line's (the first was cut)", got)
+	}
+}

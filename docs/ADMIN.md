@@ -1678,12 +1678,25 @@ people across nick changes and devices. Never kept: messages to or from
 services and BotServ bots, CTCP other than ACTION (`/me`), and TAGMSG.
 Everyone can say no with `/PRIVATEHISTORY OFF`: nothing of theirs is kept
 and what was kept is deleted at once (`/PRIVATEHISTORY ON` turns it back
-on). Dropping or renaming an account deletes its conversations. It is kept
-only on the server that runs services, for people connected to that server
-(its database knows every account and every OFF); on a leaf nothing is
-kept. It shares `max_memory_mb` and the encrypted file with channel
-history; `max_lines_registered` is the most one conversation keeps.
-Turning `private` off deletes it all within a minute.
+on). Dropping an account deletes its conversations; renaming one moves
+them to the new name.
+
+Each BeeIRCd server with `private = true` keeps it for the people connected
+to it, with its own `private_days`: a talk between people on two servers is
+kept on both, each for its own side. Private messages with someone on an
+UnrealIRCd or InspIRCd server are never kept: they can't say
+`/PRIVATEHISTORY OFF` there. The
+server that runs services keeps the one list of who said OFF (its
+database) and sends it to the BeeIRCd servers linked to it, in the burst
+and on every change, with account renames and drops; `/PRIVATEHISTORY` on
+another server goes to it. A server without services keeps nothing until it
+got that list once; it saves the list and keeps working with it while the
+services server is away (`/PRIVATEHISTORY ON|OFF` waits for it), and the
+next link burst brings a fresh one. `/PRIVATEHISTORY` answers on every
+server that has the list, even with `private` off there, so people can say
+no wherever they are. It shares `max_memory_mb` and the encrypted file with
+channel history; `max_lines_registered` is the most one conversation keeps.
+Turning `private` off deletes it all (on that server) within a minute.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

@@ -896,7 +896,9 @@ func (s *Server) remoteMessage(l *linkConn, raw irc.Message, m *link.Message) {
 	if m.Verb != "TAGMSG" {
 		s.noteMsg(msgid, from, t.Nick)
 	}
-	s.deliverTo(t, build(t.Nick))
+	o := build(t.Nick)
+	s.deliverTo(t, o)
+	s.recordPrivate(from, t, o) // the receiver's side ([history] private)
 }
 
 // remoteNumeric is a numeric reply for someone here (or further on).

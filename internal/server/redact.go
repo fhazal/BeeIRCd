@@ -236,6 +236,7 @@ func (s *Server) remoteRedact(l *linkConn, it *link.Bee) {
 		return
 	}
 	if s.ours(t.UID) {
+		s.redactPrivate(u, t, msgid) // the receiver's copy of the conversation
 		s.deliverTo(t, s.redactOut(u, t.Nick, msgid, reason))
 		return
 	}

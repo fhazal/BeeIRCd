@@ -59,6 +59,15 @@ func (s *Store) ConversationsOf(account string) []string {
 	return out
 }
 
+// Oldest is when the oldest line kept under name was sent; zero when
+// there is none.
+func (s *Store) Oldest(name string) time.Time {
+	if l := s.lines(name); len(l) > 0 {
+		return l[0].At
+	}
+	return time.Time{}
+}
+
 // RenameAccount moves every private conversation of account old to the
 // name new (both case-folded), after an account rename. A conversation
 // already kept under the new key is merged in, in time order, then cut to

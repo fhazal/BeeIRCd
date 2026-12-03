@@ -86,9 +86,14 @@ type Server struct {
 	hist histState // channel history (+H, CHATHISTORY)
 	// marks are the read markers of accounts (draft/read-marker).
 	marks map[markKey]time.Time
-	// pmOff: accounts (case-folded) that said PRIVATEHISTORY OFF.
-	pmOff map[string]bool
-	ml    *mlOut // the multiline message being delivered
+	// pmOff: accounts (case-folded) that said PRIVATEHISTORY OFF: the
+	// services database's list on the services server, elsewhere the copy
+	// from it (pmKnown: one came at least once; pmNext: one coming in, see
+	// privhistory_link.go).
+	pmOff   map[string]bool
+	pmKnown bool
+	pmNext  map[string]bool
+	ml      *mlOut // the multiline message being delivered
 	// recent are the last minutes' messages, for REDACT.
 	recent recentMsgs
 	// renamedAt is when each channel (folded) last got its name, for the
@@ -279,6 +284,7 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 	svc.OnOperData(func() { s.syncQlines(); s.syncExcepts(); s.gateDenyChanged() })
 	svc.OnNickHolds(s.syncQlines)
 	svc.OnAccountRename(s.privateAccountRenamed)
+	svc.OnAccountDrop(s.privateAccountDropped)
 	s.sinks = append(s.sinks, svc.Event)
 	svc.OnServerHelp(s.helpLines)
 	svc.Start()

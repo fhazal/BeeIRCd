@@ -174,5 +174,6 @@ func (s *Services) expireUnconfirmed(now time.Time) {
 		s.applyFounderChanges(changes, "founder "+a.Name+" expired")
 		s.log.Printf("expired unconfirmed account %s (registered %s)", a.Name, a.Registered.UTC().Format(time.DateOnly))
 		s.logTo(s.nickServ, "Expiring unconfirmed nickname "+a.Name+" (group: "+a.Name+") (email: "+orNone(a.Email)+")")
+		s.accountDropped(a.Name)
 	}
 }

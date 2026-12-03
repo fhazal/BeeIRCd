@@ -801,6 +801,7 @@ func (s *Services) expireAccounts(now time.Time) {
 		s.applyFounderChanges(changes, "founder "+a.Name+" expired")
 		s.log.Printf("expired account %s (last seen %s)", a.Name, a.LastSeen.UTC().Format(time.DateOnly))
 		s.logTo(s.nickServ, "Expiring nickname "+a.Name+" (group: "+a.Name+") (email: "+orNone(a.Email)+")")
+		s.accountDropped(a.Name)
 	}
 }
 

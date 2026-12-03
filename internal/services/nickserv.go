@@ -1073,6 +1073,18 @@ func nsDrop(s *Services, c *Client, args []string) {
 // server moves the account's private chat history).
 func (s *Services) OnAccountRename(f func(old, new string)) { s.renameHook = f }
 
+// OnAccountDrop sets what runs after an account is gone, dropped or
+// expired (the server tells the other servers, which drop the account's
+// private chat history).
+func (s *Services) OnAccountDrop(f func(name string)) { s.dropHook = f }
+
+// accountDropped runs the OnAccountDrop hook for the account name.
+func (s *Services) accountDropped(name string) {
+	if s.dropHook != nil {
+		s.dropHook(name)
+	}
+}
+
 // renameAccount gives account id the name of one of its nicks and tells
 // everyone using it (account-notify, 900).
 func (s *Services) renameAccount(id int64, name string) error {
@@ -1261,6 +1273,7 @@ func (s *Services) dropAccount(a *store.Account, founderWhy, by string) error {
 		}
 	}
 	s.host.AccountGone(id)
+	s.accountDropped(name)
 	return nil
 }
 
