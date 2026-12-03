@@ -1,0 +1,6 @@
+{
+ "body": "· Hive Panel Overview: This server shows bar meters for people, reply time and memory, and what each of your oper flags allows\n· One colour per oper flag, also on the Opers page\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-15T06:32:34Z",
+ "tagName": "v1.1.0-rc4"
+}

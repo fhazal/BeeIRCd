@@ -1,0 +1,6 @@
+{
+ "body": "· HelpServ: /msg HelpServ <topic> answers from your own topics, the server's help (commands, channel and user modes) and every service's help; a question in words goes to the helpers on duty (user mode +h), who take it and answer in private\n· Email confirmation for new accounts, or approval by an oper ([services] registration = \"mail\" or \"admin\"), as in Anope\n· Hive Panel: a Mail card to set up mail (Gmail, Outlook, Zoho or your own server), send a test mail and check that mails will land in the inbox; also beeircd mail-test\n· IRCv3: WHOX, extended-monitor, no-implicit-names and standard replies\n· WebSocket ports for web clients\n· Channel mode +G hides bad words; forward bans (~f:#chan:mask); [limits] utf8_only\n· ChanServ FLAGS and CLONE, MemoServ RSEND (read receipts), BotServ !mute and !unmute\n· Links to InspIRCd 4; Anope 2.0 as the services server; link notices show TLS, burst size, lag and users lost\n· Fixes: /bs on a server whose services run elsewhere; CLONE and FLAGS can no longer give or take more rank than you have; \"0s\" settings mean never; services bots can't be banned or muted\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-15T21:42:43Z",
+ "tagName": "v1.2.0-rc1"
+}

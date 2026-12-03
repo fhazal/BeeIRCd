@@ -1,0 +1,6 @@
+{
+ "body": "· Linked servers whose services are off now use the session exceptions of the services server (before, they held everyone to their own limit)\n· import-anope -unreal-opers skips a swhois line that only repeats the oper's rank, so WHOIS doesn't show it twice\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-14T18:56:36Z",
+ "tagName": "v1.1.0-rc3"
+}

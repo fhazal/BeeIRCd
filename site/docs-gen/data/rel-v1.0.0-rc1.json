@@ -1,0 +1,6 @@
+{
+ "body": "· First test version of BeeIRCd 1.0 (only `beeircd update --rc` offers it)\n· IRC server: UnrealIRCd-style user and channel modes, +f/+F flood guard, +H channel history with CHATHISTORY, KNOCK, SILENCE, SA* and CHG* commands\n· IRCv3: CAP 302, SASL PLAIN and EXTERNAL, message-tags, server-time, labeled-response, echo-message, MONITOR, setname, account-extban, STS\n· Built-in services in the Anope 2.0 style: NickServ, ChanServ, OperServ, MemoServ, HostServ and BotServ (bots, kickers, bad words, fantasy commands)\n· TLS 1.2+, Let's Encrypt built in, certificate reload without a restart, host cloaking, connect throttle, DNS blocklists, PROXY protocol\n· `beeircd install`, `update` (signed releases), `status`, `check`, `backup`, `rehash`, `start`/`stop`/`restart`\n· Tested: CI race tests, 1 hour fuzz on 8 targets, 6 hour soak with 2000 users (0 failed, memory flat at 71-74 MB)\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-13T09:05:57Z",
+ "tagName": "v1.0.0-rc1"
+}

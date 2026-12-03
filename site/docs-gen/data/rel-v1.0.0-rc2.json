@@ -1,0 +1,6 @@
+{
+ "body": "· Second test version of BeeIRCd 1.0 (only `beeircd update --rc` offers it): the server, server linking and the Hive Panel together\n· Server linking: links to BeeIRCd and UnrealIRCd 6 over TLS with pinned keys; splits and rejoins tested with 5,100 users on three servers\n· Hive Panel: the web admin for opers, built in (beeircd web); sign in with your oper account\n· Hive Panel: Overview with Network status, Spotlight and Server details; People, Channels, Bans (incl. SNLINE), Opers, Servers with a network map, Services, Settings and Backups\n· BotServ text from people on other servers now reaches the channel bots\n· Fixes: an unattended Hive Panel tab now signs out after 30 minutes; an oper can't change the entry of an oper with more flags; strangers on the link port can't keep the server busy; LUSERS counts every server on a linked network\n· Tested: CI race tests, 1 hour fuzz on 12 targets, 6 hour soak with 2,000 users (none dropped, memory 72 to 75 MB)\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-14T02:18:11Z",
+ "tagName": "v1.0.0-rc2"
+}

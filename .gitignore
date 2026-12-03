@@ -10,3 +10,7 @@
 *.db-journal
 *.db-wal
 *.db-shm
+
+# Docs builder output and Python cache (the builder itself, site/docs-gen, is tracked)
+site/docs/
+__pycache__/

@@ -1,0 +1,6 @@
+{
+ "body": "· Moving from Anope 2.0: beeircd import-anope brings accounts, passwords (nobody resets), channels, bots, bans and the rest of anope.db; it shows a report first and backs up before writing\n· Opers by TLS client certificate, with or without a password, like UnrealIRCd's certfp oper blocks (good for bots)\n· Spam filter: /SPAMFILTER and STATS F with UnrealIRCd's syntax, shared over BeeIRCd and UnrealIRCd links, and a Spam filter page in the Hive Panel\n· Hive Panel: a calmer What happened page, grouped by day with repeats folded\n· beeircd update now restarts the Hive Panel too\n· Docker images carry the release version and are built for every release\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-14T17:06:46Z",
+ "tagName": "v1.1.0-rc1"
+}

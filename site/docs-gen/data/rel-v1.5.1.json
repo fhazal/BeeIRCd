@@ -1,0 +1,6 @@
+{
+ "body": "· Fixed: after two servers reconnect (for example after an update), ops and voices from the other server showed without @ or + until you left and rejoined the channel\n· beeircd restart now keeps everyone connected behind the door keeper (Linux), the same way updates do\n\n",
+ "isPrerelease": false,
+ "publishedAt": "2026-11-23T18:11:52Z",
+ "tagName": "v1.5.1"
+}

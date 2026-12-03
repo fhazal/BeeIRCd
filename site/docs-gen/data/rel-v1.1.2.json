@@ -1,0 +1,6 @@
+{
+ "body": "· Fix: after the services server restarted, people could lose their op in registered channels that stay open (PERSIST). Those channels now keep their age across restarts, as with Anope, and ChanServ gives everyone their ranks back if a channel loses a merge with another server\n· Fix: with Anope as the services server, people who identified stopped seeing channel messages (Anope's login was read as mode +d)\n\n",
+ "isPrerelease": false,
+ "publishedAt": "2026-11-15T19:31:26Z",
+ "tagName": "v1.1.2"
+}

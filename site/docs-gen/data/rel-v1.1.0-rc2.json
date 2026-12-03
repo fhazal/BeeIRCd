@@ -1,0 +1,6 @@
+{
+ "body": "· Moving from UnrealIRCd: import-anope -unreal-opers brings its oper blocks over (opers keep their passwords; certfp opers too)\n· Session exceptions: a limit of 0 means no limit, as in Anope, and exceptions on host names (*.example.org) work\n· A backup made by root (beeircd backup, import-anope) stays readable for the server's own daily backup\n\n",
+ "isPrerelease": true,
+ "publishedAt": "2026-11-14T18:05:02Z",
+ "tagName": "v1.1.0-rc2"
+}

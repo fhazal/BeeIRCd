@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{canon}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script>try{{var t=localStorage.getItem('beeircd-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+<link rel="stylesheet" href="/docs/docs.css">
+<script src="/docs/docs.js" defer></script>
+</head>
+<body data-base="{base}" data-ver="{ver}">
+{sprite}
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <button class="menu" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="side">{menu}</button>
+  <a class="brand" href="/"><svg class="logo" width="111" height="40" viewBox="0 0 690 200" role="img" aria-label="BeeIRCd"><use href="#hd-logo"/></svg> <small>Docs</small></a>
+  <div class="ver">
+    <button type="button" aria-haspopup="true" aria-expanded="false">{ver} {down}</button>
+    <div class="vmenu" hidden>{vers}</div>
+  </div>
+  <nav class="topnav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/docs/" aria-current="page">Docs</a>
+    <a href="https://github.com/fhazal/BeeIRCd">GitHub</a>
+  </nav>
+  <div class="search">
+    <label class="sbox">{search}<input type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+    <div class="results" role="listbox" hidden></div>
+  </div>
+  <button class="themebtn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="i-sun">{sun}</span><span class="i-moon">{moon}</span></button>
+  <a class="getbtn" href="/#get" aria-label="Download BeeIRCd">{dl}<span>Download</span></a>
+</header>
+<div class="cols">
+  <aside class="side" id="side" aria-label="Docs pages">
+    <nav>{side}</nav>
+  </aside>
+  <main class="main" id="main">
+    {old}
+    <div class="crumb">{crumb}</div>
+    <h1>{h1}{newtag}</h1>
+    {lead}
+    {body}
+    {pn}
+    {edit}
+  </main>
+  <aside class="toc" aria-label="On this page">{toc}</aside>
+</div>
+<div class="scrim" hidden></div>
+</body>
+</html>

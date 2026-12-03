@@ -1,0 +1,2178 @@
+{
+ "NickServ": {
+  "index": [
+   "NickServ keeps your nick yours. Commands:",
+   "  ACCESS    hosts that recognise you",
+   "  AJOIN     channels you join when you identify",
+   "  ALIST     channels where you have access",
+   "  BUDDY     friends you hear about",
+   "  CERT      certificates that identify you",
+   "  DROP      unregister one of your nicks",
+   "  GLIST     your nicks and when they expire",
+   "  GROUP     add this nick to your account",
+   "  IDENTIFY  prove the nick is yours",
+   "  INFO      who owns a nick, when last seen",
+   "  LIST      search registered nicks",
+   "  LOGOUT    stop being identified",
+   "  RECOVER   get your nick back",
+   "  REGISTER  register the nick you are using",
+   "  SET       change your account",
+   "  STATUS    is someone the owner of their nick",
+   "  UNGROUP   make a nick an account of its own",
+   "  UPDATE    check your memos and channel status again",
+   " ",
+   "Commands for IRC operators",
+   "  SASET, SUSPEND, UNSUSPEND, GETEMAIL",
+   " ",
+   "Every command with a line each: /ns help all",
+   "More on one command: /ns help <command>"
+  ],
+  "all": [
+   "All commands of NickServ:",
+   "  ACCESS     hosts that recognise you",
+   "  AJOIN      channels you join when you identify",
+   "  ALIST      channels where you have access",
+   "  BUDDY      friends you hear about",
+   "  CERT       certificates that identify you",
+   "  DROP       unregister one of your nicks",
+   "  GETEMAIL   accounts using an email (opers)",
+   "  GLIST      your nicks and when they expire",
+   "  GROUP      add this nick to your account",
+   "  IDENTIFY   prove the nick is yours",
+   "  INFO       who owns a nick, when last seen",
+   "  LIST       search registered nicks",
+   "  LOGOUT     stop being identified",
+   "  RECOVER    get your nick back",
+   "  REGISTER   register the nick you are using",
+   "  SASET      change someone's account (opers)",
+   "  SET        change your account",
+   "  STATUS     is someone the owner of their nick",
+   "  SUSPEND    close an account (opers)",
+   "  UNGROUP    make a nick an account of its own",
+   "  UNSUSPEND  open a suspended account again (opers)",
+   "  UPDATE     check your memos and channel status again",
+   " ",
+   "More on one command: /ns help <command>"
+  ],
+  "commands": [
+   [
+    "ACCESS",
+    "hosts that recognise you",
+    "All commands of NickServ"
+   ],
+   [
+    "AJOIN",
+    "channels you join when you identify",
+    "All commands of NickServ"
+   ],
+   [
+    "ALIST",
+    "channels where you have access",
+    "All commands of NickServ"
+   ],
+   [
+    "BUDDY",
+    "friends you hear about",
+    "All commands of NickServ"
+   ],
+   [
+    "CERT",
+    "certificates that identify you",
+    "All commands of NickServ"
+   ],
+   [
+    "DROP",
+    "unregister one of your nicks",
+    "All commands of NickServ"
+   ],
+   [
+    "GETEMAIL",
+    "accounts using an email (opers)",
+    "All commands of NickServ"
+   ],
+   [
+    "GLIST",
+    "your nicks and when they expire",
+    "All commands of NickServ"
+   ],
+   [
+    "GROUP",
+    "add this nick to your account",
+    "All commands of NickServ"
+   ],
+   [
+    "IDENTIFY",
+    "prove the nick is yours",
+    "All commands of NickServ"
+   ],
+   [
+    "INFO",
+    "who owns a nick, when last seen",
+    "All commands of NickServ"
+   ],
+   [
+    "LIST",
+    "search registered nicks",
+    "All commands of NickServ"
+   ],
+   [
+    "LOGOUT",
+    "stop being identified",
+    "All commands of NickServ"
+   ],
+   [
+    "RECOVER",
+    "get your nick back",
+    "All commands of NickServ"
+   ],
+   [
+    "REGISTER",
+    "register the nick you are using",
+    "All commands of NickServ"
+   ],
+   [
+    "SASET",
+    "change someone's account (opers)",
+    "All commands of NickServ"
+   ],
+   [
+    "SET",
+    "change your account",
+    "All commands of NickServ"
+   ],
+   [
+    "STATUS",
+    "is someone the owner of their nick",
+    "All commands of NickServ"
+   ],
+   [
+    "SUSPEND",
+    "close an account (opers)",
+    "All commands of NickServ"
+   ],
+   [
+    "UNGROUP",
+    "make a nick an account of its own",
+    "All commands of NickServ"
+   ],
+   [
+    "UNSUSPEND",
+    "open a suspended account again (opers)",
+    "All commands of NickServ"
+   ],
+   [
+    "UPDATE",
+    "check your memos and channel status again",
+    "All commands of NickServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "ACCESS": [
+    "Syntax: ACCESS {ADD | DEL | LIST} [nick] [mask]",
+    "  ACCESS ADD [nick] <user@host>",
+    "  ACCESS DEL [nick] <user@host>",
+    "  ACCESS LIST [nick]",
+    "  A connection from a host on your list is \"recognised\": NickServ doesn't",
+    "  rename it, and STATUS says 2. It is not identified: with SECURE on (the",
+    "  default) you still need your password for your channels and memos. With",
+    "  SECURE off, a recognised connection counts as you. Masks look like",
+    "  ~bee@*.example.org; up to 32. Opers with flag s may give someone's nick.",
+    "  Example: /ns access add ~bee@*.example.org"
+   ],
+   "AJOIN": [
+    "Syntax: AJOIN {ADD | DEL | LIST} [nick] [#chan] [key]",
+    "  AJOIN ADD [nick] <#chan>[,#chan2] [key]",
+    "  AJOIN DEL [nick] <#chan>[,#chan2]",
+    "  AJOIN LIST [nick]",
+    "  This command manages your auto join list. When you identify",
+    "  you will automatically join the channels on your auto join list.",
+    "  Services Operators may provide a nick to modify other users'",
+    "  auto join lists.",
+    "  Example: /ns ajoin add #bchat"
+   ],
+   "ALIST": [
+    "Syntax: ALIST [nick]",
+    "  Lists the channels where your account is on the access list, with your level.",
+    "  Opers may give someone else's nick."
+   ],
+   "BUDDY": [
+    "Syntax: BUDDY {ADD | DEL | LIST} [nick]",
+    "  BUDDY ADD <nick>",
+    "  BUDDY DEL <nick>",
+    "  BUDDY LIST",
+    "  Your list of friends, kept with your account (up to 32). NickServ tells you",
+    "  when one of them identifies or goes offline, and who is online when you",
+    "  identify. (Like ConferenceRoom's BUDDY; MONITOR does the same in clients",
+    "  that know it.)"
+   ],
+   "CERT": [
+    "Syntax: CERT {ADD | DEL | LIST} [nick] [fingerprint]",
+    "  CERT ADD [nick] [fingerprint]",
+    "  CERT DEL [nick] <fingerprint>",
+    "  CERT LIST [nick]",
+    "  Modifies or displays the certificate list for your nick.",
+    "  If you connect to IRC and provide a client certificate with a",
+    "  matching fingerprint in the cert list, you will be",
+    "  automatically identified to services. Services Operators",
+    "  may provide a nick to modify other users' certificate lists.",
+    "  CERT ADD adds the certificate you are connected with now; SASL EXTERNAL",
+    "  logs in with it before you even pick a nick.",
+    "  Example: /ns cert add"
+   ],
+   "DROP": [
+    "Syntax: DROP <nick>",
+    "  Removes the nick from your account; anyone may register it after that.",
+    "  Your account stays while it has other nicks. Dropping the account's name",
+    "  gives the account the name of its oldest other nick. Dropping the last nick",
+    "  removes the account with its memos, and you lose the channels you own.",
+    "  Opers with flag s may drop anyone's nick, except other opers'."
+   ],
+   "GETEMAIL": [
+    "Syntax: GETEMAIL <email>",
+    "  Returns the matching accounts that used given email. Wildcards like",
+    "  *@example.org work. Opers only."
+   ],
+   "GLIST": [
+    "Syntax: GLIST [nick]",
+    "  Lists all nicknames in your group, and when each expires. Services",
+    "  Operators may give a nick to see another group."
+   ],
+   "GROUP": [
+    "Syntax: GROUP <nick> [password]",
+    "  Adds the nick you are using now to the account that owns <nick>. After that",
+    "  both nicks are yours and share one password and one memo box. No password",
+    "  needed when you are identified to that account.",
+    "  Example, while using Bee_: /ns group Bee honeypot42"
+   ],
+   "IDENTIFY": [
+    "Syntax: IDENTIFY [account] <password>",
+    "  Identifies you to your account. Give an account to identify to it while",
+    "  using another nick.",
+    "  Example: /ns identify honeypot42"
+   ],
+   "INFO": [
+    "Syntax: INFO [nick]",
+    "  Shows when a nick was registered and last seen. You and opers see more."
+   ],
+   "LIST": [
+    "Syntax: LIST <pattern> [SUSPENDED] [NOEXPIRE] [UNCONFIRMED]",
+    "  Lists registered nicknames that match a given pattern, like Bee* or",
+    "  *!*@*.example.org (nick!last user@host). Accounts with SET PRIVATE on are",
+    "  left out, except for opers. #1-10 shows those entries. Opers may add",
+    "  SUSPENDED or NOEXPIRE to see only those (! marks NOEXPIRE nicks)."
+   ],
+   "LOGOUT": [
+    "Syntax: LOGOUT",
+    "  You stay connected with the same nick, but no longer identified."
+   ],
+   "RECOVER": [
+    "Syntax: RECOVER <nick> [password]",
+    "  Takes back one of your nicks: whoever uses it (an old connection, someone",
+    "  else) is disconnected, and you get the nick and are identified. No password",
+    "  needed when you are identified already.",
+    "  Example: /ns recover Bee honeypot42"
+   ],
+   "REGISTER": [
+    "Syntax: REGISTER <password> [email]",
+    "  Registers your current nick to you, so nobody else can use it.",
+    "  Passwords need at least 6 characters. Most networks ask for an email (the",
+    "  force_email setting, on by default); opers use it to help if you forget",
+    "  your password.",
+    "  Example: /ns register honeypot42 bee@example.org"
+   ],
+   "SASET": [
+    "Syntax: SASET <option> <nick> <value>",
+    "  Like SET, for another account. Needs oper flag s.",
+    "  Example: /ns saset password Bee newpass42",
+    "  SASET NOEXPIRE <nick> {ON | OFF}   the account never expires"
+   ],
+   "SET": [
+    "Syntax: SET <option> <value>",
+    "  SET PASSWORD <new password>",
+    "  SET EMAIL <email>|OFF",
+    "  SET KILL {ON | QUICK | IMMED | OFF}   rename people who use your nick and don't",
+    "      identify: ON after 60 s (default), QUICK after 20 s, IMMED at once (only",
+    "      where the network allows it)",
+    "  SET SECURE {ON | OFF}   on (default): your ACCESS list never stands in for",
+    "      your password",
+    "  SET HIDE {EMAIL | STATUS | USERMASK | QUIT} {ON | OFF}   what INFO shows others:",
+    "      email, oper status, last user@host, last quit message (email and",
+    "      user@host hidden)",
+    "  SET AUTOOP {ON | OFF}      ChanServ gives you your status when you join (on)",
+    "  SET DISPLAY <nick>         which of your nicks is the account's name",
+    "  SET GREET [message]       what a channel bot says when you join (BotServ",
+    "      SET GREET); without a message, it is removed",
+    "  SET KEEPMODES {ON | OFF}   your user modes (+iwx) come back when you identify",
+    "  SET NEVEROP {ON | OFF}     nobody can add you to a channel access list",
+    "      (ACCESS, FLAGS, SOP, AOP, ...); entries you have stay (off)",
+    "  SET LANGUAGE <language>    the language services answer you in: en English,",
+    "      ms Bahasa Melayu (/ns set language shows the list)",
+    "  SET PRIVATE {ON | OFF}     hide you from NickServ LIST (on)",
+    "  SET URL [url]              a URL in INFO; without one, it is removed"
+   ],
+   "STATUS": [
+    "Syntax: STATUS [nick ...]",
+    "  Answers STATUS <nick> <code> <account> for each nick (yours if you give none):",
+    "    0  not online, or the nick isn't registered",
+    "    1  not recognised as the nick's owner",
+    "    2  recognised by the ACCESS list only",
+    "    3  identified with the password"
+   ],
+   "SUSPEND": [
+    "Syntax: SUSPEND <nick> [+expiry] [reason]",
+    "  Suspends a registered nickname, which prevents it from being used",
+    "  while keeping all the data for that nick. If an expiry is given",
+    "  the nick is released after that time; without it the nick stays",
+    "  suspended until UNSUSPEND. Opers with flag s."
+   ],
+   "UNGROUP": [
+    "Syntax: UNGROUP [nick]",
+    "  Takes one of your nicks (the one you use, if you give none) out of your",
+    "  account and makes it an account of its own, with the same password and",
+    "  email. Ungrouping the account's name gives the account the name of its",
+    "  oldest other nick."
+   ],
+   "UNSUSPEND": [
+    "Syntax: UNSUSPEND <nick>",
+    "  Unsuspends a nickname which allows it to be used again. Opers with flag s."
+   ],
+   "UPDATE": [
+    "Syntax: UPDATE",
+    "  Updates your current status, i.e. it checks for new memos,",
+    "  sets needed channel modes and updates your vhost and",
+    "  your userflags (lastseentime, etc)."
+   ]
+  }
+ },
+ "ChanServ": {
+  "index": [
+   "ChanServ keeps a channel yours. Commands:",
+   "  DROP      unregister a channel (founder)",
+   "  INFO      who owns a channel and its settings",
+   "  INVITE    invite yourself or someone",
+   "  LIST      search registered channels",
+   "  REGISTER  register a channel you op in",
+   "  SEEN      when someone was last seen, and doing what",
+   " ",
+   "Access lists",
+   "  ACCESS, FLAGS, LEVELS, SOP, AOP, VOP, UOP, STATUS",
+   " ",
+   "Channel status",
+   "  OP, DEOP, VOICE, DEVOICE, UP, DOWN, SYNC",
+   " ",
+   "Channel management",
+   "  SET, MODE, TOPIC, ENTRYMSG, AKICK, BAN, UNBAN, KICK,",
+   "  ENFORCE, GETKEY, LOG, CLONE",
+   " ",
+   "Commands for IRC operators",
+   "  SUSPEND, UNSUSPEND",
+   " ",
+   "Every command with a line each: /cs help all",
+   "More on one command: /cs help <command>"
+  ],
+  "all": [
+   "All commands of ChanServ:",
+   "  ACCESS     the access list with levels",
+   "  AKICK      keep someone out for good",
+   "  AOP        edit the AOP list (level 5)",
+   "  BAN        ban and kick",
+   "  CLONE      copy one channel's setup to another",
+   "  DEOP       deop someone (or yourself)",
+   "  DEVOICE    devoice someone (or yourself)",
+   "  DOWN       drop all your channel status",
+   "  DROP       unregister a channel (founder)",
+   "  ENFORCE    apply a rule to everyone in the channel now",
+   "  ENTRYMSG   notices people get when they join",
+   "  FLAGS      the access list with privilege letters",
+   "  GETKEY     tell you the channel key",
+   "  INFO       who owns a channel and its settings",
+   "  INVITE     invite yourself or someone",
+   "  KICK       kick through ChanServ",
+   "  LEVELS     what each level may do",
+   "  LIST       search registered channels",
+   "  LOG        tell the channel when ChanServ is used",
+   "  MODE       channel modes and the mode lock",
+   "  OP         op someone (or yourself)",
+   "  REGISTER   register a channel you op in",
+   "  SEEN       when someone was last seen, and doing what",
+   "  SET        change channel settings",
+   "  SOP        edit the SOP list (level 10)",
+   "  STATUS     someone's access and why",
+   "  SUSPEND    close a channel, keeping its data (opers)",
+   "  SYNC       give everyone the status they earn",
+   "  TOPIC      set or lock the topic",
+   "  UNBAN      remove bans",
+   "  UNSUSPEND  open a suspended channel again (opers)",
+   "  UOP        edit the UOP list (level 1)",
+   "  UP         give yourself every status you earn",
+   "  VOICE      voice someone (or yourself)",
+   "  VOP        edit the VOP list (level 3)",
+   " ",
+   "More on one command: /cs help <command>"
+  ],
+  "commands": [
+   [
+    "ACCESS",
+    "the access list with levels",
+    "All commands of ChanServ"
+   ],
+   [
+    "AKICK",
+    "keep someone out for good",
+    "All commands of ChanServ"
+   ],
+   [
+    "AOP",
+    "edit the AOP list (level 5)",
+    "All commands of ChanServ"
+   ],
+   [
+    "BAN",
+    "ban and kick",
+    "All commands of ChanServ"
+   ],
+   [
+    "CLONE",
+    "copy one channel's setup to another",
+    "All commands of ChanServ"
+   ],
+   [
+    "DEOP",
+    "deop someone (or yourself)",
+    "All commands of ChanServ"
+   ],
+   [
+    "DEVOICE",
+    "devoice someone (or yourself)",
+    "All commands of ChanServ"
+   ],
+   [
+    "DOWN",
+    "drop all your channel status",
+    "All commands of ChanServ"
+   ],
+   [
+    "DROP",
+    "unregister a channel (founder)",
+    "All commands of ChanServ"
+   ],
+   [
+    "ENFORCE",
+    "apply a rule to everyone in the channel now",
+    "All commands of ChanServ"
+   ],
+   [
+    "ENTRYMSG",
+    "notices people get when they join",
+    "All commands of ChanServ"
+   ],
+   [
+    "FLAGS",
+    "the access list with privilege letters",
+    "All commands of ChanServ"
+   ],
+   [
+    "GETKEY",
+    "tell you the channel key",
+    "All commands of ChanServ"
+   ],
+   [
+    "INFO",
+    "who owns a channel and its settings",
+    "All commands of ChanServ"
+   ],
+   [
+    "INVITE",
+    "invite yourself or someone",
+    "All commands of ChanServ"
+   ],
+   [
+    "KICK",
+    "kick through ChanServ",
+    "All commands of ChanServ"
+   ],
+   [
+    "LEVELS",
+    "what each level may do",
+    "All commands of ChanServ"
+   ],
+   [
+    "LIST",
+    "search registered channels",
+    "All commands of ChanServ"
+   ],
+   [
+    "LOG",
+    "tell the channel when ChanServ is used",
+    "All commands of ChanServ"
+   ],
+   [
+    "MODE",
+    "channel modes and the mode lock",
+    "All commands of ChanServ"
+   ],
+   [
+    "OP",
+    "op someone (or yourself)",
+    "All commands of ChanServ"
+   ],
+   [
+    "REGISTER",
+    "register a channel you op in",
+    "All commands of ChanServ"
+   ],
+   [
+    "SEEN",
+    "when someone was last seen, and doing what",
+    "All commands of ChanServ"
+   ],
+   [
+    "SET",
+    "change channel settings",
+    "All commands of ChanServ"
+   ],
+   [
+    "SOP",
+    "edit the SOP list (level 10)",
+    "All commands of ChanServ"
+   ],
+   [
+    "STATUS",
+    "someone's access and why",
+    "All commands of ChanServ"
+   ],
+   [
+    "SUSPEND",
+    "close a channel, keeping its data (opers)",
+    "All commands of ChanServ"
+   ],
+   [
+    "SYNC",
+    "give everyone the status they earn",
+    "All commands of ChanServ"
+   ],
+   [
+    "TOPIC",
+    "set or lock the topic",
+    "All commands of ChanServ"
+   ],
+   [
+    "UNBAN",
+    "remove bans",
+    "All commands of ChanServ"
+   ],
+   [
+    "UNSUSPEND",
+    "open a suspended channel again (opers)",
+    "All commands of ChanServ"
+   ],
+   [
+    "UOP",
+    "edit the UOP list (level 1)",
+    "All commands of ChanServ"
+   ],
+   [
+    "UP",
+    "give yourself every status you earn",
+    "All commands of ChanServ"
+   ],
+   [
+    "VOICE",
+    "voice someone (or yourself)",
+    "All commands of ChanServ"
+   ],
+   [
+    "VOP",
+    "edit the VOP list (level 3)",
+    "All commands of ChanServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "ACCESS": [
+    "Syntax: ACCESS #chan ADD|DEL|LIST|VIEW|CLEAR ...",
+    "  ACCESS #chan ADD <nick> <level> [description]   level 1-10000, or VOP, AOP, SOP...",
+    "  ACCESS #chan DEL {<nick> | <num> | <list>}",
+    "  ACCESS #chan LIST [<pattern> | <list>]",
+    "  ACCESS #chan VIEW [<pattern> | <list>]   with who added them and when",
+    "  ACCESS #chan CLEAR   (founder)",
+    "  Levels: UOP 1, VOP 3, HOP 4, AOP 5, SOP 10, QOP 10000. What each level may do is",
+    "  in LEVELS. ADD and DEL need ACCESS_CHANGE, LIST and VIEW need ACCESS_LIST. You can",
+    "  only give levels below your own.",
+    "  Example: /cs access #bchat add ember 5"
+   ],
+   "AKICK": [
+    "Syntax: AKICK #chan ADD|DEL|LIST|VIEW|ENFORCE|CLEAR ...",
+    "  AKICK #chan ADD {<nick> | <mask>} [reason]",
+    "  AKICK #chan DEL {<mask> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  AKICK #chan LIST [<mask> | <list>]",
+    "  AKICK #chan VIEW [<mask> | <list>]        with who added it and when",
+    "  AKICK #chan ENFORCE   kick everyone in the channel who matches now",
+    "  AKICK #chan CLEAR",
+    "  Anyone matching an AKICK is banned and kicked when they join, unless they are",
+    "  on the access list. Needs the AKICK privilege (SOP by default).",
+    "  Example: /cs akick #bchat add *!*@*.badhost.example spamming"
+   ],
+   "AOP": [
+    "Syntax: AOP #chan ADD|DEL|LIST|CLEAR [nick]",
+    "  AOP #chan ADD <nick> [description]   adding someone on another level moves them",
+    "  AOP #chan DEL {<nick> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  AOP #chan LIST [<pattern> | <list>]",
+    "  AOP #chan CLEAR   (founder)",
+    "  AOP is level 5 on the access list. Changing the list needs ACCESS_CHANGE (SOP by",
+    "  default), and you can only give levels below your own; seeing it needs ACCESS_LIST.",
+    "  Example: /cs aop #bchat add ember helps with the wiki"
+   ],
+   "BAN": [
+    "Syntax: BAN #chan [+expiry] <nick|mask> [reason]",
+    "  Needs BAN (HOP by default). A nick bans that person's host, the way BANTYPE",
+    "  says. With +expiry (+30m, +2h, +7d) the ban lifts itself (a ~t: ban).",
+    "  Extbans work too: ~a:account, ~r:realname, ~m:mask (mute),",
+    "  ~f:#other:mask (sends them to #other instead)."
+   ],
+   "CLONE": [
+    "Syntax: CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS]",
+    "  CLONE #from #to          settings, mode lock, LEVELS, and the access, AKICK and",
+    "                           bad word entries #to doesn't have yet",
+    "  CLONE #from #to ACCESS   only the access list (AKICK, BADWORDS likewise)",
+    "  Entries already on #to stay. #to keeps its founder, successor, description,",
+    "  URL and topic. Both channels must be registered; needs SET on both, and ALL and",
+    "  ACCESS need the founder of #to.",
+    "  Example: /cs clone #bchat #bchat-dev"
+   ],
+   "DEOP": [
+    "Syntax: DEOP #chan [nick]",
+    "  Needs OP for others; anyone can deop themself."
+   ],
+   "DEVOICE": [
+    "Syntax: DEVOICE #chan [nick]",
+    "  Needs VOICE for others; anyone can devoice themself."
+   ],
+   "DOWN": [
+    "Syntax: DOWN #chan",
+    "  Takes every status mode you have in the channel."
+   ],
+   "DROP": [
+    "Syntax: DROP #chan #chan",
+    "  Removes the registration with its access list, AKICKs and memos. Type the",
+    "  channel name twice, so it can't happen by accident. Opers with flag s may",
+    "  drop any channel.",
+    "  Example: /cs drop #bchat #bchat"
+   ],
+   "ENFORCE": [
+    "Syntax: ENFORCE #chan <what>",
+    "  ENFORCE #chan SECUREOPS    take status from those not allowed it",
+    "  ENFORCE #chan RESTRICTED   kick and ban everyone not on the access list",
+    "  ENFORCE #chan REGONLY      kick everyone who isn't identified",
+    "  ENFORCE #chan BANS         kick everyone a ban matches",
+    "  ENFORCE #chan LIMIT        kick the newest people over the +l limit",
+    "  Needs AKICK (SOP by default)."
+   ],
+   "ENTRYMSG": [
+    "Syntax: ENTRYMSG #chan ADD|DEL|LIST|CLEAR ...",
+    "  ENTRYMSG #chan ADD <text>",
+    "  ENTRYMSG #chan DEL <num>",
+    "  ENTRYMSG #chan LIST",
+    "  ENTRYMSG #chan CLEAR",
+    "  Up to 5 lines, sent to everyone who joins. Needs SET."
+   ],
+   "FLAGS": [
+    "Syntax: FLAGS #chan [MODIFY] nick changes | LIST [nick|+flags] | CLEAR",
+    "  FLAGS #chan nick +AOtv     give those letters (-v takes one away, * means all",
+    "                             you may give, +AUTOOP a privilege by name)",
+    "  FLAGS #chan LIST [+o]     every entry as letters, level entries too;",
+    "                             with +letters only those that have them",
+    "  FLAGS #chan CLEAR         empty the access list (founder only)",
+    "  A FLAGS entry has exactly its letters' privileges, whatever LEVELS says.",
+    "  You may only give letters whose privileges you have. Needs ACCESS_CHANGE",
+    "  (LIST: ACCESS_LIST). /cs help levels lists the privileges; their letters:",
+    "    f access lists  K AKICK, BADWORDS, SIGNKICK  s SET, MODE, ASSIGN  F founder",
+    "    q/a/o/h/v give owner/admin/op/halfop/voice   Q/A/O/H/V get it on join",
+    "    b BAN  u UNBAN  k KICK  i INVITE  t TOPIC  G GETKEY  I INFO  m MEMO",
+    "    N NOKICK  B SAY  c fantasy commands  g greet",
+    "  Example: /cs flags #bchat ember +Otv"
+   ],
+   "GETKEY": [
+    "Syntax: GETKEY #chan",
+    "  Needs GETKEY (AOP by default)."
+   ],
+   "INFO": [
+    "Syntax: INFO #chan",
+    "  Shows the founder, successor and description. With the INFO privilege (QOP",
+    "  and the founder by default) also the mode lock and options."
+   ],
+   "INVITE": [
+    "Syntax: INVITE #chan [nick]",
+    "  Needs INVITE (AOP by default). Without a nick it invites you."
+   ],
+   "KICK": [
+    "Syntax: KICK #chan <nick> [reason]",
+    "  Needs KICK (HOP by default). With PEACE on, nobody can kick someone on the",
+    "  same level or above, except the founder."
+   ],
+   "LEVELS": [
+    "Syntax: LEVELS #chan SET|DISABLE|LIST|RESET ...",
+    "  LEVELS #chan LIST   every privilege and the level it needs",
+    "  LEVELS #chan SET <privilege> {<level> | FOUNDER}   0 = everyone in the channel",
+    "  LEVELS #chan DISABLE <privilege>   nobody, not even the founder",
+    "  LEVELS #chan RESET   back to the defaults",
+    "  SET, DISABLE and RESET are for the founder; LIST needs ACCESS_LIST.",
+    "  Example: /cs levels #bchat set autovoice 0   (voice everyone who joins)"
+   ],
+   "LIST": [
+    "Syntax: LIST <pattern>",
+    "  Lists registered channels matching a pattern, like #bee*. Private ones are",
+    "  left out unless you are on their access list."
+   ],
+   "LOG": [
+    "Syntax: LOG #chan [<command> <method> [status]]",
+    "  LOG #chan                       show the log settings",
+    "  LOG #chan <command> <method>    method is MESSAGE, NOTICE or MEMO",
+    "  LOG #chan <command> <method> @  only to those with that status or higher",
+    "  LOG #chan <command> NONE        stop logging a command",
+    "  Example: /cs log #bchat kick notice @   tells ops whenever someone uses KICK.",
+    "  Needs SET."
+   ],
+   "MODE": [
+    "Syntax: MODE #chan LOCK|SET|CLEAR ...",
+    "  MODE #chan LOCK ADD <modes>    like +nt-s or +k secret; joins the lock",
+    "  MODE #chan LOCK DEL <modes>    take letters out of the lock",
+    "  MODE #chan LOCK SET <modes>    replace the whole lock",
+    "  MODE #chan LOCK LIST",
+    "  MODE #chan SET <modes>         set modes now (the lock still wins)",
+    "  MODE #chan CLEAR [what]        BANS, EXCEPTS, INVITES, OPS, HALFOPS, VOICES,",
+    "                                 PROTECTS, OWNERS, MODES or ALL (the default)",
+    "  The lock can hold the on/off modes C D G K M N Q R S T V c i m n p s t z,",
+    "  k and l, and f F L E B J with their value (see /helpop chmodes).",
+    "  Needs MODE (QOP by default)."
+   ],
+   "OP": [
+    "Syntax: OP #chan [nick]",
+    "  Needs OP for others, OPME for yourself (AOP by default). With SECUREOPS on,",
+    "  only people allowed @ can be opped."
+   ],
+   "REGISTER": [
+    "Syntax: REGISTER #chan [description]",
+    "  Registers a channel to your account; you become its Founder. You need to be",
+    "  identified and a channel operator in it.",
+    "  Example: /cs register #bchat Be kind, stay curious"
+   ],
+   "SEEN": [
+    "Syntax: SEEN <nick>",
+    "  Tells you the last time a nick was seen connecting, joining, leaving,",
+    "  changing nick or quitting, and where (secret channels stay secret)."
+   ],
+   "SET": [
+    "Syntax: SET <option> #chan <value>",
+    "  SET DESCRIPTION #chan <text>",
+    "  SET FOUNDER #chan <nick>        (founder) Opers with flag s too.",
+    "  SET SUCCESSOR #chan <nick>|OFF  (founder) gets the channel if the founder's",
+    "                                  account goes",
+    "  SET SECUREFOUNDER #chan ON|OFF  (founder) only the real founder has founder",
+    "                                  rights, not the FOUNDER privilege (on)",
+    "  SET KEEPTOPIC #chan ON|OFF      the topic comes back when the channel reopens (on)",
+    "  SET KEEPMODES #chan ON|OFF      the modes come back when the channel reopens",
+    "  SET PEACE #chan ON|OFF          nobody can kick, ban or deop someone at their",
+    "                                  level or above (on)",
+    "  SET RESTRICTED #chan ON|OFF     only people on the access list may stay",
+    "  SET SECURE #chan ON|OFF         access only for people who identified, not for",
+    "                                  ones NickServ ACCESS recognises (on)",
+    "  SET SECUREOPS #chan ON|OFF      only those allowed a status may hold it",
+    "  SET SIGNKICK #chan ON|OFF       kicks show who asked for them (on)",
+    "  SET AUTOOP #chan ON|OFF         ChanServ gives status on join (on)",
+    "  SET PERSIST #chan ON|OFF        ChanServ keeps the channel open when empty",
+    "  SET OVERFLOW #chan <#other>|OFF people who can't get in (full, +i, +k,",
+    "                                  banned) go to #other: mode lock +L",
+    "  SET PRIVATE #chan ON|OFF        hide from /cs list and /cs info for outsiders",
+    "  SET BANTYPE #chan 0-3           0 *!user@host, 1 *!*user@host, 2 *!*@host (default),",
+    "                                  3 *!*user@*.domain",
+    "  SET URL #chan <url>|OFF",
+    "  SET NOEXPIRE #chan ON|OFF       (opers with flag s) the channel never expires",
+    "  Everything else needs the SET privilege. The mode lock is in MODE, entry",
+    "  messages in ENTRYMSG, the topic lock in TOPIC.",
+    "  ConferenceRoom shortcuts: MEMOLEVEL <level>, AUTOVOP ON|OFF, LEAVEOPS ON|OFF."
+   ],
+   "SOP": [
+    "Syntax: SOP #chan ADD|DEL|LIST|CLEAR [nick]",
+    "  SOP #chan ADD <nick> [description]   adding someone on another level moves them",
+    "  SOP #chan DEL {<nick> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  SOP #chan LIST [<pattern> | <list>]",
+    "  SOP #chan CLEAR   (founder)",
+    "  SOP is level 10 on the access list. Changing the list needs ACCESS_CHANGE (SOP by",
+    "  default), and you can only give levels below your own; seeing it needs ACCESS_LIST.",
+    "  Example: /cs sop #bchat add ember helps with the wiki"
+   ],
+   "STATUS": [
+    "Syntax: STATUS #chan [nick]",
+    "  Shows the level you (or nick) have on a channel and the privileges it gives.",
+    "  Asking about others needs ACCESS_LIST. WHY does the same."
+   ],
+   "SUSPEND": [
+    "Syntax: SUSPEND #chan [+expiry] [reason]",
+    "  Nobody can use a suspended channel: everyone is kicked and kept out, and",
+    "  ChanServ commands on it are refused. Expiry like +7d; without it the channel",
+    "  stays suspended until UNSUSPEND. Opers with flag s."
+   ],
+   "SYNC": [
+    "Syntax: SYNC #chan",
+    "  Gives everyone in the channel the modes their level earns and, with SECUREOPS",
+    "  on, takes status from those not allowed it. Needs ACCESS_CHANGE."
+   ],
+   "TOPIC": [
+    "Syntax: TOPIC #chan [SET|APPEND|PREPEND|LOCK|UNLOCK] [text]",
+    "  TOPIC #chan <text>           set the topic (SET may come first)",
+    "  TOPIC #chan SET              with no text: clear the topic",
+    "  TOPIC #chan APPEND <text>    add to the end",
+    "  TOPIC #chan PREPEND <text>   add to the front",
+    "  TOPIC #chan LOCK|UNLOCK      only those with TOPIC may change it (the old TOPICLOCK)",
+    "  Needs TOPIC (AOP by default); LOCK and UNLOCK need SET."
+   ],
+   "UNBAN": [
+    "Syntax: UNBAN [#chan [nick|mask]]",
+    "  Needs UNBAN (HOP by default). UNBAN #chan removes every ban on you there;",
+    "  with a nick, the bans on them. UNBAN alone unbans you in every channel where",
+    "  you have UNBAN."
+   ],
+   "UNSUSPEND": [
+    "Syntax: UNSUSPEND #chan",
+    "  Opers with flag s."
+   ],
+   "UOP": [
+    "Syntax: UOP #chan ADD|DEL|LIST|CLEAR [nick]",
+    "  UOP #chan ADD <nick> [description]   adding someone on another level moves them",
+    "  UOP #chan DEL {<nick> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  UOP #chan LIST [<pattern> | <list>]",
+    "  UOP #chan CLEAR   (founder)",
+    "  UOP is level 1 on the access list. Changing the list needs ACCESS_CHANGE (SOP by",
+    "  default), and you can only give levels below your own; seeing it needs ACCESS_LIST.",
+    "  Example: /cs uop #bchat add ember helps with the wiki"
+   ],
+   "UP": [
+    "Syntax: UP #chan",
+    "  Gives you the modes your level earns, like when you join."
+   ],
+   "VOICE": [
+    "Syntax: VOICE #chan [nick]",
+    "  Needs VOICE for others (HOP by default), VOICEME for yourself (VOP)."
+   ],
+   "VOP": [
+    "Syntax: VOP #chan ADD|DEL|LIST|CLEAR [nick]",
+    "  VOP #chan ADD <nick> [description]   adding someone on another level moves them",
+    "  VOP #chan DEL {<nick> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  VOP #chan LIST [<pattern> | <list>]",
+    "  VOP #chan CLEAR   (founder)",
+    "  VOP is level 3 on the access list. Changing the list needs ACCESS_CHANGE (SOP by",
+    "  default), and you can only give levels below your own; seeing it needs ACCESS_LIST.",
+    "  Example: /cs vop #bchat add ember helps with the wiki"
+   ]
+  }
+ },
+ "MemoServ": {
+  "index": [
+   "MemoServ keeps messages for people who are away. Commands:",
+   "  CANCEL  take back your last unread memo",
+   "  CHECK   was your last memo read",
+   "  DEL     delete memos",
+   "  IGNORE  drop memos from someone",
+   "  INFO    how many memos, the limit, notices",
+   "  LIST    your memos (or a channel's)",
+   "  READ    read memos",
+   "  RSEND   send a memo with a read receipt",
+   "  SEND    leave a memo for someone (or a channel)",
+   "  SET     memo settings",
+   " ",
+   "Commands for IRC operators",
+   "  SENDALL, STAFF",
+   " ",
+   "Every command with a line each: /ms help all",
+   "More on one command: /ms help <command>"
+  ],
+  "all": [
+   "All commands of MemoServ:",
+   "  CANCEL   take back your last unread memo",
+   "  CHECK    was your last memo read",
+   "  DEL      delete memos",
+   "  IGNORE   drop memos from someone",
+   "  INFO     how many memos, the limit, notices",
+   "  LIST     your memos (or a channel's)",
+   "  READ     read memos",
+   "  RSEND    send a memo with a read receipt",
+   "  SEND     leave a memo for someone (or a channel)",
+   "  SENDALL  a memo to every account (opers)",
+   "  SET      memo settings",
+   "  STAFF    a memo to every oper (opers)",
+   " ",
+   "More on one command: /ms help <command>"
+  ],
+  "commands": [
+   [
+    "CANCEL",
+    "take back your last unread memo",
+    "All commands of MemoServ"
+   ],
+   [
+    "CHECK",
+    "was your last memo read",
+    "All commands of MemoServ"
+   ],
+   [
+    "DEL",
+    "delete memos",
+    "All commands of MemoServ"
+   ],
+   [
+    "IGNORE",
+    "drop memos from someone",
+    "All commands of MemoServ"
+   ],
+   [
+    "INFO",
+    "how many memos, the limit, notices",
+    "All commands of MemoServ"
+   ],
+   [
+    "LIST",
+    "your memos (or a channel's)",
+    "All commands of MemoServ"
+   ],
+   [
+    "READ",
+    "read memos",
+    "All commands of MemoServ"
+   ],
+   [
+    "RSEND",
+    "send a memo with a read receipt",
+    "All commands of MemoServ"
+   ],
+   [
+    "SEND",
+    "leave a memo for someone (or a channel)",
+    "All commands of MemoServ"
+   ],
+   [
+    "SENDALL",
+    "a memo to every account (opers)",
+    "All commands of MemoServ"
+   ],
+   [
+    "SET",
+    "memo settings",
+    "All commands of MemoServ"
+   ],
+   [
+    "STAFF",
+    "a memo to every oper (opers)",
+    "All commands of MemoServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "CANCEL": [
+    "Syntax: CANCEL {<nick> | #chan}",
+    "  Cancels the last memo you sent to the given nick or channel,",
+    "  provided it has not been read at the time you use the command."
+   ],
+   "CHECK": [
+    "Syntax: CHECK <nick>",
+    "  Checks whether the _last_ memo you sent to nick has been read",
+    "  or not. Note that this only works with nicks, not with channels."
+   ],
+   "DEL": [
+    "Syntax: DEL [#chan] {<num> | <list> | LAST | READ | ALL}",
+    "  DEL 2 deletes memo 2, DEL 1-3,5 several, DEL LAST the newest, DEL READ the",
+    "  ones you have read, DEL ALL every memo. With #chan first: the channel's box."
+   ],
+   "IGNORE": [
+    "Syntax: IGNORE [#chan] ADD|DEL|LIST [nick]",
+    "  Memos from a nick on this list are dropped without telling the sender.",
+    "  With #chan first: the channel box's list (MEMO privilege)."
+   ],
+   "INFO": [
+    "Syntax: INFO [nick | #chan]",
+    "  Without a parameter, displays information on the number of",
+    "  memos you have, how many of them are unread, and how many",
+    "  total memos you can receive.",
+    "  With a channel parameter, displays the same information for",
+    "  the given channel (MEMO privilege).",
+    "  Opers may give a nick to see that person's."
+   ],
+   "LIST": [
+    "Syntax: LIST [#chan] [<list> | NEW]",
+    "  Lists your memos: number, sender, date and whether you read it.",
+    "  LIST NEW shows only unread ones; LIST 2-5 only those. LIST #chan shows the",
+    "  channel's memo box (MEMO privilege)."
+   ],
+   "READ": [
+    "Syntax: READ [#chan] {<num> | <list> | LAST | NEW | ALL}",
+    "  READ 2 reads memo 2, READ 1-3,5 several, READ NEW all unread ones,",
+    "  READ LAST the newest, READ ALL every one. With #chan first: the channel's box."
+   ],
+   "RSEND": [
+    "Syntax: RSEND <nick> <text>",
+    "  Like SEND, but when they first read it you get a memo from MemoServ saying so.",
+    "  For nicks only, not channel memo boxes.",
+    "  Example: /ms rsend nova The new leaf is up, can you check it?"
+   ],
+   "SEND": [
+    "Syntax: SEND {<nick> | #chan} <text>",
+    "  Stores a message for a registered nick. They get it at once when online,",
+    "  or the next time they identify. A memo to a registered channel goes into its",
+    "  memo box, which those with the MEMO privilege read (SOP by default).",
+    "  Example: /ms send nova Meeting about the new leaf, Friday 21:00 in #ops"
+   ],
+   "SENDALL": [
+    "Syntax: SENDALL <text>",
+    "  Sends all registered users a memo containing the text. Oper flag g."
+   ],
+   "SET": [
+    "Syntax: SET NOTIFY|LIMIT ...",
+    "  SET NOTIFY {ON | LOGON | NEW | OFF}   when you hear about memos: ON = when you",
+    "      identify and when one arrives (default), LOGON = when you identify or come",
+    "      back from /AWAY, NEW = when one arrives. With mail on: MAIL and NOMAIL.",
+    "  SET LIMIT [#chan] <n>      keep at most n memos, up to 50 (a channel box",
+    "                             needs the MEMO privilege)"
+   ],
+   "STAFF": [
+    "Syntax: STAFF <text>",
+    "  Sends all services staff a memo containing the text."
+   ]
+  }
+ },
+ "HostServ": {
+  "index": [
+   "HostServ gives nicks a vHost, a host shown instead of yours. Commands:",
+   "  GROUP    syncs the vhost for all nicks in a group",
+   "  OFF      deactivates your assigned vhost",
+   "  ON       activates your assigned vhost",
+   "  REQUEST  request a vHost for your nick",
+   " ",
+   "Commands for IRC operators",
+   "  SET, SETALL, DEL, DELALL, LIST, WAITING, ACTIVATE, REJECT",
+   " ",
+   "Every command with a line each: /hs help all",
+   "More on one command: /hs help <command>"
+  ],
+  "all": [
+   "All commands of HostServ:",
+   "  ACTIVATE  approve the requested vHost of a user",
+   "  DEL       delete the vhost of another user",
+   "  DELALL    delete the vhost for all nicks in a group",
+   "  GROUP     syncs the vhost for all nicks in a group",
+   "  LIST      displays one or more vhost entries",
+   "  OFF       deactivates your assigned vhost",
+   "  ON        activates your assigned vhost",
+   "  REJECT    reject the requested vHost of a user",
+   "  REQUEST   request a vHost for your nick",
+   "  SET       set the vhost of another user",
+   "  SETALL    set the vhost for all nicks in a group",
+   "  WAITING   retrieves the vhost requests",
+   " ",
+   "More on one command: /hs help <command>"
+  ],
+  "commands": [
+   [
+    "ACTIVATE",
+    "approve the requested vHost of a user",
+    "All commands of HostServ"
+   ],
+   [
+    "DEL",
+    "delete the vhost of another user",
+    "All commands of HostServ"
+   ],
+   [
+    "DELALL",
+    "delete the vhost for all nicks in a group",
+    "All commands of HostServ"
+   ],
+   [
+    "GROUP",
+    "syncs the vhost for all nicks in a group",
+    "All commands of HostServ"
+   ],
+   [
+    "LIST",
+    "displays one or more vhost entries",
+    "All commands of HostServ"
+   ],
+   [
+    "OFF",
+    "deactivates your assigned vhost",
+    "All commands of HostServ"
+   ],
+   [
+    "ON",
+    "activates your assigned vhost",
+    "All commands of HostServ"
+   ],
+   [
+    "REJECT",
+    "reject the requested vHost of a user",
+    "All commands of HostServ"
+   ],
+   [
+    "REQUEST",
+    "request a vHost for your nick",
+    "All commands of HostServ"
+   ],
+   [
+    "SET",
+    "set the vhost of another user",
+    "All commands of HostServ"
+   ],
+   [
+    "SETALL",
+    "set the vhost for all nicks in a group",
+    "All commands of HostServ"
+   ],
+   [
+    "WAITING",
+    "retrieves the vhost requests",
+    "All commands of HostServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "ACTIVATE": [
+    "Syntax: ACTIVATE <nick>",
+    "  Activate the requested vHost for the given nick. Opers with flag h."
+   ],
+   "DEL": [
+    "Syntax: DEL <nick>",
+    "  Deletes the vhost assigned to the given nick from the",
+    "  database. Opers with flag h."
+   ],
+   "DELALL": [
+    "Syntax: DELALL <nick>",
+    "  Deletes the vhost for all nicks in the same group as",
+    "  that of the given nick. Opers with flag h."
+   ],
+   "GROUP": [
+    "Syntax: GROUP",
+    "  This command allows users to set the vhost of their",
+    "  CURRENT nick to be the vhost for all nicks in the same",
+    "  group."
+   ],
+   "LIST": [
+    "Syntax: LIST [<key>|<#X-Y>]",
+    "  This command lists registered vhosts to the operator.",
+    "  If a key is specified, only entries whose nick or vhost",
+    "  match the pattern given in key are displayed e.g. Rob* for",
+    "  all entries beginning with \"Rob\".",
+    "  If a #X-Y style is used, only entries between the range of X",
+    "  and Y will be displayed, e.g. #1-3 will display the first 3",
+    "  nick/vhost entries. Opers with flag h."
+   ],
+   "OFF": [
+    "Syntax: OFF",
+    "  Deactivates the vhost currently assigned to the nick in use.",
+    "  When you use this command any user who performs a /whois",
+    "  on you will see your real host/IP address."
+   ],
+   "ON": [
+    "Syntax: ON",
+    "  Activates the vhost currently assigned to the nick in use.",
+    "  When you use this command any user who performs a /whois",
+    "  on you will see the vhost instead of your real host/IP address."
+   ],
+   "REJECT": [
+    "Syntax: REJECT <nick> [reason]",
+    "  Reject the requested vHost for the given nick. Opers with flag h."
+   ],
+   "REQUEST": [
+    "Syntax: REQUEST [ident@]vhost",
+    "  Request the given vHost to be activated for your nick by the",
+    "  network administrators. Please be patient while your request",
+    "  is being considered."
+   ],
+   "SET": [
+    "Syntax: SET <nick> [ident@]hostmask",
+    "  Sets the vhost for the given nick to that of the given",
+    "  hostmask. SET <nick> <ident>@<hostmask> sets the ident",
+    "  too. Opers with flag h."
+   ],
+   "SETALL": [
+    "Syntax: SETALL <nick> [ident@]hostmask",
+    "  Sets the vhost for all nicks in the same group as that",
+    "  of the given nick. SETALL <nick> <ident>@<hostmask> sets",
+    "  the ident too. Opers with flag h."
+   ],
+   "WAITING": [
+    "Syntax: WAITING",
+    "  This command retrieves the vhost requests. Opers with flag h."
+   ]
+  }
+ },
+ "BotServ": {
+  "index": [
+   "BotServ puts a bot in your channel that sits there with op status. Commands:",
+   " ",
+   "Your channel's bot",
+   "  BOTLIST, ASSIGN, UNASSIGN, INFO, SET, SAY, ACT, KICK,",
+   "  BADWORDS",
+   " ",
+   "Commands for IRC operators",
+   "  BOT",
+   " ",
+   "Every command with a line each: /bs help all",
+   "More on one command: /bs help <command>"
+  ],
+  "all": [
+   "All commands of BotServ:",
+   "  ACT       make the bot do a /me",
+   "  ASSIGN    put a bot in your channel",
+   "  BADWORDS  the bad words list",
+   "  BOT       make, change or delete bots (opers)",
+   "  BOTLIST   the bots you can assign",
+   "  INFO      about a bot or a channel's bot",
+   "  KICK      make the bot kick for bad words, caps, floods ...",
+   "  SAY       make the bot say something",
+   "  SET       change the bot options",
+   "  UNASSIGN  take the bot out again",
+   " ",
+   "More on one command: /bs help <command>"
+  ],
+  "commands": [
+   [
+    "ACT",
+    "make the bot do a /me",
+    "All commands of BotServ"
+   ],
+   [
+    "ASSIGN",
+    "put a bot in your channel",
+    "All commands of BotServ"
+   ],
+   [
+    "BADWORDS",
+    "the bad words list",
+    "All commands of BotServ"
+   ],
+   [
+    "BOT",
+    "make, change or delete bots (opers)",
+    "All commands of BotServ"
+   ],
+   [
+    "BOTLIST",
+    "the bots you can assign",
+    "All commands of BotServ"
+   ],
+   [
+    "INFO",
+    "about a bot or a channel's bot",
+    "All commands of BotServ"
+   ],
+   [
+    "KICK",
+    "make the bot kick for bad words, caps, floods ...",
+    "All commands of BotServ"
+   ],
+   [
+    "SAY",
+    "make the bot say something",
+    "All commands of BotServ"
+   ],
+   [
+    "SET",
+    "change the bot options",
+    "All commands of BotServ"
+   ],
+   [
+    "UNASSIGN",
+    "take the bot out again",
+    "All commands of BotServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "ACT": [
+    "Syntax: ACT <#channel> <text>",
+    "  The bot does a /me with the text in the channel. Needs the SAY privilege."
+   ],
+   "ASSIGN": [
+    "Syntax: ASSIGN <#channel> <nick>",
+    "  Puts a bot in a registered channel. It joins with op status while anyone is",
+    "  there. Needs the ASSIGN privilege (the founder, by default)."
+   ],
+   "BADWORDS": [
+    "Syntax: BADWORDS <#channel> {ADD|DEL|LIST|CLEAR} [word|entry-num|list]",
+    "  BADWORDS <#channel> ADD <word> [SINGLE | START | END]",
+    "  BADWORDS <#channel> DEL {<word> | <entry-num> | <list>}",
+    "  BADWORDS <#channel> LIST [<mask> | <list>]",
+    "  BADWORDS <#channel> CLEAR",
+    "  Words the BADWORDS kicker kicks for (KICK BADWORDS). Without a type the",
+    "  word counts anywhere, even inside other words; SINGLE only as a whole",
+    "  word, START at the start of a word, END at the end. Up to 32 words.",
+    "  Needs the BADWORDS privilege."
+   ],
+   "BOT": [
+    "Syntax: BOT ADD <nick> <user> <host> <real> | CHANGE <oldnick> <newnick> [<user> [<host> [<real>]]] | DEL <nick>",
+    "  BOT ADD <nick> <user> <host> <real name>",
+    "  BOT CHANGE <oldnick> <newnick> [user [host [real name]]]",
+    "  BOT DEL <nick>",
+    "  Needs oper flag b. The service bots (ChanServ and the others) can't be",
+    "  changed or deleted."
+   ],
+   "BOTLIST": [
+    "Syntax: BOTLIST",
+    "  Lists every bot on the network. Bots marked with * are for IRC operators",
+    "  only (SET PRIVATE)."
+   ],
+   "INFO": [
+    "Syntax: INFO {<#channel> | <nick>}",
+    "  For a bot: its mask, real name, when it was made and how many channels use it.",
+    "  For a channel: its bot and the bot options. Needs the INFO privilege."
+   ],
+   "KICK": [
+    "Syntax: KICK <option> <#channel> {ON|OFF} [settings]",
+    "  Kickers make the channel's bot kick people for what they say. ttb = kicks",
+    "  before the bot also bans them (0 = never); BANEXPIRE lifts those bans.",
+    "  KICK BOLDS <#channel> {ON|OFF} [ttb]   kick for bold text",
+    "  KICK COLORS <#channel> {ON|OFF} [ttb]   kick for colours",
+    "  KICK REVERSES <#channel> {ON|OFF} [ttb]   kick for reverse text",
+    "  KICK UNDERLINES <#channel> {ON|OFF} [ttb]   kick for underlined text",
+    "  KICK BADWORDS <#channel> {ON|OFF} [ttb]   kick for words on the BADWORDS list",
+    "  KICK CAPS <#channel> {ON|OFF} [ttb [min [percent]]]   kick for caps: at least",
+    "      min capitals (10) making up percent (25) of the letters",
+    "  KICK FLOOD <#channel> {ON|OFF} [ttb [lines [seconds]]]   kick for lines (6) in",
+    "      seconds (10)",
+    "  KICK REPEAT <#channel> {ON|OFF} [ttb [times]]   kick for the same line said",
+    "      times (3) more",
+    "  KICK ITALICS <#channel> {ON|OFF} [ttb]   kick for italics",
+    "  KICK AMSG <#channel> {ON|OFF} [ttb]   kick for the same line sent to several channels",
+    "  Needs the SET privilege. People with NOKICK are never kicked; see also",
+    "  SET DONTKICKOPS and SET DONTKICKVOICES."
+   ],
+   "SAY": [
+    "Syntax: SAY <#channel> <text>",
+    "  The bot says the text in the channel. Needs the SAY privilege."
+   ],
+   "SET": [
+    "Syntax: SET <#channel> <option> <value> | SET <nick> PRIVATE {ON | OFF}",
+    "  SET <#channel> GREET {ON | OFF}      the bot shows greets (NickServ SET GREET)",
+    "  SET <#channel> FANTASY {ON | OFF}    !op, !kick and the like in the channel",
+    "  SET <#channel> BANEXPIRE <time>      bans by the bot lift after this (0 = never)",
+    "  SET <#channel> DONTKICKOPS {ON | OFF}     kickers leave ops alone",
+    "  SET <#channel> DONTKICKVOICES {ON | OFF}  kickers leave voiced people alone",
+    "  These need the SET privilege. For opers:",
+    "  SET <#channel> NOBOT {ON | OFF}      no bot may be assigned (flag b)",
+    "  SET <nick> PRIVATE {ON | OFF}        only opers may assign the bot (flag b)"
+   ],
+   "UNASSIGN": [
+    "Syntax: UNASSIGN <#channel>",
+    "  Takes the bot out of the channel. Its settings for the channel stay, for",
+    "  when you assign one again."
+   ]
+  }
+ },
+ "OperServ": {
+  "index": [
+   "OperServ is the toolbox for IRC operators. Commands:",
+   "  AKILL       ban from the whole network",
+   "  CHANKILL    AKILL everyone in a channel",
+   "  CHANLIST    list the open channels",
+   "  DEFCON      lock the network down in steps",
+   "  EXCEPTION   IPs allowed more connections",
+   "  FORBID      names nobody may use",
+   "  GLOBAL      a notice to everyone",
+   "  IGNORE      make services ignore someone",
+   "  INFO        oper notes on a nick or channel",
+   "  JUPE        block a server name",
+   "  KICK        kick as services",
+   "  KILL        disconnect someone",
+   "  LOGONNEWS   lines shown after the MOTD",
+   "  LOGSEARCH   search the services log file",
+   "  MODE        set channel modes as services",
+   "  NOOP        no IRC operators on a server",
+   "  OPER        show and change the oper list",
+   "  OPERNEWS    lines shown to opers when they oper up",
+   "  RANDOMNEWS  one line, in turn, for each connection",
+   "  RELOAD      read beeircd.conf again",
+   "  SEEN        the SEEN data",
+   "  SERVER      the servers we link with",
+   "  SESSION     connections per IP",
+   "  SET         switch services modes (flag a)",
+   "  SHUN        silence someone without disconnecting",
+   "  SNLINE      ban by realname",
+   "  SQLINE      nicks nobody may use",
+   "  STATS       people, channels, opers, uptime",
+   "  SVSJOIN     make someone join a channel",
+   "  SVSNICK     change someone's nick",
+   "  SVSPART     make someone leave a channel",
+   "  UMODE       change someone's user modes",
+   "  USERLIST    list the people online",
+   "  ZLINE       ban an IP before anything else",
+   " ",
+   "More on one command: /os help <command>"
+  ],
+  "all": [
+   "All commands of OperServ:",
+   "  AKILL       ban from the whole network",
+   "  CHANKILL    AKILL everyone in a channel",
+   "  CHANLIST    list the open channels",
+   "  DEFCON      lock the network down in steps",
+   "  EXCEPTION   IPs allowed more connections",
+   "  FORBID      names nobody may use",
+   "  GLOBAL      a notice to everyone",
+   "  IGNORE      make services ignore someone",
+   "  INFO        oper notes on a nick or channel",
+   "  JUPE        block a server name",
+   "  KICK        kick as services",
+   "  KILL        disconnect someone",
+   "  LOGONNEWS   lines shown after the MOTD",
+   "  LOGSEARCH   search the services log file",
+   "  MODE        set channel modes as services",
+   "  NOOP        no IRC operators on a server",
+   "  OPER        show and change the oper list",
+   "  OPERNEWS    lines shown to opers when they oper up",
+   "  RANDOMNEWS  one line, in turn, for each connection",
+   "  RELOAD      read beeircd.conf again",
+   "  SEEN        the SEEN data",
+   "  SERVER      the servers we link with",
+   "  SESSION     connections per IP",
+   "  SET         switch services modes (flag a)",
+   "  SHUN        silence someone without disconnecting",
+   "  SNLINE      ban by realname",
+   "  SQLINE      nicks nobody may use",
+   "  STATS       people, channels, opers, uptime",
+   "  SVSJOIN     make someone join a channel",
+   "  SVSNICK     change someone's nick",
+   "  SVSPART     make someone leave a channel",
+   "  UMODE       change someone's user modes",
+   "  USERLIST    list the people online",
+   "  ZLINE       ban an IP before anything else",
+   " ",
+   "More on one command: /os help <command>"
+  ],
+  "commands": [
+   [
+    "AKILL",
+    "ban from the whole network",
+    "All commands of OperServ"
+   ],
+   [
+    "CHANKILL",
+    "AKILL everyone in a channel",
+    "All commands of OperServ"
+   ],
+   [
+    "CHANLIST",
+    "list the open channels",
+    "All commands of OperServ"
+   ],
+   [
+    "DEFCON",
+    "lock the network down in steps",
+    "All commands of OperServ"
+   ],
+   [
+    "EXCEPTION",
+    "IPs allowed more connections",
+    "All commands of OperServ"
+   ],
+   [
+    "FORBID",
+    "names nobody may use",
+    "All commands of OperServ"
+   ],
+   [
+    "GLOBAL",
+    "a notice to everyone",
+    "All commands of OperServ"
+   ],
+   [
+    "IGNORE",
+    "make services ignore someone",
+    "All commands of OperServ"
+   ],
+   [
+    "INFO",
+    "oper notes on a nick or channel",
+    "All commands of OperServ"
+   ],
+   [
+    "JUPE",
+    "block a server name",
+    "All commands of OperServ"
+   ],
+   [
+    "KICK",
+    "kick as services",
+    "All commands of OperServ"
+   ],
+   [
+    "KILL",
+    "disconnect someone",
+    "All commands of OperServ"
+   ],
+   [
+    "LOGONNEWS",
+    "lines shown after the MOTD",
+    "All commands of OperServ"
+   ],
+   [
+    "LOGSEARCH",
+    "search the services log file",
+    "All commands of OperServ"
+   ],
+   [
+    "MODE",
+    "set channel modes as services",
+    "All commands of OperServ"
+   ],
+   [
+    "NOOP",
+    "no IRC operators on a server",
+    "All commands of OperServ"
+   ],
+   [
+    "OPER",
+    "show and change the oper list",
+    "All commands of OperServ"
+   ],
+   [
+    "OPERNEWS",
+    "lines shown to opers when they oper up",
+    "All commands of OperServ"
+   ],
+   [
+    "RANDOMNEWS",
+    "one line, in turn, for each connection",
+    "All commands of OperServ"
+   ],
+   [
+    "RELOAD",
+    "read beeircd.conf again",
+    "All commands of OperServ"
+   ],
+   [
+    "SEEN",
+    "the SEEN data",
+    "All commands of OperServ"
+   ],
+   [
+    "SERVER",
+    "the servers we link with",
+    "All commands of OperServ"
+   ],
+   [
+    "SESSION",
+    "connections per IP",
+    "All commands of OperServ"
+   ],
+   [
+    "SET",
+    "switch services modes (flag a)",
+    "All commands of OperServ"
+   ],
+   [
+    "SHUN",
+    "silence someone without disconnecting",
+    "All commands of OperServ"
+   ],
+   [
+    "SNLINE",
+    "ban by realname",
+    "All commands of OperServ"
+   ],
+   [
+    "SQLINE",
+    "nicks nobody may use",
+    "All commands of OperServ"
+   ],
+   [
+    "STATS",
+    "people, channels, opers, uptime",
+    "All commands of OperServ"
+   ],
+   [
+    "SVSJOIN",
+    "make someone join a channel",
+    "All commands of OperServ"
+   ],
+   [
+    "SVSNICK",
+    "change someone's nick",
+    "All commands of OperServ"
+   ],
+   [
+    "SVSPART",
+    "make someone leave a channel",
+    "All commands of OperServ"
+   ],
+   [
+    "UMODE",
+    "change someone's user modes",
+    "All commands of OperServ"
+   ],
+   [
+    "USERLIST",
+    "list the people online",
+    "All commands of OperServ"
+   ],
+   [
+    "ZLINE",
+    "ban an IP before anything else",
+    "All commands of OperServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "AKILL": [
+    "Syntax: AKILL ADD|DEL|LIST|VIEW|CLEAR ...",
+    "  AKILL ADD [+expiry] <user@host|nick> <reason>   expiry like +30m, +12h, +7d;",
+    "      without it the AKILL lasts 30 days, +0 keeps it until removed",
+    "  AKILL DEL {<mask> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
+    "  AKILL LIST [<mask> | <list>]",
+    "  AKILL VIEW [<mask> | <list>]   with who set it and when",
+    "  AKILL CLEAR",
+    "  The host may be a CIDR range, like *@203.0.113.0/24. A nick bans that",
+    "  person's IP. ~C:country or ~A:network bans a place (GeoIP), like ~C:NL or",
+    "  ~A:64500; SHUN and EXCEPTION BAN take them too. People who match are",
+    "  disconnected at once. Opers type /GLINE for the same list.",
+    "  Example: /os akill add +7d *@203.0.113.* spam bots"
+   ],
+   "CHANKILL": [
+    "Syntax: CHANKILL [+expiry] #chan <reason>",
+    "  Puts an AKILL on the real host of everyone in the channel (not opers or",
+    "  services) and disconnects them. Without +expiry the AKILLs last 30 days.",
+    "  Example: /os chankill +1d #spamhole drone channel"
+   ],
+   "CHANLIST": [
+    "Syntax: CHANLIST [{<pattern> | <nick>} [SECRET]]",
+    "  Lists every open channel, registered or not, with its people, modes and",
+    "  topic; or those matching a pattern, or the channels of one nick. SECRET:",
+    "  only +s and +p channels."
+   ],
+   "DEFCON": [
+    "Syntax: DEFCON [1|2|3|4|5]",
+    "  DEFCON alone shows the level; DEFCON <n> sets it (flag a). 5 is normal.",
+    "  4  no new nick or channel registrations",
+    "  3  also no new memos (opers still may)",
+    "  2  also: people who connect now are disconnected",
+    "  1  also: services answer IRC operators only",
+    "  Everyone gets a Global notice when it changes."
+   ],
+   "EXCEPTION": [
+    "Syntax: EXCEPTION ADD|DEL|LIST|VIEW ...",
+    "  EXCEPTION ADD [+expiry] <ip-mask> <limit> [reason]   CIDR or a host name like",
+    "      *.example.org; limit 0 = unlimited",
+    "  EXCEPTION DEL {<ip-mask> | <num> | <list>}",
+    "  EXCEPTION LIST [<ip-mask> | <list>]",
+    "  EXCEPTION VIEW [<ip-mask> | <list>]   with who set it and when",
+    "  EXCEPTION BAN ADD|DEL|LIST|VIEW|CLEAR ...   ELINEs: user@host masks no AKILL,",
+    "      ZLINE, SNLINE or SHUN applies to (and no DNSBL). /ELINE does the same.",
+    "  Example: /os exception add 192.168.50.0/24 20 home network"
+   ],
+   "FORBID": [
+    "Syntax: FORBID ADD|DEL|LIST ...",
+    "  FORBID ADD {NICK|CHAN|EMAIL|REGISTER} [+expiry] <name> [reason]",
+    "  FORBID DEL {NICK|CHAN|EMAIL|REGISTER} <name>",
+    "  FORBID LIST [NICK|CHAN|EMAIL|REGISTER]",
+    "  NICK: nobody but opers may use or register it. CHAN: nobody but opers may",
+    "  join or register it. EMAIL: no account may use it. REGISTER: may be used, but",
+    "  not registered. Names may hold * and ?, like *@mailinator.com or Guest*."
+   ],
+   "GLOBAL": [
+    "Syntax: GLOBAL [text]",
+    "  Sends a notice from Global to everyone on the network.",
+    "  Example: /os global The server restarts at 22:00 UTC."
+   ],
+   "IGNORE": [
+    "Syntax: IGNORE {ADD | DEL | LIST | CLEAR} ...",
+    "  IGNORE ADD <time> {<nick> | <mask>} [reason]   time like 30m, 2h, 7d (a bare",
+    "      number is seconds), 0 for good",
+    "  IGNORE DEL {<nick> | <mask>}",
+    "  IGNORE LIST",
+    "  IGNORE CLEAR",
+    "  Services drop everything a match says to them. A nick online ignores their",
+    "  host (*!*@host); masks are nick!user@host. Never applies to opers."
+   ],
+   "INFO": [
+    "Syntax: INFO {ADD | DEL | CLEAR} <nick|#chan> [text]",
+    "  INFO ADD <nick|#chan> <text>",
+    "  INFO DEL <nick|#chan> <text>",
+    "  INFO CLEAR <nick|#chan>",
+    "  Notes only opers see, in NickServ INFO and ChanServ INFO. A nick's notes",
+    "  belong to its account. Up to 10 each."
+   ],
+   "JUPE": [
+    "Syntax: JUPE <server> [reason] | JUPE LIST | JUPE DEL <server>",
+    "  JUPE <server> [reason]   splits the server if it is linked and puts a fake",
+    "                           one in its place, so it can't link again",
+    "  JUPE LIST                the jupes",
+    "  JUPE DEL <server>        lift a jupe",
+    "  Needs oper flag c (links)."
+   ],
+   "KICK": [
+    "Syntax: KICK #chan <nick> <reason>",
+    "  Kicks someone with OperServ as the sender."
+   ],
+   "KILL": [
+    "Syntax: KILL <nick> [reason]",
+    "  Disconnects someone, with OperServ as the sender."
+   ],
+   "LOGONNEWS": [
+    "Syntax: LOGONNEWS ADD|DEL|LIST ...",
+    "  LOGONNEWS ADD <text>",
+    "  LOGONNEWS DEL {<num> | ALL}",
+    "  LOGONNEWS LIST",
+    "  Everyone sees the newest 3 when they connect, from Global."
+   ],
+   "LOGSEARCH": [
+    "Syntax: LOGSEARCH [+<days>d] [+<limit>l] <pattern>",
+    "  Searches the services log file ([services] log_file) and the one before",
+    "  it for lines matching pattern (flag a). It matches anywhere",
+    "  in a line; * and ? are wildcards. +<days>d looks back that many days (7), +<limit>l",
+    "  shows up to that many of the newest matches (50, at most 500).",
+    "  Example: LOGSEARCH +30d +100l *used DROP*"
+   ],
+   "MODE": [
+    "Syntax: MODE #chan {<modes> | CLEAR [ALL]}",
+    "  Sets modes on a channel without being an op there. CLEAR takes away every",
+    "  mode, ban, exception and invite; CLEAR ALL also everyone's status, except",
+    "  IRC operators'. The mode lock comes back by itself.",
+    "  Example: /os mode #bchat -i+b *!*@spam.example"
+   ],
+   "NOOP": [
+    "Syntax: NOOP SET|REVOKE <server>",
+    "  NOOP SET <server>     everyone opered on that server loses it and nobody",
+    "                        can /oper there until NOOP REVOKE",
+    "  NOOP REVOKE <server>  lifts it",
+    "  Needs oper flag c (links)."
+   ],
+   "OPER": [
+    "Syntax: OPER LIST | INFO [class] | ADD <nick> <class> | DEL <nick>",
+    "  OPER LIST            the opers and their classes",
+    "  OPER INFO [class]    what each class may do",
+    "  OPER ADD <nick> <class>   (flag a) like /as oper <nick> add class <class> host *@*",
+    "  OPER DEL <nick>            (flag a)",
+    "  The full oper commands are in AdminServ: /as help oper"
+   ],
+   "OPERNEWS": [
+    "Syntax: OPERNEWS ADD|DEL|LIST ...",
+    "  OPERNEWS ADD <text>",
+    "  OPERNEWS DEL {<num> | ALL}",
+    "  OPERNEWS LIST",
+    "  Opers see the newest 3 when they oper up, from OperServ."
+   ],
+   "RANDOMNEWS": [
+    "Syntax: RANDOMNEWS ADD|DEL|LIST ...",
+    "  RANDOMNEWS ADD <text>",
+    "  RANDOMNEWS DEL {<num> | ALL}",
+    "  RANDOMNEWS LIST",
+    "  Everyone gets one of these when they connect, the next one each time, from",
+    "  Global."
+   ],
+   "RELOAD": [
+    "Syntax: RELOAD",
+    "  Reloads the config the way /REHASH does (flag a). Changes that need a",
+    "  restart wait for one, as with /REHASH."
+   ],
+   "SEEN": [
+    "Syntax: SEEN {STATS | CLEAR <time>}",
+    "  SEEN STATS   how many nicks SEEN knows",
+    "  SEEN CLEAR <time>   forget the nicks seen within that time, like 1h"
+   ],
+   "SERVER": [
+    "Syntax: SERVER LIST|ADD|SET|DEL|LINK|UNLINK ...",
+    "  SERVER LIST                       the link blocks and how each link is",
+    "  SERVER ADD <name> <fingerprint> [host [port]]   a new [[link.server]] block",
+    "  SERVER SET <name> HOST|PORT|FINGERPRINT|PASSWORD|AUTOCONNECT|SENDQ <value>",
+    "  SERVER DEL <name>                 remove the block (drops the link)",
+    "  SERVER LINK <name>                connect now",
+    "  SERVER UNLINK <name> [reason]     end the link now (autoconnect tries again)",
+    "  AdminServ also has: SERVER <name> STATUS and SERVER <name> <command>.",
+    "  LIST, LINK and UNLINK need oper flag c, the rest flag a. Changes are saved",
+    "  to beeircd.conf."
+   ],
+   "SESSION": [
+    "Syntax: SESSION [LIST <threshold> | VIEW <ip>]",
+    "  SESSION                 the limit and the busiest IPs",
+    "  SESSION LIST <n>        every IP with at least n connections",
+    "  SESSION VIEW <ip>       how many connections an IP has, and its limit",
+    "  Change the limit: /as set session-limit <n>. Exceptions: /os exception"
+   ],
+   "SET": [
+    "Syntax: SET {READONLY | SUPERADMIN | NOEXPIRE} {ON | OFF} | SET LIST",
+    "  SET LIST                show the switches",
+    "  SET READONLY {ON | OFF}  (flag a) nothing is saved: commands that change",
+    "      data are refused, and nicks, channels and bans don't expire",
+    "  SET SUPERADMIN {ON | OFF}  (flag a) for you only: you count as founder on",
+    "      every registered channel; ends when you turn it off, de-oper or quit",
+    "  SET NOEXPIRE {ON | OFF}  (flag a) nicks, channels, suspensions, AKILLs and",
+    "      other bans, spam filters, forbids and session exceptions don't expire;",
+    "      run-out ones stay in force",
+    "  The switches live in memory: a restart turns them all off again."
+   ],
+   "SHUN": [
+    "Syntax: SHUN ADD|DEL|LIST|VIEW|CLEAR ...",
+    "  SHUN ADD [+expiry] <user@host|nick> <reason>",
+    "  SHUN DEL|LIST|VIEW|CLEAR like AKILL.",
+    "  A shunned person stays connected but can only PART, QUIT and answer PINGs;",
+    "  every other command is quietly dropped. /SHUN does the same.",
+    "  Spam in messages is caught by /SPAMFILTER instead (rules: /STATS F)."
+   ],
+   "SNLINE": [
+    "Syntax: SNLINE ADD|DEL|LIST|VIEW|CLEAR ...",
+    "  SNLINE ADD [+expiry] <realname-mask|/regex/|nick> <reason>",
+    "  SNLINE DEL|LIST|VIEW|CLEAR like AKILL.",
+    "  Matches the realname (gecos). Write spaces in a mask as ?, or use a /regex/",
+    "  (no case). A nick takes that person's realname. /RLINE does the same.",
+    "  Example: /os snline add *free?bitcoin* spam"
+   ],
+   "SQLINE": [
+    "Syntax: SQLINE ADD|DEL|LIST|CLEAR ...",
+    "  SQLINE ADD [+expiry] <nick-mask> [reason]",
+    "  SQLINE DEL <nick-mask>",
+    "  SQLINE LIST",
+    "  SQLINE CLEAR",
+    "  The same list as FORBID NICK: nobody but opers may use or register a matching",
+    "  nick. /QLINE does the same."
+   ],
+   "STATS": [
+    "Syntax: STATS [AKILL | HASH | UPLINK | UPTIME | ALL | RESET]",
+    "  STATS alone shows how busy the network is. AKILL counts the network bans,",
+    "  HASH the size of the tables, UPLINK the server links, UPTIME people and",
+    "  uptime; ALL shows everything. RESET makes the people peak the number online",
+    "  now. Any oper."
+   ],
+   "SVSJOIN": [
+    "Syntax: SVSJOIN <nick> #chan",
+    "  Joins someone to a channel, past every mode and ban."
+   ],
+   "SVSNICK": [
+    "Syntax: SVSNICK <nick> <newnick>",
+    "  Changes someone's nick, as the server."
+   ],
+   "SVSPART": [
+    "Syntax: SVSPART <nick> #chan [reason]",
+    "  Parts someone from a channel, with the reason if you give one."
+   ],
+   "UMODE": [
+    "Syntax: UMODE <nick> <modes>",
+    "  Changes someone's user modes as MODE would for them: +i +w +x, +s only on",
+    "  opers, -o takes oper away. They are told who did it."
+   ],
+   "USERLIST": [
+    "Syntax: USERLIST [{<pattern> | #chan} [INVISIBLE]]",
+    "  Lists everyone online, or those matching nick!user@host[#realname] (the",
+    "  real host and IP match too), or those in a channel. INVISIBLE: only +i."
+   ],
+   "ZLINE": [
+    "Syntax: ZLINE ADD|DEL|LIST|VIEW|CLEAR ...",
+    "  ZLINE ADD [+expiry] <ip|cidr|nick> <reason>",
+    "  ZLINE DEL|LIST|VIEW|CLEAR like AKILL.",
+    "  A ZLINE refuses the connection the moment it opens: no host lookup, no ident,",
+    "  no services. For floods and known bad ranges. /ZLINE does the same.",
+    "  Example: /os zline add +1d 198.51.100.0/24 flood"
+   ]
+  }
+ },
+ "AdminServ": {
+  "index": [
+   "AdminServ changes the server while it runs; changes are saved to beeircd.conf. Commands:",
+   "  CLASS       oper classes",
+   "  DIE         stop the server",
+   "  DIFF        one change, before and after",
+   "  DNSBL       the DNS blocklists",
+   "  HISTORY     the changes AdminServ made",
+   "  MOTD        edit the message of the day",
+   "  OPER        who is an IRC operator",
+   "  PORT        open or close a port",
+   "  RESTART     restart the server",
+   "  SERVER      linked servers",
+   "  SET         change a setting now",
+   "  SHOW        the settings you can change",
+   "  SPAMREPORT  where /SPAMREPORT sends spammers",
+   "  UNDO        put a change back",
+   " ",
+   "More on one command: /as help <command>"
+  ],
+  "all": [
+   "All commands of AdminServ:",
+   "  CLASS       oper classes",
+   "  DIE         stop the server",
+   "  DIFF        one change, before and after",
+   "  DNSBL       the DNS blocklists",
+   "  HISTORY     the changes AdminServ made",
+   "  MOTD        edit the message of the day",
+   "  OPER        who is an IRC operator",
+   "  PORT        open or close a port",
+   "  RESTART     restart the server",
+   "  SERVER      linked servers",
+   "  SET         change a setting now",
+   "  SHOW        the settings you can change",
+   "  SPAMREPORT  where /SPAMREPORT sends spammers",
+   "  UNDO        put a change back",
+   " ",
+   "More on one command: /as help <command>"
+  ],
+  "commands": [
+   [
+    "CLASS",
+    "oper classes",
+    "All commands of AdminServ"
+   ],
+   [
+    "DIE",
+    "stop the server",
+    "All commands of AdminServ"
+   ],
+   [
+    "DIFF",
+    "one change, before and after",
+    "All commands of AdminServ"
+   ],
+   [
+    "DNSBL",
+    "the DNS blocklists",
+    "All commands of AdminServ"
+   ],
+   [
+    "HISTORY",
+    "the changes AdminServ made",
+    "All commands of AdminServ"
+   ],
+   [
+    "MOTD",
+    "edit the message of the day",
+    "All commands of AdminServ"
+   ],
+   [
+    "OPER",
+    "who is an IRC operator",
+    "All commands of AdminServ"
+   ],
+   [
+    "PORT",
+    "open or close a port",
+    "All commands of AdminServ"
+   ],
+   [
+    "RESTART",
+    "restart the server",
+    "All commands of AdminServ"
+   ],
+   [
+    "SERVER",
+    "linked servers",
+    "All commands of AdminServ"
+   ],
+   [
+    "SET",
+    "change a setting now",
+    "All commands of AdminServ"
+   ],
+   [
+    "SHOW",
+    "the settings you can change",
+    "All commands of AdminServ"
+   ],
+   [
+    "SPAMREPORT",
+    "where /SPAMREPORT sends spammers",
+    "All commands of AdminServ"
+   ],
+   [
+    "UNDO",
+    "put a change back",
+    "All commands of AdminServ"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "CLASS": [
+    "Syntax: CLASS LIST | CLASS <name> ADD|SET|DEL ...",
+    "  CLASS LIST",
+    "  CLASS <name> ADD FLAGS <letters>",
+    "  CLASS <name> SET FLAGS <letters>",
+    "  CLASS <name> SET TITLE <text>|OFF   WHOIS line, like: is a Network Administrator",
+    "  CLASS <name> SET VHOST <host>|OFF   shown host at /oper, like staff.example.org",
+    "  CLASS <name> SET SWHOIS <line> [| <line> ...]|OFF",
+    "  CLASS <name> DEL   a built-in class goes back to its defaults",
+    "  Classes are saved as [[operclass]] blocks in beeircd.conf."
+   ],
+   "DIE": [
+    "Syntax: DIE [reason]",
+    "  Disconnects everyone and stops the server you are on. You are asked to repeat",
+    "  it with a code first. Under systemd or Docker it may be started again by them.",
+    "  Another server: SERVER <name> DIE."
+   ],
+   "DIFF": [
+    "Syntax: DIFF <number>",
+    "  Shows what change <number> (from HISTORY) was before and after."
+   ],
+   "DNSBL": [
+    "Syntax: DNSBL LIST | CHECK <ip> | ENABLE|DISABLE <name>",
+    "  DNSBL LIST              the [[dnsbl]] lists of beeircd.conf, with their hits",
+    "  DNSBL CHECK <ip>        look an IP up in every list now, with its answers",
+    "  DNSBL DISABLE <name>    stop using a list until the server restarts",
+    "  DNSBL ENABLE <name>     use it again",
+    "  New connections are looked up when they connect; LAN IPs, ELINEs and session",
+    "  exceptions are skipped. Each list says what a hit does: reject (refuse the",
+    "  connection), soft-reject (let in only people who log in, with the login",
+    "  prompt), or a zline, akill or shun for its ban_time."
+   ],
+   "HISTORY": [
+    "Syntax: HISTORY [count]",
+    "  Lists the latest changes made with AdminServ (settings, MOTD, ports, opers,",
+    "  classes), newest first. The last 200 are kept."
+   ],
+   "MOTD": [
+    "Syntax: MOTD SHOW|SET|ADD|DEL|CLEAR [text]",
+    "  MOTD SHOW            the MOTD with line numbers",
+    "  MOTD SET <text>      replace it with one line",
+    "  MOTD ADD <text>      add a line at the end",
+    "  MOTD DEL <number>    remove a line",
+    "  MOTD CLEAR           empty it"
+   ],
+   "OPER": [
+    "Syntax: OPER LIST | OPER <nick> ADD|SET|DEL|DISABLE|ENABLE ...",
+    "  OPER LIST",
+    "  OPER <nick> ADD CLASS <class>|FLAGS <letters> HOST <mask> [PASSWORD <password>] [TITLE <text>]",
+    "  OPER <nick> SET CLASS <class>|OFF",
+    "  OPER <nick> SET FLAGS <letters>|OFF   flags on top of the class",
+    "  OPER <nick> SET HOST <mask> [mask ...]   globs or CIDR, like *@192.168.50.0/24",
+    "  OPER <nick> SET PASSWORD <password>|OFF   OFF: certificate only",
+    "  OPER <nick> SET CERT <fingerprint> [...]|OFF   /oper needs this TLS client certificate",
+    "  OPER <nick> SET TITLE|VHOST <text>|OFF   instead of the class's",
+    "  OPER <nick> SET SWHOIS <line> [| <line> ...]|OFF",
+    "  OPER <nick> SET REACH HOME|NETWORK   network owner only: with network their",
+    "                     AdminServ powers count on the other servers too",
+    "  OPER <nick> DISABLE [reason]   keep the entry, refuse /oper",
+    "  OPER <nick> ENABLE",
+    "  OPER <nick> DEL",
+    "  The server admin from beeircd.conf may SET their own TITLE, SWHOIS and VHOST.",
+    "  Classes: /as class list (helper, globop, admin, netadmin are built in).",
+    "  Flags: a admin, b bots, c links, g global, h hosts, k kill, s services.",
+    "  The nick must be registered. Opers oper up with /oper <nick> <oper password>",
+    "  from a matching host; the oper password is their own, not the NickServ one.",
+    "  You can only give flags (and classes) you have.",
+    "  Example: /as oper ember add class globop host *@192.168.50.* password Hive-2026"
+   ],
+   "PORT": [
+    "Syntax: PORT ADD|DEL|LIST [port] [TLS]",
+    "  PORT LIST",
+    "  PORT ADD <port> [TLS]   opens it now, on the same address as the first port",
+    "  PORT ADD <address:port> [TLS]",
+    "  PORT DEL <port|address:port>",
+    "  People already connected through a closed port stay connected."
+   ],
+   "RESTART": [
+    "Syntax: RESTART [reason]",
+    "  Starts the server you are on again. Behind the door keeper (beeircd run on",
+    "  Linux) nobody is disconnected: everyone is handed over to the new server",
+    "  process. Otherwise everyone is disconnected and reconnects. You are asked to",
+    "  repeat it with a code first. Another server: SERVER <name> RESTART."
+   ],
+   "SERVER": [
+    "Syntax: SERVER LIST|ADD|SET|DEL|LINK|UNLINK ... | SERVER <name> STATUS|<command>",
+    "  SERVER LIST                       the link blocks and how each link is",
+    "  SERVER ADD <name> <fingerprint> [host [port]]   a new [[link.server]] block",
+    "  SERVER SET <name> HOST|PORT|FINGERPRINT|PASSWORD|AUTOCONNECT|SENDQ <value>",
+    "  SERVER DEL <name>                 remove the block (drops the link)",
+    "  SERVER LINK <name>                connect now",
+    "  SERVER UNLINK <name> [reason]     end the link now (autoconnect tries again)",
+    "  AdminServ also has: SERVER <name> STATUS and SERVER <name> <command>.",
+    "  LIST, LINK and UNLINK need oper flag c, the rest flag a. Changes are saved",
+    "  to beeircd.conf.",
+    "  SERVER <name> STATUS       version, uptime, users and links of that server",
+    "  SERVER <name> <command>    run an AdminServ command there (SET, MOTD, OPER,",
+    "                             CLASS, SHOW, HISTORY, DIFF, UNDO, DNSBL, RESTART,",
+    "                             DIE); a server you are not on must take outside",
+    "                             admins ([link] outside_admins = network) and your",
+    "                             admin reach must be network"
+   ],
+   "SET": [
+    "Syntax: SET <setting> <value>",
+    "  Changes a setting at once and saves it to beeircd.conf (comments stay).",
+    "  Example: /as set max-users 500   /as set cloak off   /as set nick-expire 120d",
+    "  On a leaf, a",
+    "  setting of that server (limits, messages, joins, ...) changes the leaf; a",
+    "  network setting (services ones, members) is changed on the hub.",
+    "  See them all: /as show"
+   ],
+   "SHOW": [
+    "Syntax: SHOW [setting]",
+    "  Shows every setting AdminServ can change, or one."
+   ],
+   "SPAMREPORT": [
+    "Syntax: SPAMREPORT LIST | KEY <name> <rpckey|OFF> | STAGING <name> ON|OFF",
+    "  SPAMREPORT LIST                the [[spamreport]] places of beeircd.conf",
+    "  SPAMREPORT KEY <name> <rpckey>  save a DroneBL RPC key (adds a dronebl place",
+    "                                 called <name> when there is none). OFF removes it.",
+    "  SPAMREPORT STAGING <name> ON    send to DroneBL's test list instead of the real one",
+    "  Get a DroneBL key at https://dronebl.org/rpckey_signup. Keys are never shown."
+   ],
+   "UNDO": [
+    "Syntax: UNDO <number>",
+    "  Puts back how things were before change <number> (from HISTORY): settings,",
+    "  the MOTD, classes and oper entries. Ports are changed back with PORT ADD/DEL,",
+    "  passwords with a new one. The undo is itself a change in the history."
+   ]
+  }
+ },
+ "Global": {
+  "index": [
+   "Global sends network notices for IRC operators. Commands:",
+   "  GLOBAL  a notice to everyone",
+   "  QUEUE   build a notice of several lines",
+   "  SERVER  a notice to one server",
+   " ",
+   "More on one command: /msg Global help <command>"
+  ],
+  "all": [
+   "All commands of Global:",
+   "  GLOBAL  a notice to everyone",
+   "  QUEUE   build a notice of several lines",
+   "  SERVER  a notice to one server",
+   " ",
+   "More on one command: /msg Global help <command>"
+  ],
+  "commands": [
+   [
+    "GLOBAL",
+    "a notice to everyone",
+    "All commands of Global"
+   ],
+   [
+    "QUEUE",
+    "build a notice of several lines",
+    "All commands of Global"
+   ],
+   [
+    "SERVER",
+    "a notice to one server",
+    "All commands of Global"
+   ]
+  ],
+  "oper": [],
+  "help": {
+   "GLOBAL": [
+    "Syntax: GLOBAL [text]",
+    "  Sends a notice from Global to everyone on the network. Without text it",
+    "  sends your queue, one line at a time, and empties it.",
+    "  Example: /msg Global global The server restarts at 22:00 UTC."
+   ],
+   "QUEUE": [
+    "Syntax: QUEUE ADD <text> | DEL <num> | LIST | CLEAR",
+    "  Your own queue of lines, kept until you quit, up to 10.",
+    "  QUEUE ADD <text>   adds a line",
+    "  QUEUE DEL <num>    drops a line (numbers from LIST)",
+    "  QUEUE LIST         shows the lines",
+    "  QUEUE CLEAR        empties it",
+    "  Then GLOBAL (or SERVER <server>) with no text sends the lines in order."
+   ],
+   "SERVER": [
+    "Syntax: SERVER <server> [text]",
+    "  Like GLOBAL, but only to the people on that server. Without text it sends",
+    "  your queue to them.",
+    "  Example: /msg Global server leaf.example.org Restarting in 5 minutes."
+   ]
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "body": "· Hive Panel: the Spam filter list shows each rule's reason in its own column\n· Hive Panel in Docker: signing in through the published 127.0.0.1 port works again; the container no longer sees you as the network's gateway address\n· Docker: changing BEEROOM_WEBIRC in compose.yaml after the first start now moves BeeRoom's WEBIRC entry at the next start, so real IPs keep coming through\n· HELP: GLINE, ZLINE, SHUN, QLINE, RLINE, ELINE and SPAMFILTER have their own help topics, STATS f is listed, and /bs help is in the index\n· Services HELP: clearer texts for NickServ REGISTER and SUSPEND, HostServ idents and the oper flag, and OperServ's pointer to the spam filter\n· Moving from UnrealIRCd: import-anope's usage lists -unreal-opers and -config; a swhois that only repeats the oper's rank is dropped with or without \"is a\"\n· Docs: restoring a backup (with sudo, and in Docker), copying Docker backups off the machine, BeeRoom needs systemd, and the Docker panel must never be published wider than 127.0.0.1\n· Fixes: a wrong Hive Panel sign-in now says the nick must be registered with NickServ, and the installer's panel steps say so too\n",
+ "isPrerelease": false,
+ "publishedAt": "2026-11-15T15:53:59Z",
+ "tagName": "v1.1.1"
+}
