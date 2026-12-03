@@ -69,6 +69,8 @@ sid = {{q .SID}}
 # Channel status style: "@+" (op and voice) or "~&@%+" (owner, admin, op,
 # halfop, voice). Changing it needs a restart.
 prefixes = {{q .Prefixes}}
+# User modes opers get at /oper, on top of +o +s: +w shows them WALLOPS.
+oper_modes = "+w"
 
 # One block per port. tls = true for encrypted ports.
 {{- if .PlainPort}}

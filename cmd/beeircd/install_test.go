@@ -95,7 +95,7 @@ func TestInstallSelfSigned(t *testing.T) {
 	if cfg.Server.Name != "irc.beenet.org" || cfg.Server.Network != "Beenet" || cfg.Services.Admin != "Bee" ||
 		!cfg.TLS.SelfSigned || cfg.TLS.ACME || len(cfg.Listen) != 2 || !strings.HasSuffix(filepath.ToSlash(cfg.Control.Socket), instSocket) ||
 		len(cfg.Services.AdminHosts) != 1 || cfg.Server.Prefixes != "~&@%+" || len(cfg.History.Secret) != 40 ||
-		cfg.Link.Role != "hub" || cfg.Link.Port != 7000 {
+		cfg.Link.Role != "hub" || cfg.Link.Port != 7000 || cfg.Server.OperModes != "+w" {
 		t.Errorf("config %+v", cfg)
 	}
 	if !passwd.Check("correct horse battery", cfg.Services.AdminPassword) {

@@ -1407,7 +1407,7 @@ Unknown settings are refused, so a typo shows up in `beeircd check`.
 | `hide_servers` | `false` | Keep the server list from people who are not opers: LINKS and MAP only show the server they are on |
 | `flat_map` | `false` | People who are not opers see every server as linked straight to the one they are on in LINKS and MAP, one hop away (UnrealIRCd's flat-map). Opers see the real tree. With `hide_servers` on too, `hide_servers` wins |
 | `connect_modes` | – | User modes everyone gets when they connect, like `"+R"` (on top of `+i`, and `+x` with cloaking) |
-| `oper_modes` | – | User modes set at `/oper`, like `"+WH"` |
+| `oper_modes` | – | User modes set at `/oper` on top of `+o +s`, like `"+wWH"`. `beeircd install` writes `"+w"`, so opers see WALLOPS |
 | `auto_join` | – | Channels everyone joins when they connect, like `["#chat"]` (UnrealIRCd's `set::auto-join`). It is a normal JOIN: bans, keys and limits still apply. See "Auto-join" below |
 | `auto_join_skip` | – | Security groups that don't auto-join, like `["webirc-users"]` for a relay bridge (UnrealIRCd's `set discord-bridge { auto-join "0"; }`) |
 | `oper_join` | – | Channels every oper joins at `/oper`, like `["#opers"]`; an oper is let in past bans and keys |
