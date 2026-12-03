@@ -136,6 +136,7 @@ func (f listFilter) shows(ch *state.Channel, now time.Time) bool {
 type listJob struct {
 	names []string
 	f     listFilter
+	batch string // the labeled-response batch the lines go in, "" for none
 }
 
 func (s *Server) cmdList(c *Client, m irc.Message) {
@@ -148,10 +149,65 @@ func (s *Server) cmdList(c *Client, m irc.Message) {
 			names = append(names, ch.Name)
 		}
 	}
-	s.reply(c, irc.RplListStart, "Channel", "Users  Name")
 	job := &listJob{names: names, f: f}
-	c.listing = job // a LIST still going stops: this one replaces it
+	// labeled-response holds every line until the command ends and then
+	// sends them all at once, which a big LIST can overflow the send queue
+	// with. So a labeled LIST stops that, opens the labeled batch itself
+	// and goes out paced like any other; the command then ends with
+	// nothing held, so no ACK or second batch follows.
+	label := m.Tags["label"]
+	var held []string
+	labeled := c.capture != nil && label != ""
+	if labeled {
+		held = *c.capture
+		c.capture = nil
+	}
+	s.listStop(c) // a LIST still going stops: this one replaces it
+	if labeled && c.caps["batch"] {
+		s.batchSeq++
+		job.batch = strconv.FormatUint(s.batchSeq, 36)
+		c.send(addTag(":"+s.cfg.Server.Name+" BATCH +"+job.batch+" labeled-response", "label", label))
+	}
+	for _, l := range held {
+		s.listSend(c, job, l)
+	}
+	s.listOut(c, job, func() { s.reply(c, irc.RplListStart, "Channel", "Users  Name") })
+	c.listing = job
 	s.listTurn(c, job)
+}
+
+// listStop stops the LIST c still has going, closing its batch.
+func (s *Server) listStop(c *Client) {
+	if old := c.listing; old != nil {
+		c.listing = nil
+		if old.batch != "" {
+			c.send(":" + s.cfg.Server.Name + " BATCH -" + old.batch)
+		}
+	}
+}
+
+// listSend sends one line of job, in its batch if it has one.
+func (s *Server) listSend(c *Client, job *listJob, line string) {
+	if job.batch != "" && !hasBatchTag(line) {
+		line = addTag(line, "batch", job.batch)
+	}
+	c.send(line)
+}
+
+// listOut runs f, which replies to c, putting its lines in job's batch.
+func (s *Server) listOut(c *Client, job *listJob, f func()) {
+	if job.batch == "" {
+		f()
+		return
+	}
+	prev := c.capture
+	var lines []string
+	c.capture = &lines
+	f()
+	c.capture = prev
+	for _, l := range lines {
+		s.listSend(c, job, l)
+	}
 }
 
 // listTurn sends the next part of job and, if more is left, asks the loop
@@ -160,8 +216,9 @@ func (s *Server) listTurn(c *Client, job *listJob) {
 	if c.closed || c.listing != job {
 		return
 	}
-	// Inside labeled-response the lines are held and sent as one batch
-	// when the command ends, so it all goes now.
+	// Lines held for a caller that reads them all at once (an RPC, a
+	// linked OperServ command) all go now. (labeled-response is not one:
+	// cmdList stopped its holding.)
 	all := c.capture != nil
 	half := s.limitsOf(c).SendQ / 2
 	now := time.Now()
@@ -187,11 +244,16 @@ func (s *Server) listTurn(c *Client, job *listJob) {
 			continue
 		}
 		modes, _ := ch.ModeString(false)
-		s.reply(c, irc.RplList, ch.Name, strconv.Itoa(len(ch.Members)), "["+modes+"] "+ch.Topic)
+		s.listOut(c, job, func() {
+			s.reply(c, irc.RplList, ch.Name, strconv.Itoa(len(ch.Members)), "["+modes+"] "+ch.Topic)
+		})
 		sent++
 	}
 	c.listing = nil
-	s.reply(c, irc.RplListEnd, "End of /LIST")
+	s.listOut(c, job, func() { s.reply(c, irc.RplListEnd, "End of /LIST") })
+	if job.batch != "" {
+		c.send(":" + s.cfg.Server.Name + " BATCH -" + job.batch)
+	}
 }
 
 // queuedBytes is how much is waiting in c's send queue.

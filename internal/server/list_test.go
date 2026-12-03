@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -127,4 +128,90 @@ func TestListPaced(t *testing.T) {
 	bee.expect(" 322 Bee #room0001 ")
 	bee.expect(" 323 Bee ")
 	bee.quiet(" 323 Bee ")
+}
+
+// A labeled LIST bigger than the send queue is paced too, and still comes
+// as one labeled-response batch with every line, and nothing after it.
+func TestListLabeledPaced(t *testing.T) {
+	const n = 600
+	s := testServer(t, func(c *config.Config) { c.Limits.MaxChannels = n })
+	bee := capLogin(t, s, "Bee", "labeled-response", "batch")
+	for i := 0; i < n; i += 50 {
+		var names []string
+		for j := i; j < i+50; j++ {
+			names = append(names, fmt.Sprintf("#room%04d", j))
+		}
+		bee.send("JOIN " + strings.Join(names, ","))
+		bee.expect(" 366 Bee " + names[len(names)-1] + " ")
+	}
+	s.do(func() { s.cfg.Limits.SendQ = 8192 })
+	bee.send("@label=big LIST")
+	start := bee.expect("BATCH +")
+	m := regexp.MustCompile(`^@label=big :irc\.test\.local BATCH \+(\S+) labeled-response$`).FindStringSubmatch(start)
+	if m == nil {
+		t.Fatalf("bad batch start: %s", start)
+	}
+	tag := "@batch=" + m[1] + " "
+	if l := bee.next(); !strings.HasPrefix(l, tag) || !strings.Contains(l, " 321 Bee ") {
+		t.Fatalf("first line: %s", l)
+	}
+	got := 0
+	for {
+		l := bee.next()
+		if !strings.HasPrefix(l, tag) {
+			t.Fatalf("line outside the batch: %s", l)
+		}
+		if strings.Contains(l, " 323 Bee ") {
+			break
+		}
+		if !strings.Contains(l, " 322 Bee #room") {
+			t.Fatalf("unexpected line: %s", l)
+		}
+		got++
+	}
+	if got != n {
+		t.Errorf("%d channels in the batch, want %d", got, n)
+	}
+	bee.expect(":irc.test.local BATCH -" + m[1])
+	bee.send("PING :after")
+	if l := bee.next(); !strings.Contains(l, "PONG") {
+		t.Errorf("after the batch: %s (an ACK or second batch?)", l)
+	}
+
+	// A labeled LIST replaced by a new one: its batch is closed, the new
+	// one runs to its end.
+	bee.send("@label=one LIST")
+	bee.send("@label=two LIST #room0001")
+	first := regexp.MustCompile(`^@label=one :irc\.test\.local BATCH \+(\S+) `).FindStringSubmatch(bee.expect("BATCH +"))
+	if first == nil {
+		t.Fatal("no batch for the first LIST")
+	}
+	bee.expect(":irc.test.local BATCH -" + first[1])
+	second := regexp.MustCompile(`^@label=two :irc\.test\.local BATCH \+(\S+) `).FindStringSubmatch(bee.expect("BATCH +"))
+	if second == nil {
+		t.Fatal("no batch for the second LIST")
+	}
+	bee.expect("@batch=" + second[1] + " :irc.test.local 322 Bee #room0001 ")
+	bee.expect("@batch=" + second[1] + " :irc.test.local 323 Bee ")
+	bee.expect(":irc.test.local BATCH -" + second[1])
+	bee.quiet(" 323 Bee ")
+}
+
+// Without labeled-response nothing changes: no batch.
+func TestListUnlabeledNoBatch(t *testing.T) {
+	s := testServer(t, nil)
+	bee := capLogin(t, s, "Bee", "batch")
+	bee.send("JOIN #a")
+	bee.expect(" 366 Bee #a ")
+	bee.send("LIST")
+	if l := bee.next(); !strings.HasPrefix(l, ":irc.test.local 321 Bee ") {
+		t.Errorf("start: %s", l)
+	}
+	if l := bee.next(); !strings.HasPrefix(l, ":irc.test.local 322 Bee #a ") {
+		t.Errorf("channel: %s", l)
+	}
+	if l := bee.next(); !strings.HasPrefix(l, ":irc.test.local 323 Bee ") {
+		t.Errorf("end: %s", l)
+	}
+	bee.quiet("BATCH")
 }
