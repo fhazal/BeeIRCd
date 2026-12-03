@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T01:50:00+08:00",
+  "updated": "2026-12-04T06:35:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "The release test on these fixes, then a second test version (1.7.3-rc2) on SKINTERNET, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-12-04T06:35",
+      "Opers now get +w when they oper up, so they see WALLOPS: switched on for SKINTERNET, and every new install writes it in its settings."
+    ],
     [
       "2026-12-04T01:50",
       "New header on beeircd.org and the web chat: one floating menu with icons, a honey marker that follows the part of the page you read, a Chat button with the number of people online, the version on Download, and a light / dark switch."
