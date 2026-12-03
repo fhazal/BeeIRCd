@@ -35,3 +35,34 @@ func TestRename(t *testing.T) {
 	}
 	s.Rename("#nothing", "#else") // no history: nothing happens
 }
+
+// RenameAccount moves an account's conversations, merging with one kept
+// under the new name already in time order, within the limit.
+func TestRenameAccount(t *testing.T) {
+	s := New(0, strings.ToLower)
+	lim := Limit{Lines: 3}
+	add := func(key string, sec int, text string) {
+		s.Add(key, lim, Line{At: t0.Add(time.Duration(sec) * time.Second), Verb: "PRIVMSG", Target: "x", Text: text})
+	}
+	add(PrivateKey("old", "carol"), 1, "a")
+	add(PrivateKey("old", "carol"), 3, "c")
+	add(PrivateKey("new", "carol"), 2, "b")
+	add(PrivateKey("new", "carol"), 4, "d")
+	add(PrivateKey("old", "dave"), 1, "x")
+	add(PrivateKey("old", "new"), 1, "self")
+	before := s.Bytes()
+
+	s.RenameAccount("old", "new", lim)
+	if got := s.Conversations(); strings.Join(got, " ") != "*pm:carol,new *pm:dave,new" {
+		t.Fatalf("conversations: %q", got)
+	}
+	if got := texts(s.Latest(PrivateKey("new", "carol"), Ref{Star: true}, 10)); got != "b,c,d" {
+		t.Errorf("merged: %s", got)
+	}
+	if got := texts(s.Latest(PrivateKey("new", "dave"), Ref{Star: true}, 10)); got != "x" {
+		t.Errorf("moved: %s", got)
+	}
+	if s.Bytes() >= before || s.Bytes() <= 0 {
+		t.Errorf("bytes %d (before %d)", s.Bytes(), before)
+	}
+}

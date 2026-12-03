@@ -23,12 +23,8 @@ func (s *Server) emit(ev state.Event) error {
 	watch := s.monitorPrepare(ev)
 	histGone := s.historyChannels(ev)
 	mdLogin := s.metadataPrepare(ev)
-	pmLogin := s.privateLoginPrepare(ev)
 	if err := s.net.Apply(ev); err != nil {
 		return err
-	}
-	if pmLogin != nil {
-		pmLogin()
 	}
 	s.groupsAfter(ev)
 	if deliver != nil {

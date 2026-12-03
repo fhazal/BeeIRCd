@@ -4,7 +4,8 @@ package server
 // NOTICE between two people logged in to accounts, kept for
 // [history] private_days for CHATHISTORY with a nick. A conversation is
 // kept under the two account names, so it follows people across nick
-// changes and devices. Only the server that runs services keeps it, and
+// changes and devices; when an account is renamed, its conversations and
+// its PRIVATEHISTORY OFF move to the new name. Only the server that runs services keeps it, and
 // only for people connected to it: its database holds every account and
 // every PRIVATEHISTORY OFF, so nothing is kept for someone who said no.
 // Never kept: messages to or from services and BotServ bots, CTCP other
@@ -143,7 +144,7 @@ func (s *Server) privateTargetName(c *Client, key string) string {
 
 // privateSweep drops conversations nobody may keep any more: private
 // history turned off, someone said PRIVATEHISTORY OFF, or an account is
-// gone (dropped, expired or renamed). The rest get today's private_days.
+// gone (dropped or expired). The rest get today's private_days.
 func (s *Server) privateSweep() {
 	convs := s.hist.store.Conversations()
 	if len(convs) == 0 {
@@ -164,25 +165,24 @@ func (s *Server) privateSweep() {
 	}
 }
 
-// privateLoginPrepare follows an account rename (a Login to a new name
-// while the old account is gone): a PRIVATEHISTORY OFF moves with it.
-func (s *Server) privateLoginPrepare(ev state.Event) func() {
-	e, ok := ev.(*state.Login)
-	if !ok || e.Account == "" || len(s.pmOff) == 0 {
-		return nil
+// privateAccountRenamed follows an account rename (services): the
+// account's conversations move to the new name, merged with any kept
+// there already, and a PRIVATEHISTORY OFF moves with it. The OFF stays on
+// the old name too while that is still an account (NS UNGROUP of the
+// account's name makes it one of its own).
+func (s *Server) privateAccountRenamed(oldName, newName string) {
+	old, now := irc.Fold(oldName), irc.Fold(newName)
+	if old == now {
+		return
 	}
-	u := s.net.UserByUID(e.UID)
-	if u == nil || u.Account == "" {
-		return nil
+	if s.hist.store != nil && len(s.hist.store.ConversationsOf(old)) > 0 {
+		s.hist.store.RenameAccount(old, now, s.privateLimit())
+		s.hist.dirty = true
 	}
-	old, now := irc.Fold(u.Account), irc.Fold(e.Account)
-	if old == now || !s.pmOff[old] {
-		return nil
-	}
-	return func() {
-		if s.accountExists(now) && !s.accountExists(old) {
+	if s.pmOff[old] {
+		s.setPrivateHistoryOff(now, true)
+		if !s.accountExists(old) {
 			s.setPrivateHistoryOff(old, false)
-			s.setPrivateHistoryOff(now, true)
 		}
 	}
 }

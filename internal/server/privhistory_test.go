@@ -190,3 +190,50 @@ func TestPrivateHistoryRedact(t *testing.T) {
 		t.Errorf("history after refused REDACTs: %q", got)
 	}
 }
+
+// An account rename (NS SET DISPLAY) takes the account's conversations
+// and its PRIVATEHISTORY OFF along to the new name.
+func TestPrivateHistoryAccountRename(t *testing.T) {
+	s := testServer(t, privateOn)
+	alice := regCapLogin(t, s, "alice", histCaps...)
+	bob := registered(t, s, "bob")
+	bob.send("PRIVMSG alice :one")
+	alice.expect("PRIVMSG alice :one")
+	alice.send("PRIVMSG bob :two")
+	bob.expect("PRIVMSG bob :two")
+
+	g := login(t, s, "bobby")
+	g.send("NS GROUP bob " + pw)
+	g.expect("now")
+	bob.send("NS SET DISPLAY bobby")
+	bob.expect("The new display is now bobby.")
+	bob.sync()
+
+	var convs []string
+	s.do(func() { convs = s.hist.store.Conversations() })
+	if len(convs) != 1 || convs[0] != "*pm:alice,bobby" {
+		t.Fatalf("conversations after the rename: %q", convs)
+	}
+	if got := historyLines(alice, "CHATHISTORY LATEST bob * 10"); len(got) != 2 {
+		t.Errorf("history after the rename: %q", got)
+	}
+
+	// New lines land in the same conversation.
+	bob.send("PRIVMSG alice :three")
+	alice.expect("PRIVMSG alice :three")
+	if got := historyLines(alice, "CHATHISTORY LATEST bob * 10"); len(got) != 3 || !strings.HasSuffix(got[2], ":three") {
+		t.Errorf("history after a new line: %q", got)
+	}
+
+	// OFF moves with the name.
+	bob.send("PRIVATEHISTORY OFF")
+	bob.expect("Private chat history is now OFF for bobby")
+	bob.send("NS SET DISPLAY bob")
+	bob.expect("The new display is now bob.")
+	bob.sync()
+	var offOld, offNew bool
+	s.do(func() { offOld, offNew = s.pmOff["bobby"], s.pmOff["bob"] })
+	if offOld || !offNew {
+		t.Errorf("OFF after the rename: bobby %v, bob %v", offOld, offNew)
+	}
+}

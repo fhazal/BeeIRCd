@@ -3,6 +3,7 @@ package history
 import (
 	"sort"
 	"strings"
+	"time"
 )
 
 // Private conversations ([history] private): PRIVMSG and NOTICE between
@@ -56,4 +57,49 @@ func (s *Store) ConversationsOf(account string) []string {
 		}
 	}
 	return out
+}
+
+// RenameAccount moves every private conversation of account old to the
+// name new (both case-folded), after an account rename. A conversation
+// already kept under the new key is merged in, in time order, then cut to
+// limit. One between old and new themselves would be a talk with oneself,
+// so it is dropped.
+func (s *Store) RenameAccount(old, new string, limit Limit) {
+	if old == new {
+		return
+	}
+	now := time.Now()
+	for _, k := range s.ConversationsOf(old) {
+		a, b, _ := PrivatePair(k)
+		peer := a
+		if a == old {
+			peer = b
+		}
+		if peer == new || peer == old {
+			s.Drop(k)
+			continue
+		}
+		from := s.logs[s.fold(k)]
+		delete(s.logs, s.fold(k))
+		to := PrivateKey(new, peer)
+		into := s.logs[s.fold(to)]
+		if into == nil {
+			from.name, from.limit = to, limit
+			s.logs[s.fold(to)] = from
+			s.trim(from, now)
+			continue
+		}
+		// A fresh slice: replays may hold the old one.
+		lines := make([]Line, 0, len(into.lines)+len(from.lines))
+		lines = append(append(lines, into.lines...), from.lines...)
+		sort.SliceStable(lines, func(i, j int) bool { return lines[i].At.Before(lines[j].At) })
+		into.lines, into.bytes, into.limit = lines, into.bytes+from.bytes, limit
+		s.trim(into, now)
+	}
+	for _, k := range s.ConversationsOf(new) {
+		if s.Lines(k) == 0 {
+			s.Drop(k)
+		}
+	}
+	s.enforceCap()
 }

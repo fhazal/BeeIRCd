@@ -1069,13 +1069,21 @@ func nsDrop(s *Services, c *Client, args []string) {
 	s.ns(c, "%s has been dropped.", nick)
 }
 
+// OnAccountRename sets what runs after an account got a new name (the
+// server moves the account's private chat history).
+func (s *Services) OnAccountRename(f func(old, new string)) { s.renameHook = f }
+
 // renameAccount gives account id the name of one of its nicks and tells
 // everyone using it (account-notify, 900).
 func (s *Services) renameAccount(id int64, name string) error {
+	old := s.store.AccountNameByID(id)
 	if err := s.store.RenameAccount(id, name); err != nil {
 		return err
 	}
 	s.log.Printf("account %d renamed to %s", id, name)
+	if s.renameHook != nil && old != "" {
+		s.renameHook(old, name)
+	}
 	for _, other := range s.clients {
 		if other.accountID == id && !other.closed {
 			s.emit(&state.Login{UID: other.user.UID, Account: name})

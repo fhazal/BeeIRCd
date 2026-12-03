@@ -278,6 +278,7 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 	})
 	svc.OnOperData(func() { s.syncQlines(); s.syncExcepts(); s.gateDenyChanged() })
 	svc.OnNickHolds(s.syncQlines)
+	svc.OnAccountRename(s.privateAccountRenamed)
 	s.sinks = append(s.sinks, svc.Event)
 	svc.OnServerHelp(s.helpLines)
 	svc.Start()
