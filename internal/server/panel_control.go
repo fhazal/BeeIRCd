@@ -230,6 +230,7 @@ func (s *Server) panelSettings() []control.Setting {
 			cs.Choices = append(cs.Choices, config.UnknownUsers)
 		} else if st.kind == 'e' {
 			cs.Choices = config.LogEventNames
+			cs.OperCommands = s.cfg.Log.OperCommands
 		} else if st.kind == 'f' {
 			for _, f := range config.OperFlagLetters {
 				cs.Choices = append(cs.Choices, string(f))

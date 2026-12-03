@@ -183,13 +183,20 @@ func logEventsEnc(c *config.Config, v string) (string, string) {
 	}
 	// Exactly the default events (the panel's tick boxes all back as they
 	// were): drop the key, so a later change of the default still applies.
-	if len(out) == len(config.LogEventsDefault) && c.Services.LogConnectsOn() {
-		same := true
-		for _, e := range config.LogEventsDefault {
-			same = same && slices.Contains(out, e)
+	// With [log] oper_commands on, opercmd is part of the unset default.
+	if c.Services.LogConnectsOn() {
+		want := slices.Clone(config.LogEventsDefault)
+		if c.Log.OperCommands {
+			want = append(want, "opercmd")
 		}
-		if same {
-			return "", ""
+		if len(out) == len(want) {
+			same := true
+			for _, e := range want {
+				same = same && slices.Contains(out, e)
+			}
+			if same {
+				return "", ""
+			}
 		}
 	}
 	return tomlArray(out), ""
@@ -199,7 +206,8 @@ func logEventsEnc(c *config.Config, v string) (string, string) {
 func logEventsGet(c *config.Config) string {
 	var on []string
 	for _, e := range config.LogEventNames {
-		if c.Services.LogEventOn(e) {
+		// Unset log_events logs opercmd lines when [log] oper_commands is on.
+		if c.Services.LogEventOn(e) || (e == "opercmd" && c.Services.LogEvents == nil && c.Log.OperCommands) {
 			on = append(on, e)
 		}
 	}

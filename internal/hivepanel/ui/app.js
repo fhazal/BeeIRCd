@@ -3572,6 +3572,7 @@
       ['nick', 'Nick changes', ''], ['oper', 'Opers', 'oper up and down'],
       ['kill', 'Kills', ''], ['server', 'Servers', 'links and splits'],
       ['bans', 'Ban hits', 'AKILL, Q-line, spamfilter…'], ['other', 'Other', 'DEFCON, session limits'],
+      ['opercmd', 'Oper commands', 'KILL, GLINE, REHASH… passwords hidden'],
     ]],
     ['Busy, off by default', [
       ['umode', 'User modes', ''], ['host', 'Host changes', ''], ['channel', 'Channels', 'joins, parts, new, empty'],
@@ -4591,7 +4592,7 @@
       fields.push(f);
       return LOG_EVENTS.map(([title, list]) => [
         h('div', { class: 'grp', text: title }),
-        h('div', { class: 'ev-grid' }, list.map(([n, label, note]) => {
+        h('div', { class: 'ev-grid' }, list.filter(([n]) => n !== 'opercmd' || s.oper_commands).map(([n, label, note]) => {
           const box = h('input', { type: 'checkbox', id: 'svc-ev-' + n });
           box.checked = on.includes(n);
           box.addEventListener('change', () => check(f));
@@ -4636,6 +4637,8 @@
       const done = [];
       for (const f of fields.filter(x => x.dirty && x.ok)) {
         const picked = f.s.kind === 'events' ? Object.keys(f.boxes).filter(n => f.boxes[n].checked) : [];
+        // A name with no box (opercmd while [log] oper_commands is off) keeps what it was.
+        if (f.s.kind === 'events' && !f.boxes.opercmd && eventsOn(f.s).includes('opercmd')) picked.push('opercmd');
         const value = f.s.kind === 'events' ? (picked.length ? picked.join(',') : 'off') : f.s.kind === 'onoff' ? (f.input.checked ? 'on' : 'off') : f.input.value.trim();
         try {
           const d = await api('POST', '/api/set', { name: f.s.name, value });

@@ -235,6 +235,9 @@ type Setting struct {
 	Value string `json:"value"`
 	// Choices are the security groups (groups) or oper flags (flagchannels).
 	Choices []string `json:"choices,omitempty"`
+	// OperCommands (log-events only) is [log] oper_commands: the panel shows
+	// the "Oper commands" box only when it is on.
+	OperCommands bool `json:"oper_commands,omitempty"`
 }
 
 // People is one page of the People list.

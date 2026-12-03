@@ -143,3 +143,51 @@ func TestLogEventsSetting(t *testing.T) {
 		t.Errorf("undo to a set value: %+v\n%s", u, saved())
 	}
 }
+
+// log-events with [log] oper_commands: the panel is told, and an unset list
+// counts opercmd as on, so saving the ticked boxes keeps OPERCMD lines.
+func TestLogEventsOperCommands(t *testing.T) {
+	for _, on := range []bool{false, true} {
+		extra := ""
+		if on {
+			extra = "\n[log]\noper_commands = true\n"
+		}
+		s, path, _ := fileServer(t, extra)
+		boss(t, s)
+		ask := func(r control.Request) *control.Response {
+			r.As, r.IP = "Boss", "127.0.0.1"
+			return panelAsk(t, s, r)
+		}
+		find := func() control.Setting {
+			for _, st := range ask(control.Request{Cmd: control.CmdSettings}).Settings {
+				if st.Name == "log-events" {
+					return st
+				}
+			}
+			t.Fatal("no log-events setting")
+			return control.Setting{}
+		}
+		saved := func() string { raw, _ := os.ReadFile(path); return string(raw) }
+		def := "connect,quit,nick,oper,kill,server,bans,other"
+		want := def
+		if on {
+			want += ",opercmd"
+		}
+		st := find()
+		if st.OperCommands != on || st.Value != want {
+			t.Errorf("oper_commands %v: %+v", on, st)
+		}
+		// Ticking the unset default again leaves the key unset.
+		ask(control.Request{Cmd: control.CmdSet, Name: "log-events", Value: want})
+		if strings.Contains(saved(), "log_events") {
+			t.Errorf("oper_commands %v: default list written:\n%s", on, saved())
+		}
+		// Unticking opercmd with oper_commands on is saved as a list without it.
+		if on {
+			r := ask(control.Request{Cmd: control.CmdSet, Name: "log-events", Value: def})
+			if r.Changed == nil || r.Changed.New != def || !strings.Contains(saved(), "log_events") {
+				t.Fatalf("untick opercmd: %+v\n%s", r, saved())
+			}
+		}
+	}
+}
