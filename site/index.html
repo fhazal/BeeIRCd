@@ -7,6 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('beeircd-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>BeeIRCd, IRC with the services built in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,12 +70,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--honey); outline
 }
 
 /* Header */
-.top { padding-block: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: -0.01em; }
 .brand img { display: block; height: 44px; width: auto; }
-.nav { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; color: var(--muted); }
-.nav a { text-decoration: none; }
-.nav a:hover { color: var(--ink); }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding-block: 40px 72px; }
@@ -88,9 +85,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--honey); outline
 .btn svg { width: 18px; height: 18px; }
 
 /* Get BeeIRCd */
-.nav a.dl { color: var(--honey); font-weight: 600; }
-.nav a.chat { display: inline-flex; align-items: center; gap: 6px; color: var(--honey); font-weight: 600; border: 1px solid var(--honey); border-radius: 10px; padding: 3px 10px; margin-block: -4px; }
-.nav a.chat:hover { color: var(--honey); background: var(--honey-soft); }
 .chat-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
 .btn.chat-btn { border-color: var(--honey); color: var(--honey); }
 .get { border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: center; margin-bottom: 56px; scroll-margin-top: 24px; }
@@ -324,7 +318,6 @@ footer { padding-block: 36px 48px; color: var(--muted); font-size: 14px; display
   .new-row span, .new-row a { grid-column: 2; }
   .new-row a { margin-top: 6px; }
   .new-ver div { text-align: left; }
-  .nav { gap: 16px; }
 }
 @media (max-width: 520px) {
   .road { grid-template-columns: 1fr; }
@@ -776,6 +769,151 @@ section>h2,.new-head h2,.status-head h2{font-size:clamp(28px,3.2vw,38px);letter-
 .svc-row code.ok::after{content:"Copied";position:absolute;right:-70px;color:var(--honey);font:500 12.5px var(--body)}
 @media (max-width:520px){section{padding-block:80px}.copy h1{font-size:clamp(36px,10vw,48px)}}
 </style>
+<style id="hdr-css">
+/* ===== Header: honey dock (approved mockup: mockups/site-header, option A) ===== */
+/* Tokens for the header only. Light first, dark follows the same two hooks the site uses (device + data-theme). */
+:root {
+  --hd-dock: rgba(255,255,255,.84); --hd-dock-solid: rgba(255,255,255,.94);
+  --hd-edge: rgba(0,0,0,.12); --hd-hov: rgba(0,0,0,.06); --hd-chip: rgba(0,0,0,.14);
+  --hd-tile: var(--honey-soft); --hd-tile-ink: #8f5b00; --hd-shadow: 0 12px 30px -16px rgba(0,0,0,.4);
+  --hd-fill: #f2b33d; --hd-fill-ink: #1a1300;
+  --lg-w: #141412; --lg-h: #a86a00;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hd-dock: rgba(24,24,23,.78); --hd-dock-solid: rgba(24,24,23,.92);
+    --hd-edge: rgba(255,255,255,.11); --hd-hov: rgba(255,255,255,.07); --hd-tile: #2a2414; --hd-tile-ink: #f2b33d;
+    --hd-shadow: 0 12px 30px -16px rgba(0,0,0,.7); --lg-w: #fff; --lg-h: #ffc72c;
+  }
+}
+:root[data-theme="dark"] {
+  --hd-dock: rgba(24,24,23,.78); --hd-dock-solid: rgba(24,24,23,.92);
+  --hd-edge: rgba(255,255,255,.11); --hd-hov: rgba(255,255,255,.07); --hd-tile: #2a2414; --hd-tile-ink: #f2b33d;
+  --hd-shadow: 0 12px 30px -16px rgba(0,0,0,.7); --lg-w: #fff; --lg-h: #ffc72c;
+}
+.lg-w { fill: var(--lg-w); }
+.lg-h { fill: var(--lg-h); }
+
+/* The slot keeps the header's space, so nothing below jumps when the compact dock takes over. */
+.hdr-slot { position: relative; z-index: 60; height: 88px; }
+.hdr { position: absolute; top: 0; left: 0; right: 0; }
+.hdr-in { max-width: 1320px; height: 88px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)); }
+.hdr .brand { flex: none; }
+.hd-logo { display: block; height: 44px; width: auto; }
+.hi { width: 17px; height: 17px; flex: none; }
+
+.dock { position: relative; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: var(--hd-dock);
+  border: 1px solid var(--hd-edge); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--hd-shadow); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .dock { background: var(--hd-dock-solid); } }
+.dock a { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 9px 11px; border-radius: 999px; color: var(--muted);
+  font: 500 14px/1 var(--body); text-decoration: none; white-space: nowrap; transition: color .2s, background-color .2s; }
+.dock a:hover { color: var(--ink); background: var(--hd-hov); }
+.dock a.on { color: var(--ink); }
+.dock a:focus-visible, .hd-right a:focus-visible, .hd-right button:focus-visible, .hd-sheet a:focus-visible, .hd-sheet button:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; border-radius: 999px; }
+.dock .sep { width: 1px; height: 22px; margin: 0 6px; background: var(--hd-edge); flex: none; }
+/* the honey hexagon and bar under the section you are reading */
+.dock .marker { position: absolute; z-index: 0; left: 0; bottom: 3px; height: 3px; width: 0; border-radius: 3px; background: var(--hd-fill); opacity: 0; pointer-events: none; }
+.dock .marker.show { opacity: 1; }
+.dock .marker::before { content: ""; position: absolute; left: 50%; top: -6px; width: 9px; height: 9px; transform: translateX(-50%); background: var(--hd-fill);
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%); }
+@media (prefers-reduced-motion: no-preference) {
+  .dock .marker { transition: transform .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1), opacity .2s; }
+  .dock .marker.jump { transition: opacity .2s; }
+}
+
+/* compact-only pieces stay out of the full header */
+.hdr:not(.is-stuck) .dock .dock-home, .hdr:not(.is-stuck) .dock .dx { display: none; }
+.dock .dock-home { padding: 0; width: 30px; height: 30px; margin: 0 6px 0 4px; border-radius: 50%; justify-content: center; }
+.dock .dock-home img { display: block; width: 30px; height: 30px; }
+.dock .dock-chat { padding: 9px 12px; }
+
+.hd-right { display: flex; align-items: center; gap: 10px; flex: none; }
+.pulse { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+@media (prefers-reduced-motion: no-preference) {
+  .pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--ok); opacity: .5; animation: hd-pulse 2s ease-out infinite; }
+}
+@keyframes hd-pulse { from { transform: scale(.6); opacity: .7; } to { transform: scale(1.4); opacity: 0; } }
+.hd-chat { display: flex; align-items: center; gap: 8px; padding: 9px 14px 9px 12px; border-radius: 999px; border: 1px solid var(--honey); color: var(--ink);
+  font: 600 14px/1 var(--body); text-decoration: none; white-space: nowrap; transition: background-color .2s; }
+.hd-chat:hover { background: var(--honey-soft); }
+.hd-chat .cnt { font: 500 12px/1 var(--body); color: var(--muted); }
+.hd-dl, .dock a.dl, .sheet-dl { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: var(--hd-fill); color: var(--hd-fill-ink);
+  font: 700 14px/1 var(--body); text-decoration: none; white-space: nowrap; transition: filter .2s; }
+.hd-dl:hover, .dock a.dl:hover, .sheet-dl:hover { background: var(--hd-fill); color: var(--hd-fill-ink); filter: brightness(1.07); }
+.hd-dl.has-ver, .sheet-dl.has-ver { padding-right: 8px; }
+.ver { background: rgba(0,0,0,.14); border-radius: 999px; padding: 3px 8px; font: 600 12px/1 var(--body); }
+.tbtn, .mbtn { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none;
+  background: var(--hd-dock); color: var(--muted); border: 1px solid var(--hd-edge); transition: color .2s, background-color .2s; }
+.tbtn:hover, .mbtn:hover { color: var(--ink); background: var(--hd-hov); }
+/* sun in light, moon in dark (the icon shows the mode you are in) */
+.i-moon { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .i-sun { display: none; } :root:not([data-theme="light"]) .i-moon { display: block; } }
+:root[data-theme="dark"] .i-sun { display: none; }
+:root[data-theme="dark"] .i-moon { display: block; }
+.mbtn { display: none; }
+.mbtn .i-shut { display: none; }
+.mbtn[aria-expanded="true"] .i-open { display: none; }
+.mbtn[aria-expanded="true"] .i-shut { display: block; }
+
+/* Scrolled past the header: the dock sticks to the top, centred, small */
+.hdr.is-stuck { position: fixed; top: 10px; pointer-events: none; }
+.hdr.is-stuck .hdr-in { height: auto; justify-content: center; padding-inline: 12px; }
+.hdr.is-stuck .brand, .hdr.is-stuck .hd-right { display: none; }
+.hdr.is-stuck .dock { pointer-events: auto; background: var(--hd-dock-solid); box-shadow: 0 18px 40px -18px rgba(0,0,0,.6); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { .hdr.is-stuck .dock { background: var(--hd-dock); } }
+.hdr.is-stuck .dock .dock-home, .hdr.is-stuck .dock .dx { display: flex; }
+@media (prefers-reduced-motion: no-preference) {
+  .hdr.is-stuck .dock { animation: hd-in .3s cubic-bezier(.3,.7,.2,1); }
+}
+@keyframes hd-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+
+/* Between phone and wide desktop: keep it on one line */
+@media (max-width: 1290px) {
+  .hdr-in { gap: 10px; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .dock a { padding: 9px 8px; gap: 5px; }
+  .dock .sep { margin: 0 3px; }
+  .hd-right { gap: 6px; }
+}
+@media (max-width: 1190px) {
+  .hdr .brand { width: 44px; overflow: hidden; }
+  .hdr .brand .hd-logo { height: 44px; width: 152px; }
+}
+@media (max-width: 1090px) {
+  .hd-chat .cnt, .hd-dl .ver { display: none; }
+  .hd-dl.has-ver { padding-right: 16px; }
+}
+@media (max-width: 980px) {
+  .dock a:not(.dl) .hi { display: none; }
+}
+
+/* Phones: logo, Chat and the menu button. The links live in a sheet. */
+.hd-sheet { position: absolute; top: calc(100% - 12px); left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 8px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.55); display: none; }
+.hd-sheet .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hd-sheet .tiles a { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; color: var(--ink); font: 600 15px/1.2 var(--body); text-decoration: none; }
+.hd-sheet .tiles a:hover { background: var(--hd-hov); }
+.hd-sheet .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--hd-tile); color: var(--hd-tile-ink); flex: none; }
+.hd-sheet .sheet-dl { margin-top: 8px; padding: 13px; font-size: 15px; }
+.sheet-theme { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; padding: 11px; border-radius: 12px; cursor: pointer;
+  background: none; border: 1px solid var(--hd-edge); color: var(--muted); font: 500 14px/1 var(--body); }
+.sheet-theme:hover { color: var(--ink); background: var(--hd-hov); }
+@media (max-width: 860px) {
+  .hdr-in { padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+  .hdr .dock, .hd-dl, .hd-right .tbtn { display: none; }
+  .hdr .brand { width: auto; overflow: visible; }
+  .hd-chat .cnt { display: inline; }
+  .mbtn { display: grid; }
+  .hd-sheet:not([hidden]) { display: block; }
+  .hdr.is-stuck { position: absolute; top: 0; pointer-events: auto; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .hd-sheet:not([hidden]) { animation: hd-sheet .22s cubic-bezier(.3,.7,.2,1); }
+}
+@keyframes hd-sheet { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 420px) { .hd-chat .cnt { display: none; } .hd-logo { height: 40px; } }
+.get { scroll-margin-top: 88px; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -800,24 +938,60 @@ section>h2,.new-head h2,.status-head h2{font-size:clamp(28px,3.2vw,38px);letter-
     <symbol id="i-dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 8.5 14 12l-3.5 3.5"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5"/></symbol>
+    <!-- header icons: Lucide, 24x24 grid, stroke 2 -->
+    <symbol id="hd-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+    <symbol id="hd-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="hd-columns-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></symbol>
+    <symbol id="hd-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="hd-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
+    <symbol id="hd-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="hd-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="hd-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="hd-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="hd-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M4 6h16"/><path d="M4 18h16"/></symbol>
+    <symbol id="hd-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="hd-logo" viewBox="0 0 690 200"><polygon points="100.0,18.0 171.0,59.0 171.0,141.0 100.0,182.0 29.0,141.0 29.0,59.0" fill="#FFC72C" stroke="#FFC72C" stroke-width="18" stroke-linejoin="round"/><g fill="none" stroke="#111110" stroke-width="5.5" stroke-linecap="round"><path d="M95 64 Q87.0 50 78 46"/><path d="M105 64 Q113.0 50 122 46"/></g><circle cx="78" cy="46" r="5" fill="#111110"/><circle cx="122" cy="46" r="5" fill="#111110"/><g fill="none" stroke="#111110" stroke-width="7"><ellipse cx="66" cy="86" rx="27" ry="15" transform="rotate(-22 66 86)"/><ellipse cx="134" cy="86" rx="27" ry="15" transform="rotate(22 134 86)"/></g><clipPath id="a1FFC72C"><ellipse cx="100" cy="118" rx="23" ry="32"/></clipPath><polygon points="94,146 106,146 100,158" fill="#111110" stroke="#111110" stroke-width="3" stroke-linejoin="round"/><ellipse cx="100" cy="118" rx="23" ry="32" fill="#111110" stroke="#FFC72C" stroke-width="5" paint-order="stroke"/><g clip-path="url(#a1FFC72C)" fill="#FFC72C"><rect x="70" y="108" width="60" height="7"/><rect x="70" y="125" width="60" height="7"/></g><circle cx="100" cy="74" r="14" fill="#111110" stroke="#FFC72C" stroke-width="5" paint-order="stroke"/><path class="lg-w" d="M256.336 137.624V122.856H273.08Q277.344 122.856 279.424 120.672Q281.504 118.488 281.504 114.328Q281.504 110.168 279.424 108.036Q277.344 105.904 273.08 105.904H256.336V94.464H272.456Q280.464 94.464 286.808 96.388Q293.152 98.31200000000001 296.79200000000003 102.68Q300.432 107.048 300.432 114.328V115.784Q300.432 122.648 297.20799999999997 127.536Q293.984 132.424 287.744 135.024Q281.504 137.624 272.456 137.624ZM239.696 137.624V60.456H258.416V137.624ZM256.336 102.992V91.55199999999999H270.272Q274.536 91.55199999999999 276.46000000000004 89.42Q278.384 87.28800000000001 278.384 83.44Q278.384 79.488 276.46000000000004 77.356Q274.536 75.224 270.272 75.224H256.336V60.456H269.44Q282.752 60.456 290.03200000000004 66.02000000000001Q297.312 71.584 297.312 81.88V83.44Q297.312 90.616 293.62 94.932Q289.928 99.248 283.63599999999997 101.12Q277.344 102.992 269.44 102.992ZM335.064 139.08Q327.784 139.08 322.168 136.584Q316.552 134.088 312.704 129.824Q308.856 125.56 306.828 120.256Q304.8 114.952 304.8 109.336V107.256Q304.8 101.432 306.828 96.076Q308.856 90.72 312.65200000000004 86.56Q316.44800000000004 82.4 321.96000000000004 79.956Q327.472 77.512 334.44 77.512Q343.696 77.512 350.144 81.672Q356.592 85.832 360.024 92.644Q363.456 99.456 363.456 107.464V113.49600000000001H312.704V103.304H352.536L345.98400000000004 107.88Q345.98400000000004 102.992 344.684 99.612Q343.384 96.232 340.836 94.464Q338.288 92.696 334.44 92.696Q330.696 92.696 327.94000000000005 94.412Q325.184 96.128 323.728 99.612Q322.272 103.096 322.272 108.4Q322.272 113.184 323.624 116.668Q324.976 120.152 327.784 122.024Q330.592 123.896 335.064 123.896Q339.016 123.896 341.564 122.54400000000001Q344.112 121.19200000000001 345.152 118.904H362.416Q361.168 124.728 357.476 129.304Q353.784 133.88 348.116 136.48000000000002Q342.448 139.08 335.064 139.08ZM397.25600000000003 139.08Q389.976 139.08 384.36 136.584Q378.744 134.088 374.896 129.824Q371.048 125.56 369.02 120.256Q366.992 114.952 366.992 109.336V107.256Q366.992 101.432 369.02 96.076Q371.048 90.72 374.84400000000005 86.56Q378.64000000000004 82.4 384.15200000000004 79.956Q389.664 77.512 396.632 77.512Q405.88800000000003 77.512 412.336 81.672Q418.784 85.832 422.216 92.644Q425.648 99.456 425.648 107.464V113.49600000000001H374.896V103.304H414.728L408.17600000000004 107.88Q408.17600000000004 102.992 406.87600000000003 99.612Q405.576 96.232 403.028 94.464Q400.48 92.696 396.632 92.696Q392.88800000000003 92.696 390.13200000000006 94.412Q387.37600000000003 96.128 385.92 99.612Q384.464 103.096 384.464 108.4Q384.464 113.184 385.81600000000003 116.668Q387.168 120.152 389.976 122.024Q392.784 123.896 397.25600000000003 123.896Q401.208 123.896 403.75600000000003 122.54400000000001Q406.30400000000003 121.19200000000001 407.344 118.904H424.608Q423.36 124.728 419.668 129.304Q415.976 133.88 410.308 136.48000000000002Q404.64 139.08 397.25600000000003 139.08Z"/><path class="lg-h" d="M433.552 137.0V61.08H452.896V137.0ZM465.37600000000003 137.0V60.456H484.72V137.0ZM511.136 137.0 489.81600000000003 104.75999999999999H510.824L533.392 137.0ZM479.832 113.70400000000001V98.832H498.032Q501.464 98.832 503.96000000000004 97.47999999999999Q506.456 96.128 507.86 93.632Q509.264 91.136 509.264 87.80799999999999Q509.264 84.376 507.86 81.88Q506.456 79.384 503.96000000000004 78.03200000000001Q501.464 76.68 498.032 76.68H479.832V60.456H496.88800000000003Q506.76800000000003 60.456 513.944 63.42Q521.12 66.384 524.9680000000001 72.156Q528.816 77.928 528.816 86.456V88.12Q528.816 96.648 524.9159999999999 102.316Q521.016 107.98400000000001 513.892 110.84400000000001Q506.76800000000003 113.70400000000001 496.88800000000003 113.70400000000001ZM574.68 139.08Q564.384 139.08 557.0 135.49200000000002Q549.616 131.904 544.832 126.02799999999999Q540.048 120.152 537.76 113.28800000000001Q535.472 106.424 535.472 99.976V97.688Q535.472 90.512 537.8119999999999 83.596Q540.1519999999999 76.68 544.9879999999999 71.06400000000001Q549.824 65.44800000000001 557.104 62.120000000000005Q564.384 58.792 574.16 58.792Q584.56 58.792 592.6199999999999 62.692Q600.68 66.592 605.568 73.612Q610.456 80.632 611.288 89.888H591.944Q591.216 85.936 588.8240000000001 83.024Q586.432 80.112 582.688 78.5Q578.944 76.888 574.16 76.888Q569.688 76.888 566.0999999999999 78.44800000000001Q562.512 80.00800000000001 560.068 82.86800000000001Q557.624 85.72800000000001 556.3240000000001 89.784Q555.024 93.84 555.024 98.936Q555.024 104.03200000000001 556.3240000000001 108.08800000000001Q557.624 112.144 560.172 115.05600000000001Q562.72 117.968 566.36 119.476Q570.0 120.98400000000001 574.68 120.98400000000001Q581.96 120.98400000000001 587.004 117.44800000000001Q592.048 113.912 593.088 107.98400000000001H612.432Q611.496 116.512 606.712 123.584Q601.928 130.656 593.816 134.868Q585.704 139.08 574.68 139.08ZM642.28 138.872Q636.248 138.872 631.308 136.688Q626.3679999999999 134.504 622.78 130.60399999999998Q619.192 126.70400000000001 617.268 121.4Q615.3439999999999 116.096 615.3439999999999 109.856V107.36Q615.3439999999999 101.12 617.164 95.76400000000001Q618.984 90.408 622.4159999999999 86.404Q625.848 82.4 630.736 80.164Q635.624 77.928 641.656 77.928Q648.624 77.928 653.5640000000001 80.996Q658.504 84.064 661.156 89.888Q663.808 95.712 664.016 104.03200000000001L659.648 100.80799999999999V61.08H678.576V137.0H663.6V113.70400000000001H665.68Q665.472 121.4 662.56 127.068Q659.648 132.736 654.5 135.804Q649.352 138.872 642.28 138.872ZM647.376 123.272Q650.808 123.272 653.668 121.712Q656.528 120.152 658.296 117.136Q660.064 114.12 660.064 109.856V106.32Q660.064 102.16 658.2439999999999 99.352Q656.424 96.54400000000001 653.564 95.036Q650.704 93.52799999999999 647.376 93.52799999999999Q643.632 93.52799999999999 640.6679999999999 95.452Q637.704 97.376 635.9879999999999 100.756Q634.2719999999999 104.136 634.2719999999999 108.608Q634.2719999999999 113.08 635.9879999999999 116.356Q637.704 119.632 640.6679999999999 121.452Q643.632 123.272 647.376 123.272Z"/></symbol>
   </defs>
 </svg>
 
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="#"><img src="/logo.svg" alt="BeeIRCd" width="152" height="44"></a>
-    <nav class="nav" aria-label="Main">
-      <a href="#new">What's new</a>
-      <a href="#services">Services</a>
-      <a href="#classic">Classic and modern</a>
-      <a href="#status">Status</a>
-      <a href="#live">Live</a>
-      <a href="/docs/">Docs</a>
-      <a class="chat" href="https://chat.beeircd.org/"><span class="chat-dot" aria-hidden="true"></span>Chat</a>
-      <a class="dl" href="#get">Download</a>
+<div class="hdr-slot" id="hdr-slot">
+  <header class="hdr" id="hdr">
+    <div class="hdr-in">
+      <a class="brand" href="#" aria-label="BeeIRCd, top of the page"><svg class="hd-logo" viewBox="0 0 690 200" width="152" height="44" aria-hidden="true"><use href="#hd-logo"/></svg></a>
+      <nav class="dock" id="dock" aria-label="Main">
+        <span class="marker" id="dock-marker" aria-hidden="true"></span>
+        <a class="dock-home" href="#" aria-label="BeeIRCd, top of the page"><img src="/favicon.svg" alt="" width="30" height="30"></a>
+        <a href="#new" data-spy="new"><svg class="hi" aria-hidden="true"><use href="#hd-sparkles"/></svg>What's new</a>
+        <a href="#services" data-spy="services"><svg class="hi" aria-hidden="true"><use href="#hd-layers"/></svg>Services</a>
+        <a href="#classic" data-spy="classic"><svg class="hi" aria-hidden="true"><use href="#hd-columns-2"/></svg>Classic and modern</a>
+        <a href="#status" data-spy="status"><svg class="hi" aria-hidden="true"><use href="#hd-activity"/></svg>Status</a>
+        <a href="#live" data-spy="live"><svg class="hi" aria-hidden="true"><use href="#hd-radio"/></svg>Live</a>
+        <span class="sep" aria-hidden="true"></span>
+        <a href="/docs/"><svg class="hi" aria-hidden="true"><use href="#hd-book-open"/></svg>Docs</a>
+        <span class="sep dx" aria-hidden="true"></span>
+        <a class="dx dock-chat" href="https://chat.beeircd.org/" target="_blank" rel="noopener" aria-label="Chat (opens in a new tab)"><span class="pulse" aria-hidden="true"></span></a>
+        <a class="dx dl" href="#get"><svg class="hi" aria-hidden="true"><use href="#hd-download"/></svg>Download</a>
+      </nav>
+      <div class="hd-right">
+        <a class="hd-chat chat" href="https://chat.beeircd.org/" target="_blank" rel="noopener"><span class="pulse" aria-hidden="true"></span>Chat<small class="cnt" id="hd-count" hidden></small></a>
+        <a class="hd-dl dl" href="#get"><svg class="hi" aria-hidden="true"><use href="#hd-download"/></svg>Download<span class="ver" data-ver hidden></span></a>
+        <button class="tbtn" id="hd-theme" type="button" aria-label="Switch to light mode" title="Switch to light mode"><svg class="hi i-sun" aria-hidden="true"><use href="#hd-sun"/></svg><svg class="hi i-moon" aria-hidden="true"><use href="#hd-moon"/></svg></button>
+        <button class="mbtn" id="hd-burger" type="button" aria-expanded="false" aria-controls="hd-sheet" aria-label="Open the menu"><svg class="hi i-open" aria-hidden="true"><use href="#hd-menu"/></svg><svg class="hi i-shut" aria-hidden="true"><use href="#hd-x"/></svg></button>
+      </div>
+    </div>
+    <nav class="hd-sheet" id="hd-sheet" aria-label="Menu" hidden>
+      <div class="tiles">
+        <a href="#new"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-sparkles"/></svg></span>What's new</a>
+        <a href="#services"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-layers"/></svg></span>Services</a>
+        <a href="#classic"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-columns-2"/></svg></span>Classic</a>
+        <a href="#status"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-activity"/></svg></span>Status</a>
+        <a href="#live"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-radio"/></svg></span>Live</a>
+        <a href="/docs/"><span class="ic"><svg class="hi" aria-hidden="true"><use href="#hd-book-open"/></svg></span>Docs</a>
+      </div>
+      <a class="dl sheet-dl" href="#get"><svg class="hi" aria-hidden="true"><use href="#hd-download"/></svg>Download BeeIRCd<span class="ver" data-ver hidden></span></a>
+      <button class="sheet-theme" id="hd-theme2" type="button"><svg class="hi i-sun" aria-hidden="true"><use href="#hd-sun"/></svg><svg class="hi i-moon" aria-hidden="true"><use href="#hd-moon"/></svg><span>Switch to light mode</span></button>
     </nav>
   </header>
-
 </div>
 <div class="scene scene-e alt"><div class="copy">
       <h1>Your own IRC network, with the services built in.</h1>
@@ -1195,6 +1369,7 @@ fetch('whatsnew.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) thr
     svg.appendChild(use); return svg;
   }
   var rel = w.release;
+  window.beeRelease = rel; window.dispatchEvent(new CustomEvent('beeircd:release', { detail: rel }));
   document.querySelector('#state b').textContent = 'BeeIRCd ' + rel.version + ' is out.';
   document.getElementById('new-v').textContent = rel.version;
   document.getElementById('get-v').textContent = 'Latest: ' + rel.version;
@@ -1310,7 +1485,7 @@ fetch('whatsnew.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) thr
     } else { linkEl.hidden = true; }
   }
   function load() {
-    fetch('status.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { data = d; failed = false; lastKey = ''; render(); }).catch(function () { failed = true; render(); });
+    fetch('status.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { data = d; failed = false; lastKey = ''; render(); window.dispatchEvent(new CustomEvent('beeircd:poll', { detail: d })); }).catch(function () { failed = true; render(); });
   }
   load(); setInterval(load, 30000); setInterval(render, 1000);
 })();
@@ -1622,5 +1797,135 @@ fetch('whatsnew.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) thr
   if (/[?&]still=open(?:&|$)/.test(location.search) && PH.matches) all.forEach(function (lb) { lb.classList.add('open'); fit(lb); });
 })();
 </script>
-<script>document.querySelectorAll('.svc-row code').forEach(function(c){c.tabIndex=0;c.title='Click to copy';function go(){if(!navigator.clipboard)return;navigator.clipboard.writeText(c.textContent).then(function(){c.classList.add('ok');setTimeout(function(){c.classList.remove('ok')},1400)},function(){})}c.onclick=go;c.onkeydown=function(e){if(e.key==='Enter')go()}})</script></body>
+<script>document.querySelectorAll('.svc-row code').forEach(function(c){c.tabIndex=0;c.title='Click to copy';function go(){if(!navigator.clipboard)return;navigator.clipboard.writeText(c.textContent).then(function(){c.classList.add('ok');setTimeout(function(){c.classList.remove('ok')},1400)},function(){})}c.onclick=go;c.onkeydown=function(e){if(e.key==='Enter')go()}})</script>
+<script>
+// Header: scroll-spy marker, compact sticky dock, live Chat count, release chip, theme switch, phone sheet.
+(function () {
+  var root = document.documentElement;
+  var slot = document.getElementById('hdr-slot'), hdr = document.getElementById('hdr'), dock = document.getElementById('dock');
+  var marker = document.getElementById('dock-marker');
+  var PH = matchMedia('(max-width: 860px)');
+  var DARK = matchMedia('(prefers-color-scheme: dark)');
+
+  /* 1. Scroll-spy: the section across a probe line 40% down the screen is the current one. */
+  var ids = ['new', 'services', 'classic', 'status', 'live'];
+  var secs = ids.map(function (id) { return document.getElementById(id); });
+  var links = {};
+  ids.forEach(function (id) { links[id] = dock.querySelector('a[data-spy="' + id + '"]'); });
+  var current = null;
+  function box(s) { var r = s.getBoundingClientRect(); return s.hidden || !r.height ? null : r; }
+  function pick() {
+    var probe = window.innerHeight * 0.4, first = null, last = null, hit = null;
+    secs.forEach(function (s) {
+      var r = box(s); if (!r) return;
+      if (!first) first = r; last = r;
+      if (r.top <= probe && r.bottom > probe) hit = s.id;
+    });
+    if (hit) return hit;
+    if (!first || probe < first.top || probe >= last.bottom) return null;   // above the first section (hero) or past the last
+    return current;                                                          // a gap between two sections: keep the last one
+  }
+  function place(instant) {
+    var a = current && links[current];
+    if (!a || !a.offsetWidth) { marker.classList.remove('show'); return; }
+    if (instant) marker.classList.add('jump');
+    marker.style.width = (a.offsetWidth - 24) + 'px';
+    marker.style.transform = 'translateX(' + (a.offsetLeft + 12) + 'px)';
+    marker.classList.add('show');
+    if (instant) { void marker.offsetWidth; marker.classList.remove('jump'); }
+  }
+  function spy() {
+    var next = pick();
+    if (next === current) return;
+    var fresh = !current;
+    current = next;
+    Object.keys(links).forEach(function (k) { links[k].classList.toggle('on', k === current); if (k === current) links[k].setAttribute('aria-current', 'location'); else links[k].removeAttribute('aria-current'); });
+    place(fresh);
+  }
+  if ('IntersectionObserver' in window) {
+    // a thin band across the middle of the screen: a section entering or leaving it is when the current one can change
+    var io = new IntersectionObserver(spy, { rootMargin: '-30% 0px -50% 0px' });
+    secs.forEach(function (s) { io.observe(s); });
+  } else { window.addEventListener('scroll', spy, { passive: true }); }
+  // #new stays hidden until whatsnew.json loads
+  new MutationObserver(function () { spy(); place(true); }).observe(secs[0], { attributes: true, attributeFilter: ['hidden'] });
+  if ('ResizeObserver' in window) new ResizeObserver(function () { place(true); }).observe(dock);
+  window.addEventListener('resize', function () { place(true); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
+
+  /* 2. Sticky: past the header the compact dock sticks to the top. The slot keeps the space. */
+  var stuck = false, tick = false;
+  function stick() {
+    tick = false;
+    var s = !PH.matches && window.scrollY > slot.offsetHeight - 16;
+    if (s === stuck) return;
+    stuck = s;
+    hdr.classList.toggle('is-stuck', s);
+    place(true);
+  }
+  window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(stick); } }, { passive: true });
+  PH.addEventListener('change', function () { stick(); place(true); });
+  stick();
+
+  /* 3. Live Chat count (status.json is already fetched by the page) and the release chip (whatsnew.json likewise). */
+  var cnt = document.getElementById('hd-count'), chat = cnt.parentNode;
+  function people(d) {
+    var s = d && d.servers; if (!Array.isArray(s) || !s.length) return null;
+    var t = Date.parse(d.checked);
+    if (t && Date.now() - t > 180000) return null;       // old data: same 3 minute rule as the Live section
+    var n = 0; s.forEach(function (x) { n += +x.people || 0; });
+    return n;
+  }
+  function count(d) {
+    var n = people(d);
+    if (n == null) { cnt.hidden = true; chat.removeAttribute('title'); return; }
+    cnt.textContent = n + ' online'; cnt.hidden = false; chat.title = 'People on SKINTERNET right now';
+  }
+  if (window.beeStatus) count(window.beeStatus);
+  window.addEventListener('beeircd:status', function (e) { count(e.detail); });
+  window.addEventListener('beeircd:poll', function (e) { count(e.detail); });
+  function release(rel) {
+    var v = rel && typeof rel.version === 'string' && rel.version.trim();
+    document.querySelectorAll('[data-ver]').forEach(function (e) {
+      e.hidden = !v; if (v) e.textContent = v;
+      e.parentNode.classList.toggle('has-ver', !!v);
+    });
+  }
+  if (window.beeRelease) release(window.beeRelease);
+  window.addEventListener('beeircd:release', function (e) { release(e.detail); });
+
+  /* 4. Light / dark switch. The saved choice is applied before paint by the script in <head>. */
+  var tb = document.getElementById('hd-theme'), tb2 = document.getElementById('hd-theme2');
+  function mode() { return root.getAttribute('data-theme') || (DARK.matches ? 'dark' : 'light'); }
+  function labels() {
+    var txt = mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    tb.setAttribute('aria-label', txt); tb.title = txt; tb2.querySelector('span').textContent = txt;
+  }
+  function flip() {
+    var n = mode() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', n);
+    try { localStorage.setItem('beeircd-theme', n); } catch (e) {}
+    labels();
+  }
+  tb.addEventListener('click', flip); tb2.addEventListener('click', flip);
+  DARK.addEventListener('change', labels);
+  labels();
+
+  /* 5. Phone sheet */
+  var mb = document.getElementById('hd-burger'), sheet = document.getElementById('hd-sheet');
+  function open(on, back) {
+    sheet.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false');
+    mb.setAttribute('aria-label', on ? 'Close the menu' : 'Open the menu');
+    if (on) { var f = sheet.querySelector('a'); if (f) f.focus({ preventScroll: true }); }
+    else if (back) mb.focus({ preventScroll: true });
+  }
+  mb.addEventListener('click', function () { open(sheet.hidden); });
+  sheet.addEventListener('click', function (e) { if (e.target.closest('a')) open(false); });
+  hdr.addEventListener('focusout', function (e) { if (!sheet.hidden && e.relatedTarget && !hdr.contains(e.relatedTarget)) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { open(false, true); } });
+  document.addEventListener('click', function (e) { if (!sheet.hidden && !hdr.contains(e.target)) open(false); });
+  PH.addEventListener('change', function () { if (!PH.matches && !sheet.hidden) open(false); });
+})();
+</script>
+</body>
 </html>
