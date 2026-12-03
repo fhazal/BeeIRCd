@@ -1684,8 +1684,8 @@ them to the new name.
 Each BeeIRCd server with `private = true` keeps it for the people connected
 to it, with its own `private_days`: a talk between people on two servers is
 kept on both, each for its own side. Private messages with someone on an
-UnrealIRCd or InspIRCd server are never kept: they can't say
-`/PRIVATEHISTORY OFF` there. The
+UnrealIRCd, InspIRCd or older BeeIRCd server (before this feature) are
+never kept: they can't say `/PRIVATEHISTORY OFF` there. The
 server that runs services keeps the one list of who said OFF (its
 database) and sends it to the BeeIRCd servers linked to it, in the burst
 and on every change, with account renames and drops; `/PRIVATEHISTORY` on

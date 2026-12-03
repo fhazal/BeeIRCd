@@ -159,6 +159,9 @@ type remoteServer struct {
 	boot              time.Time
 	umodes, chanmodes string
 	sinfo             string // its SINFO line as we got it, to pass on
+	// pmHistory: it said BEE PMHISTORY HELLO, so its people can say
+	// PRIVATEHISTORY OFF there (privhistory_link.go).
+	pmHistory bool
 }
 
 // linkConn is one server link, from TCP connect until it closes.

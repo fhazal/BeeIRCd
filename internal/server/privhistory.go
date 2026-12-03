@@ -9,8 +9,10 @@ package server
 //
 // Each BeeIRCd server with it on keeps it for its own people: a talk
 // between people on two servers is kept on both, each for its own side.
-// Someone on another server counts only when that server is BeeIRCd, where
-// they can say PRIVATEHISTORY OFF. The server that runs services holds the
+// Someone on another server counts only when that server is a BeeIRCd that
+// said it has all this (HELLO), where they can say PRIVATEHISTORY OFF; on
+// a server with [history] private off, PRIVATEHISTORY still takes the
+// choice, for the servers that keep it. The server that runs services holds the
 // one list of who said PRIVATEHISTORY OFF (its database); the other BeeIRCd
 // servers get a copy over the link, pass PRIVATEHISTORY ON/OFF on to it,
 // and keep nothing until they got the list once (privhistory_link.go).
@@ -26,7 +28,6 @@ import (
 	"github.com/fhazal/beeircd/internal/history"
 	"github.com/fhazal/beeircd/internal/irc"
 	"github.com/fhazal/beeircd/internal/state"
-	"github.com/fhazal/beeircd/internal/version"
 )
 
 // privateHistoryOn reports whether private history is kept here: it is
@@ -107,15 +108,15 @@ func (s *Server) recordPrivate(u, t *state.User, o *outMsg) {
 }
 
 // pmCounts reports whether u's private messages may be kept here: u is on
-// this server, or on a BeeIRCd server (where they can say PRIVATEHISTORY
-// OFF; on UnrealIRCd or InspIRCd they couldn't). A server whose software
-// isn't known yet doesn't count.
+// this server, or on a BeeIRCd server that said BEE PMHISTORY HELLO, where
+// they can say PRIVATEHISTORY OFF. On UnrealIRCd, InspIRCd or an older
+// BeeIRCd they couldn't, so nothing of theirs is kept.
 func (s *Server) pmCounts(u *state.User) bool {
 	if s.ours(u.UID) {
 		return true
 	}
 	r := s.links.servers[uidServer(u.UID)]
-	return r != nil && r.via != nil && r.via.peer.Bee && strings.HasPrefix(r.software, version.Name)
+	return r != nil && r.pmHistory && r.via != nil && r.via.peer.Bee
 }
 
 // accountExists reports whether the (case-folded) account name is still
@@ -338,12 +339,19 @@ func (s *Server) cmdPrivatehistory(c *Client, m irc.Message) {
 	}
 	key := irc.Fold(acc)
 	days := s.privateLimit().Age / (24 * time.Hour)
+	keeps := s.privateHistoryOn() // else only the choice is kept here, for the others
 	sub := strings.ToUpper(m.Param(0))
 	switch sub {
 	case "":
-		if s.pmOff[key] {
+		const elsewhere = "This server keeps no private chat history. Your choice still applies on the servers of this network that do: "
+		switch {
+		case !keeps && s.pmOff[key]:
+			s.notice(c, elsewhere+"it is OFF for "+acc+", so they keep none of your private messages. PRIVATEHISTORY ON turns it on.")
+		case !keeps:
+			s.notice(c, elsewhere+"it is ON for "+acc+", so they may keep your private messages with other logged-in people. PRIVATEHISTORY OFF stops it and deletes what they kept.")
+		case s.pmOff[key]:
 			s.notice(c, "Private chat history is OFF for "+acc+": your private messages are not kept. PRIVATEHISTORY ON turns it on.")
-		} else {
+		default:
 			s.notice(c, "Private chat history is ON for "+acc+": private messages with other logged-in people are kept for "+strconv.Itoa(int(days))+" days so your devices can fetch them. PRIVATEHISTORY OFF stops it and deletes what is kept.")
 		}
 		return
@@ -364,9 +372,12 @@ func (s *Server) cmdPrivatehistory(c *Client, m irc.Message) {
 	} else {
 		s.setPrivateHistoryOff(key, off)
 	}
-	if off {
+	switch {
+	case off:
 		s.notice(c, "Private chat history is now OFF for "+acc+": nothing is kept and what was kept is deleted.")
-	} else {
+	case !keeps:
+		s.notice(c, "Private chat history is now ON for "+acc+" on the servers of this network that keep it (this one keeps none).")
+	default:
 		s.notice(c, "Private chat history is now ON for "+acc+" (kept "+strconv.Itoa(int(days))+" days).")
 	}
 }

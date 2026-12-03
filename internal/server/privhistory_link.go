@@ -7,6 +7,15 @@ package server
 // send each other: like every BEE line they go out through the link's
 // codec, which writes nothing for UnrealIRCd and InspIRCd links.
 //
+// From every server that has all this (its SID is the source), in each
+// burst, for itself and the servers it knows that said it (not behind the
+// link), passed on:
+//
+//	HELLO                            its people can say PRIVATEHISTORY OFF
+//	                                 there; only then do their private
+//	                                 messages count here (pmCounts). An
+//	                                 older BeeIRCd never says it.
+//
 // From the server that runs services (its SID is the source); a server
 // takes them only from that server and passes them on to its other links:
 //
@@ -114,19 +123,30 @@ func pmListBees(sid string, off map[string]bool) []*link.Bee {
 	return append(out, pmBee(sid, "END"))
 }
 
-// pmHistoryBurst is the list for our burst to l: ours on the services
-// server; elsewhere the copy from it, while it is on the network and not
-// behind l. Sent after the SASL announcement.
+// pmHistoryBurst is the PMHISTORY part of our burst to l: HELLO for us and
+// for the servers not behind l that said it, then the list: ours on the
+// services server; elsewhere the copy from it, while it is on the network
+// and not behind l. Sent after the SASL announcement.
 func (s *Server) pmHistoryBurst(l *linkConn) []string {
+	cd := l.codecOf()
+	out := cd.Encode(pmBee(s.cfg.Server.SID, "HELLO"))
+	sids := make([]string, 0, len(s.links.servers))
+	for sid, r := range s.links.servers {
+		if r.pmHistory && !s.behind(l, sid) {
+			sids = append(sids, sid)
+		}
+	}
+	sort.Strings(sids)
+	for _, sid := range sids {
+		out = append(out, cd.Encode(pmBee(sid, "HELLO"))...)
+	}
 	sid := s.cfg.Server.SID
 	if s.svc.Off() {
 		sid = s.pmHub()
 		if !s.pmKnown || sid == "" || s.behind(l, sid) {
-			return nil
+			return out
 		}
 	}
-	cd := l.codecOf()
-	var out []string
 	for _, it := range pmListBees(sid, s.pmOff) {
 		out = append(out, cd.Encode(it)...)
 	}
@@ -163,9 +183,12 @@ func (s *Server) pmToward(from *linkConn, sid string, it *link.Bee) bool {
 }
 
 // pmAsk sends uid's PRIVATEHISTORY ON/OFF to the services server; false
-// when it isn't on the network.
+// when it isn't on the network or doesn't take it (an older BeeIRCd).
 func (s *Server) pmAsk(uid string, off bool) bool {
 	hub := s.pmHub()
+	if r := s.links.servers[hub]; r == nil || !r.pmHistory {
+		return false
+	}
 	return s.pmToward(nil, hub, pmBee(s.cfg.Server.SID, "SET", hub, uid, pmVerb(off)))
 }
 
@@ -176,6 +199,12 @@ func (s *Server) remotePMHistory(l *linkConn, it *link.Bee) {
 	}
 	verb, args := strings.ToUpper(it.Args[0]), it.Args[1:]
 	switch verb {
+	case "HELLO":
+		if r := s.links.servers[it.Source]; r != nil && r.via == l && !r.pmHistory {
+			r.pmHistory = true
+			s.linkPMHistory(l, it.Source, verb)
+		}
+		return
 	case "SET", "CHECK":
 		if len(args) < 2 {
 			return

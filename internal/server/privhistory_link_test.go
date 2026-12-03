@@ -311,3 +311,83 @@ func TestPrivateHistoryNotToUnreal(t *testing.T) {
 		t.Errorf("kept a PM from behind an UnrealIRCd link: %q", got)
 	}
 }
+
+// pmSaidHello sets whether n takes server sid as one that said BEE
+// PMHISTORY HELLO, and reports what it was.
+func pmSaidHello(n *linkNode, sid string, set *bool) (was bool) {
+	n.s.onLoop(func() {
+		if r := n.s.links.servers[sid]; r != nil {
+			was = r.pmHistory
+			if set != nil {
+				r.pmHistory = *set
+			}
+		}
+	})
+	return was
+}
+
+// Every new server says HELLO in its burst. A BeeIRCd without it (an
+// older one: its people can't say PRIVATEHISTORY OFF there) doesn't
+// count: nothing of a PM with someone on it is kept, either way; and a
+// leaf can't hand PRIVATEHISTORY to such a services server.
+func TestPrivateHistoryOlderBeeIRCd(t *testing.T) {
+	hub, leaf := pmPair(t)
+	both := []*linkNode{hub, leaf}
+	ann := pmUser(t, leaf, both, "ann")
+	cat := pmUser(t, hub, both, "cat")
+	if !pmSaidHello(hub, leaf.sid, nil) || !pmSaidHello(leaf, hub.sid, nil) {
+		t.Fatalf("HELLO not seen")
+	}
+
+	no := false
+	pmSaidHello(hub, leaf.sid, &no) // the leaf is an older BeeIRCd, as the hub sees it
+	ann.send("PRIVMSG cat :to the hub")
+	cat.expect("PRIVMSG cat :to the hub")
+	cat.send("PRIVMSG ann :to the leaf")
+	ann.expect("PRIVMSG ann :to the leaf")
+	if got := historyLines(cat, "CHATHISTORY LATEST ann * 10"); len(got) != 0 {
+		t.Errorf("the hub kept a PM with someone on an older BeeIRCd: %q", got)
+	}
+	if got := historyLines(ann, "CHATHISTORY LATEST cat * 10"); len(got) != 2 {
+		t.Errorf("the leaf's side (the hub said HELLO): %q", got)
+	}
+
+	pmSaidHello(leaf, hub.sid, &no) // and the hub an older one, as the leaf sees it
+	ann.send("PRIVATEHISTORY OFF")
+	ann.expect("can't be changed right now")
+	cat.send("PRIVMSG ann :not kept now")
+	ann.expect("not kept now")
+	if got := historyLines(ann, "CHATHISTORY LATEST cat * 10"); len(got) != 2 {
+		t.Errorf("the leaf kept a PM with someone on an older BeeIRCd: %q", got)
+	}
+}
+
+// On a server with [history] private off, PRIVATEHISTORY doesn't speak of
+// days kept there; the choice still goes to the list for the servers that
+// keep it.
+func TestPrivateHistoryStatusWhereOff(t *testing.T) {
+	hub, leaf := pmPair(t)
+	both := []*linkNode{hub, leaf}
+	cat := pmUser(t, hub, both, "cat")
+	ann := pmUser(t, leaf, both, "ann")
+	for _, n := range both {
+		n.s.onLoop(func() { n.s.cfg.History.Private = false })
+	}
+	const elsewhere = "This server keeps no private chat history. Your choice still applies on the servers of this network that do: "
+
+	cat.send("PRIVATEHISTORY")
+	cat.expect(elsewhere + "it is ON for cat, so they may keep")
+	cat.send("PRIVATEHISTORY OFF")
+	cat.expect("Private chat history is now OFF for cat: nothing is kept")
+	waitLink(t, "the leaf has cat's OFF", func() bool { _, off := pmState(leaf); return off["cat"] })
+	cat.send("PRIVATEHISTORY")
+	cat.expect(elsewhere + "it is OFF for cat, so they keep none")
+	cat.send("PRIVATEHISTORY ON")
+	cat.expect("Private chat history is now ON for cat on the servers of this network that keep it (this one keeps none).")
+
+	ann.send("PRIVATEHISTORY OFF")
+	ann.expect("Private chat history is now OFF for ann")
+	waitLink(t, "the hub has ann's OFF", func() bool { _, off := pmState(hub); return off["ann"] })
+	ann.send("PRIVATEHISTORY")
+	ann.expect(elsewhere + "it is OFF for ann")
+}
