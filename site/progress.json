@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T00:05:00+08:00",
+  "updated": "2026-12-04T01:25:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "The release test on these fixes, then a second test version (1.7.3-rc2) on SKINTERNET, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-12-04T01:25",
+      "The web chat at chat.beeircd.org now looks like part of beeircd.org: the site's header and menu on top, and a website-style page to join the chat, in light and dark."
+    ],
     [
       "2026-12-04T00:05",
       "Closed the last known 1.7.3 gaps: private chat history on every BeeIRCd server (not only the services one) and across account renames, paced labeled LIST, and an Oper commands box in the Hive Panel services log."
