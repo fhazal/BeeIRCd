@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T20:00:00+08:00",
+  "updated": "2026-12-04T00:05:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -17,13 +17,17 @@
     }
   ],
   "now": {
-    "title": "1.7.3 test version out",
-    "text": "BeeIRCd 1.7.3-rc1 is out as a test version: the last Anope services gaps, better support for modern IRC apps and the last small UnrealIRCd and InspIRCd features. Servers on test versions can install it with beeircd update --rc.",
-    "start": "2026-11-29T12:40:00+08:00",
-    "end": "2026-12-02T12:00:00+08:00"
+    "title": "1.7.3 last gaps closed",
+    "text": "Before the final 1.7.3, the known gaps are closed: private chat history now works on every BeeIRCd server of a network and follows an account rename, a labeled LIST is sent a part at a time, and the Hive Panel can switch the oper command log on and off.",
+    "start": "2026-12-03T15:30:00+08:00",
+    "end": "2026-12-06T12:00:00+08:00"
   },
-  "next": "A few days of testing on the test version, then BeeIRCd 1.7.3.",
+  "next": "The release test on these fixes, then a second test version (1.7.3-rc2) on SKINTERNET, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-12-04T00:05",
+      "Closed the last known 1.7.3 gaps: private chat history on every BeeIRCd server (not only the services one) and across account renames, paced labeled LIST, and an Oper commands box in the Hive Panel services log."
+    ],
     [
       "2026-12-02T20:00",
       "BeeRoom 1.2.2 is out: servers can show the chat under their own name and logo, a new Skinhead theme, and visitors are never stuck in Settings or Help. All three live web chats run it, and the signed download and Docker image are ready."
