@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T01:10:00+08:00",
+  "updated": "2026-12-06T01:45:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "Let 1.7.3-rc2 run on SKINTERNET for a day, then BeeIRCd 1.7.3.",
   "done": [
+    [
+      "2026-12-06T01:40",
+      "BeeRoom 1.2.3 released and live on all three web chats: phone tabs for rooms, chat and people, the new BeeIRCd theme with the site header, the BajuBesi Arena look, and a framing page can put a link into the message box."
+    ],
     [
       "2026-12-06T01:05",
       "SKINTERNET now runs 1.7.3-rc2 on both servers: everyone stayed connected during the update (80 and 23 people), and the link came straight back. The conformance test now shows 0 unexplained failures."
