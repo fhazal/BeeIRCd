@@ -60,6 +60,8 @@ KNOWN=(
 	# Like UnrealIRCd: opers see extra 320 lines (security groups, reputation).
 	"$T/whois.py::WhoisTestCase::testWhoisNumerics[oper]"
 	"$T/whois.py::ServicesWhoisTestCase::testWhoisNumerics[oper]"
+	# WHO * also lists the services bots (visible users), like UnrealIRCd with Anope.
+	"$T/who.py::WhoTestCase::testWhoStar"
 	# SASL after login answers 907 (already authenticated), which the spec allows.
 	"$T/sasl.py::SaslTestCase::testPlainReAuthenticate"
 	"$T/sasl.py::SaslTestCase::testPlainPostRegistrationAndReAuthenticate"
