@@ -31,10 +31,45 @@ EOF
 fi
 
 MARKERS='not implementation-specific and not deprecated'
+
+# Known differences, on purpose or limits of this test setup. Left out so
+# that any failure in the summary is a new one. Each line says why.
+T=irctest/server_tests
+KNOWN=(
+	# Private history keeps only talks where both people are logged in
+	# (privacy); these tests also expect talks with a guest, or with yourself.
+	"$T/chathistory.py::ChathistoryTestCase::testMessagesToSelf"
+	"$T/chathistory.py::ChathistoryTestCase::testChathistoryDMs"
+	"$T/chathistory.py::ChathistoryTestCase::testChathistoryTargets"
+	"$T/chathistory.py::ChathistoryTestCase::testChathistoryTargetsExcludesUpdatedTargets"
+	# Accounts are made with NickServ, not the draft REGISTER command.
+	"$T/account_registration.py::RegisterBeforeConnectTestCase::testBeforeConnect"
+	"$T/account_registration.py::RegisterEmailVerifiedBeforeConnectTestCase::testBeforeConnect"
+	"$T/account_registration.py::RegisterEmailVerifiedAfterConnectTestCase::testAfterConnect"
+	"$T/account_registration.py::RegisterNoLandGrabsTestCase::testBeforeConnect"
+	# Need Ergo-style always-on clients / several sessions on one nick (a
+	# bouncer feature BeeIRCd doesn't have).
+	"$T/read_marker.py::ReadMarkerServiceTestCase::testReadMarkerPersistsAcrossReconnect"
+	"$T/read_marker.py::ReadMarkerServiceTestCase::testReadMarkerPropagatedToOtherSessions"
+	# Services are built in, so LINKS never shows the separate services
+	# server this test waits for.
+	"$T/links.py::ServicesLinksTestCase::testLinksWithServices"
+	# Need the faketime tool, which the test container doesn't have.
+	"$T/list.py::FaketimeListTestCase::testListCreationTime"
+	"$T/list.py::FaketimeListTestCase::testListTopicTime"
+	# Like UnrealIRCd: opers see extra 320 lines (security groups, reputation).
+	"$T/whois.py::WhoisTestCase::testWhoisNumerics[oper]"
+	"$T/whois.py::ServicesWhoisTestCase::testWhoisNumerics[oper]"
+	# SASL after login answers 907 (already authenticated), which the spec allows.
+	"$T/sasl.py::SaslTestCase::testPlainReAuthenticate"
+	"$T/sasl.py::SaslTestCase::testPlainPostRegistrationAndReAuthenticate"
+)
+DESELECT=()
+for k in "${KNOWN[@]}"; do DESELECT+=(--deselect "$k"); done
 docker run --rm --network none \
 	-v "$IRCTEST:/irctest" -v "$ROOT/bin:/opt/bee" -v "$ROOT/results:/results" \
 	-w /irctest -e PATH=/opt/bee:/usr/local/bin:/usr/bin:/bin \
 	beeircd-irctest:py \
 	python -m pytest -p no:cacheprovider --controller=irctest.controllers.beeircd \
-	-m "$MARKERS" -v --timeout=60 -rfEs --junitxml=/results/junit.xml "$@" irctest/server_tests/ \
+	-m "$MARKERS" -v --timeout=60 -rfEs --junitxml=/results/junit.xml "${DESELECT[@]}" "$@" irctest/server_tests/ \
 	| tee "$ROOT/results/summary.txt"

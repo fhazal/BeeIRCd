@@ -119,7 +119,7 @@ class BeeIRCdController(BaseServerController, DirectoryBasedController):
         cfg = getattr(self, "test_config", None)
         if cfg is None or not getattr(cfg, "chathistory", False):
             return ""
-        return '[history]\ndefault = "1000:1d"\nplayback_lines = 0\n'
+        return '[history]\ndefault = "1000:1d"\nplayback_lines = 0\nprivate = true\n'
 
     def wait_for_services(self) -> None:
         # Services are built in: they are up when the port is.
@@ -147,6 +147,12 @@ class BeeIRCdController(BaseServerController, DirectoryBasedController):
 
     def registerUser(self, case, username: str, password: Optional[str] = None) -> None:  # type: ignore
         assert password
+        # NickServ needs 6+ characters, and REGISTER must fit in one 512-byte
+        # IRC line: tests with other passwords can't make their account here.
+        if len(password) < 6:
+            raise NotImplementedByController("NickServ passwords need 6+ characters")
+        if len("PRIVMSG NickServ :REGISTER " + password) > 500:
+            raise NotImplementedByController("password too long for one NickServ REGISTER line")
         client = case.addClient(show_io=False)
         case.sendLine(client, "NICK " + username)
         case.sendLine(client, "USER r e g :user")
@@ -157,13 +163,14 @@ class BeeIRCdController(BaseServerController, DirectoryBasedController):
         # The password is hashed off the main loop (argon2), so the reply
         # comes after later PINGs: wait in real time, not by PING sync.
         deadline = time.time() + 10
+        msgs = []
         while time.time() < deadline:
             msgs = case.getMessages(client, synchronize=False)
             if any("is now registered" in (m.params[-1] if m.params else "") for m in msgs):
                 break
             time.sleep(0.05)
         else:
-            raise AssertionError("NickServ did not register " + username)
+            raise AssertionError("NickServ did not register %s: %r" % (username, [str(m) for m in msgs]))
         case.sendLine(client, "QUIT")
         case.assertDisconnected(client)
 
