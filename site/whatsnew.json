@@ -43,7 +43,10 @@
    "docs_title": "BeeRoom web chat"
   }
  ],
- "testing": null,
+ "testing": {
+  "version": "1.7.3-rc2",
+  "changelog": "https://github.com/fhazal/BeeIRCd/releases/tag/v1.7.3-rc2"
+ },
  "earlier": {
   "version": "1.7.1",
   "date": "27 Nov 2026",
