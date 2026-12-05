@@ -7,7 +7,7 @@
 [![Licence: AGPL-3.0-or-later](https://img.shields.io/badge/licence-AGPL--3.0--or--later-d9a000)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/fhazal/BeeIRCd?color=d9a000)](https://github.com/fhazal/BeeIRCd/releases/latest)
 [![Pre-release](https://img.shields.io/github/v/release/fhazal/BeeIRCd?include_prereleases&label=pre-release&color=d9a000)](https://github.com/fhazal/BeeIRCd/releases)
-![irctest 349 passing](https://img.shields.io/badge/irctest-349%20passing-2ea44f)
+![irctest 352 passing](https://img.shields.io/badge/irctest-352%20passing-2ea44f)
 
 **[Install](docs/INSTALL.md)** · **[Run it](docs/ADMIN.md)** · **[Features](docs/FEATURES.md)** · **[What's new](https://github.com/fhazal/BeeIRCd/releases/latest)** · **[Website](https://beeircd.org)** · **[Try the web chat](https://chat.beeircd.org/)**
 
@@ -77,7 +77,7 @@ Running an IRC network usually means two programs wired together: a server (Unre
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/stats-dark.svg">
-  <img src="docs/readme/stats-light.svg" alt="5,000 users on 1 CPU / 512 MB · 349 irctest checks passing · 0 quits on update · 3 server families it links to" width="100%">
+  <img src="docs/readme/stats-light.svg" alt="5,000 users on 1 CPU / 512 MB · 352 irctest checks passing · 0 quits on update · 3 server families it links to" width="100%">
 </picture>
 
 ## ✨ What's inside
