@@ -270,7 +270,8 @@
     "Syntax: RECOVER <nick> [password]",
     "  Takes back one of your nicks: whoever uses it (an old connection, someone",
     "  else) is disconnected, and you get the nick and are identified. No password",
-    "  needed when you are identified already.",
+    "  needed when you are identified already. It also ends the hold NickServ",
+    "  puts on a nick for a minute after renaming someone off it.",
     "  Example: /ns recover Bee honeypot42"
    ],
    "REGISTER": [
@@ -278,7 +279,8 @@
     "  Registers your current nick to you, so nobody else can use it.",
     "  Passwords need at least 6 characters. Most networks ask for an email (the",
     "  force_email setting, on by default); opers use it to help if you forget",
-    "  your password.",
+    "  your password. You must be online a little while first (reg_delay), and one",
+    "  connection or IP waits between two REGISTERs (reg_interval; 30 s each).",
     "  Example: /ns register honeypot42 bee@example.org"
    ],
    "SASET": [
@@ -696,8 +698,10 @@
     "  Needs VOICE for others; anyone can devoice themself."
    ],
    "DOWN": [
-    "Syntax: DOWN #chan",
-    "  Takes every status mode you have in the channel."
+    "Syntax: DOWN [#chan [nick]]",
+    "  Takes every status mode you have in the channel. Without a channel: in every",
+    "  channel you are in. With a nick: takes theirs (PEACE stops it on someone",
+    "  at your level or above)."
    ],
    "DROP": [
     "Syntax: DROP #chan #chan",
@@ -711,6 +715,7 @@
     "  ENFORCE #chan SECUREOPS    take status from those not allowed it",
     "  ENFORCE #chan RESTRICTED   kick and ban everyone not on the access list",
     "  ENFORCE #chan REGONLY      kick everyone who isn't identified",
+    "  ENFORCE #chan SSLONLY      kick everyone not on TLS but you (and ban them without +z)",
     "  ENFORCE #chan BANS         kick everyone a ban matches",
     "  ENFORCE #chan LIMIT        kick the newest people over the +l limit",
     "  Needs AKICK (SOP by default)."
@@ -768,9 +773,10 @@
     "  Needs INVITE (AOP by default). Without a nick it invites you."
    ],
    "KICK": [
-    "Syntax: KICK #chan <nick> [reason]",
+    "Syntax: KICK #chan {<nick> | <mask>} [reason]",
     "  Needs KICK (HOP by default). With PEACE on, nobody can kick someone on the",
-    "  same level or above, except the founder."
+    "  same level or above, except the founder. The founder may give a mask, like",
+    "  *!*@*.example.org: everyone it matches is kicked (not you, not services)."
    ],
    "LEVELS": [
     "Syntax: LEVELS #chan SET|DISABLE|LIST|RESET ...",
@@ -933,8 +939,10 @@
     "  Example: /cs uop #bchat add ember helps with the wiki"
    ],
    "UP": [
-    "Syntax: UP #chan",
-    "  Gives you the modes your level earns, like when you join."
+    "Syntax: UP [#chan [nick]]",
+    "  Gives you the modes your level earns, like when you join. Without a channel:",
+    "  in every channel you are in. With a nick: gives them what their level earns",
+    "  (PEACE stops it on someone at your level or above)."
    ],
    "VOICE": [
     "Syntax: VOICE #chan [nick]",
@@ -1716,10 +1724,12 @@
     "Syntax: AKILL ADD|DEL|LIST|VIEW|CLEAR ...",
     "  AKILL ADD [+expiry] <user@host|nick> <reason>   expiry like +30m, +12h, +7d;",
     "      without it the AKILL lasts 30 days, +0 keeps it until removed",
-    "  AKILL DEL {<mask> | <num> | <list>}   numbers from LIST, like 2 or 1-3,5",
-    "  AKILL LIST [<mask> | <list>]",
-    "  AKILL VIEW [<mask> | <list>]   with who set it and when",
+    "  AKILL DEL {<mask> | <num> | <list> | #ID}   numbers from LIST, like 2 or 1-3,5",
+    "  AKILL LIST [<mask> | <list> | #ID]",
+    "  AKILL VIEW [<mask> | <list> | #ID]   with who set it and when",
     "  AKILL CLEAR",
+    "  The reason gets your nick in front and an ID at the end, like",
+    "  \"[Ann] spam bots [#K7Q2MX]\"; the banned person sees it, DEL #K7Q2MX removes it.",
     "  The host may be a CIDR range, like *@203.0.113.0/24. A nick bans that",
     "  person's IP. ~C:country or ~A:network bans a place (GeoIP), like ~C:NL or",
     "  ~A:64500; SHUN and EXCEPTION BAN take them too. People who match are",
@@ -1896,7 +1906,9 @@
     "  SESSION                 the limit and the busiest IPs",
     "  SESSION LIST <n>        every IP with at least n connections",
     "  SESSION VIEW <ip>       how many connections an IP has, and its limit",
-    "  Change the limit: /as set session-limit <n>. Exceptions: /os exception"
+    "  Change the limit: /as set session-limit <n>. Exceptions: /os exception",
+    "  With [services] max_session_kill set, an IP refused that many times gets",
+    "  an AKILL for session_autokill_expiry (30 minutes)."
    ],
    "SET": [
     "Syntax: SET {READONLY | SUPERADMIN | NOEXPIRE} {ON | OFF} | SET LIST",
@@ -1983,6 +1995,7 @@
    "  DNSBL       the DNS blocklists",
    "  HISTORY     the changes AdminServ made",
    "  MOTD        edit the message of the day",
+   "  OMOTD       edit the oper MOTD",
    "  OPER        who is an IRC operator",
    "  PORT        open or close a port",
    "  RESTART     restart the server",
@@ -2002,6 +2015,7 @@
    "  DNSBL       the DNS blocklists",
    "  HISTORY     the changes AdminServ made",
    "  MOTD        edit the message of the day",
+   "  OMOTD       edit the oper MOTD",
    "  OPER        who is an IRC operator",
    "  PORT        open or close a port",
    "  RESTART     restart the server",
@@ -2042,6 +2056,11 @@
    [
     "MOTD",
     "edit the message of the day",
+    "All commands of AdminServ"
+   ],
+   [
+    "OMOTD",
+    "edit the oper MOTD",
     "All commands of AdminServ"
    ],
    [
@@ -2121,8 +2140,8 @@
    ],
    "HISTORY": [
     "Syntax: HISTORY [count]",
-    "  Lists the latest changes made with AdminServ (settings, MOTD, ports, opers,",
-    "  classes), newest first. The last 200 are kept."
+    "  Lists the latest changes made with AdminServ (settings, MOTD, oper MOTD, ports,",
+    "  opers, classes), newest first. The last 200 are kept."
    ],
    "MOTD": [
     "Syntax: MOTD SHOW|SET|ADD|DEL|CLEAR [text]",
@@ -2131,6 +2150,16 @@
     "  MOTD ADD <text>      add a line at the end",
     "  MOTD DEL <number>    remove a line",
     "  MOTD CLEAR           empty it"
+   ],
+   "OMOTD": [
+    "Syntax: OMOTD SHOW|SET|ADD|DEL|CLEAR [text]",
+    "  The oper MOTD is shown at /oper and by /opermotd ([motd] oper_file).",
+    "  OMOTD SHOW            the oper MOTD with line numbers",
+    "  OMOTD SET <text>      replace it with one line",
+    "  OMOTD ADD <text>      add a line at the end",
+    "  OMOTD DEL <number>    remove a line",
+    "  OMOTD CLEAR           empty it",
+    "  With no oper_file yet, opermotd.txt is made next to beeircd.conf."
    ],
    "OPER": [
     "Syntax: OPER LIST | OPER <nick> ADD|SET|DEL|DISABLE|ENABLE ...",
@@ -2183,9 +2212,9 @@
     "  LIST, LINK and UNLINK need oper flag c, the rest flag a. Changes are saved",
     "  to beeircd.conf.",
     "  SERVER <name> STATUS       version, uptime, users and links of that server",
-    "  SERVER <name> <command>    run an AdminServ command there (SET, MOTD, OPER,",
-    "                             CLASS, SHOW, HISTORY, DIFF, UNDO, DNSBL, RESTART,",
-    "                             DIE); a server you are not on must take outside",
+    "  SERVER <name> <command>    run an AdminServ command there (SET, MOTD, OMOTD,",
+    "                             OPER, CLASS, SHOW, HISTORY, DIFF, UNDO, DNSBL,",
+    "                             RESTART, DIE); a server you are not on must take outside",
     "                             admins ([link] outside_admins = network) and your",
     "                             admin reach must be network"
    ],
@@ -2213,8 +2242,8 @@
    "UNDO": [
     "Syntax: UNDO <number>",
     "  Puts back how things were before change <number> (from HISTORY): settings,",
-    "  the MOTD, classes and oper entries. Ports are changed back with PORT ADD/DEL,",
-    "  passwords with a new one. The undo is itself a change in the history."
+    "  the MOTD and oper MOTD, classes and oper entries. Ports are changed back with",
+    "  PORT ADD/DEL, passwords with a new one. The undo is itself a change in the history."
    ]
   }
  },
