@@ -36,6 +36,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | Channel history `+H lines:time`, playback on join, CHATHISTORY | ✅ | kept encrypted on disk (AES-256-GCM), so a restart keeps it |
 | Private chat history for CHATHISTORY with a nick (`[history] private`) | ✅ | off by default, for privacy; only between two logged-in accounts, kept `private_days` (7); `/PRIVATEHISTORY OFF` says no and deletes what was kept; never services, bots or CTCP (ACTION is kept); every BeeIRCd server keeps it for its own people, with the OFF list from the services server |
 | KNOCK, SILENCE, SETNAME, CHGNAME | ✅ | |
+| `INVITE` alone lists your invites; SERVLIST, SQUERY; SUMMON and USERS answer "disabled" | ✅ | as UnrealIRCd and InspIRCd (336/337, 234/235, 408, 445/446); `/SQUERY NickServ :INFO bee` only ever goes to a services bot |
 | CYCLE, REMOVE / FPART, UNINVITE | ✅ | REMOVE is a kick that shows as a PART, so clients don't rejoin by themselves |
 | DCC file rules: `[[deny_dcc]]`, `[[allow_dcc]]`, DCCALLOW | ✅ | UnrealIRCd's deny dcc: file types refused for everyone, or only until the receiver allows the sender |
 | Ident lookups (`[server] ident_lookup`) | ✅ | off by default |
