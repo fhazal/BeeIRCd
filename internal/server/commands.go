@@ -260,6 +260,7 @@ func (s *Server) runCommand(c *Client, m irc.Message) {
 		if c.registered && !s.spamCheck(c, &m) {
 			return
 		}
+		s.countCommand(m.Command)
 		s.runHandler(c, cmd.run, m)
 	}
 }

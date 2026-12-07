@@ -42,6 +42,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | SETHOST, SETIDENT, CHGHOST, CHGIDENT | ✅ | opers with flag h |
 | SAJOIN, SAPART, SANICK, SAMODE, SATOPIC | ✅ | opers with flag a; they reach people on other servers too |
 | SAKICK, SAQUIT, CLEARCHAN, NICKLOCK, NICKUNLOCK | ✅ | opers with flag a (InspIRCd's commands) |
+| STATS letters: `u` uptime, `m` command counts; for opers `o` oper entries (never passwords), `p` ports, `i` connect classes, `z` memory and counts, `l c k f Y G` | ✅ | UnrealIRCd and InspIRCd numerics; asks another server with `STATS <letter> <server>` |
 | TRACE, CHECK, TLINE, SETIDLE, TSCTL ALLTIME / ALLTIME | ✅ | opers; ALLTIME shows every server's clock |
 | SDESC, JUMPSERVER | ✅ | opers with flag a (UnrealIRCd's commands): change the server description, send people to another server before maintenance |
 | Prefixes `@+` (default) or `~&@%+` | ✅ | `[server] prefixes` |
