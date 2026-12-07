@@ -2,7 +2,6 @@ package services
 
 import (
 	"fmt"
-	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -30,7 +29,7 @@ func memoServCommands() map[string]svcCmd {
 		"DEL": {"DEL [#chan] {<num> | <list> | LAST | READ | ALL}", "delete memos",
 			"DEL 2 deletes memo 2, DEL 1-3,5 several, DEL LAST the newest, DEL READ the\nones you have read, DEL ALL every memo. With #chan first: the channel's box.", msDel},
 		"SET": {"SET NOTIFY|LIMIT ...", "memo settings",
-			"SET NOTIFY {ON | LOGON | NEW | OFF}   when you hear about memos: ON = when you\n    identify and when one arrives (default), LOGON = when you identify or come\n    back from /AWAY, NEW = when one arrives. With mail on: MAIL and NOMAIL.\nSET LIMIT [#chan] <n>      keep at most n memos, up to 50 (a channel box\n                           needs the MEMO privilege)", msSet},
+			"SET NOTIFY {ON | LOGON | NEW | OFF}   when you hear about memos: ON = when you\n    identify and when one arrives (default), LOGON = when you identify or come\n    back from /AWAY, NEW = when one arrives. With mail on: MAIL and NOMAIL.\nSET LIMIT [#chan] <n>      keep at most n memos, up to 50 (a channel box\n                           needs the MEMO privilege)\nOpers with flag s: SET LIMIT [<nick> | #chan] {<n> | NONE} [HARD] sets anyone's\n    limit: 0 takes no memos, NONE is no limit, HARD keeps them from changing it.", msSet},
 		"IGNORE": {"IGNORE [#chan] ADD|DEL|LIST [nick]", "drop memos from someone",
 			"Memos from a nick on this list are dropped without telling the sender.\nWith #chan first: the channel box's list (MEMO privilege).", msIgnore},
 	}
@@ -155,7 +154,7 @@ func (s *Services) memoReceipt(owner *store.Account, m store.Memo) {
 		return
 	}
 	box, err := s.store.Memos(from)
-	if err != nil || len(box) >= from.MemoLimit {
+	if err != nil || memoFull(len(box), from.MemoLimit) {
 		return
 	}
 	text := fmt.Sprintf("[auto-memo] The memo you sent to %s on %s has been read.", owner.Name, showTime(m.Sent))
@@ -235,7 +234,7 @@ func (s *Services) memoSend(c *Client, args []string, receipt bool) {
 		s.dbErr(c, s.memoServ, err)
 		return
 	}
-	if !ignored && len(memos) >= to.MemoLimit {
+	if !ignored && memoFull(len(memos), to.MemoLimit) {
 		s.ms(c, "%s's memo box is full.", to.Name)
 		return
 	}
@@ -282,7 +281,7 @@ func (s *Services) memoToChannel(c *Client, from *store.Account, name, text stri
 	}
 	memos := s.store.ChanMemos(reg)
 	ignored := s.store.ChanIgnores(reg, from.Name) || s.store.ChanIgnores(reg, c.user.Nick)
-	if !ignored && len(memos) >= reg.MemoLimit {
+	if !ignored && memoFull(len(memos), reg.MemoLimit) {
 		s.ms(c, "The memo box of %s is full.", reg.Name)
 		return
 	}
@@ -547,34 +546,7 @@ func msSet(s *Services, c *Client, args []string) {
 	case "NOTIFY":
 		s.msSetNotify(c, a, argAt(args, 1))
 	case "LIMIT":
-		b, rest, ok := s.msBox(c, args[1:])
-		if !ok {
-			return
-		}
-		top := maxMemoLimit
-		if c.isOper() {
-			top = maxMemoOperLimit
-		}
-		n, err := strconv.Atoi(argAt(rest, 0))
-		if err != nil || n < 1 || n > top {
-			s.ms(c, "Syntax: SET LIMIT [#chan] <n>, from 1 to %d", top)
-			return
-		}
-		if b.reg != nil {
-			b.reg.MemoLimit = n
-			if err := s.store.SaveChannel(b.reg); err != nil {
-				s.dbErr(c, s.memoServ, err)
-				return
-			}
-			s.ms(c, "The memo box of %s now keeps at most %s.", b.reg.Name, plural(n, "memo"))
-			return
-		}
-		a.MemoLimit = n
-		if err := s.store.SaveAccount(a); err != nil {
-			s.dbErr(c, s.memoServ, err)
-			return
-		}
-		s.ms(c, "You now keep at most %s.", plural(n, "memo"))
+		s.msSetLimit(c, a, args[1:])
 	default:
 		s.ms(c, "Syntax: SET NOTIFY|LIMIT ... (see /ms help set)")
 	}

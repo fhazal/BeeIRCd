@@ -53,6 +53,7 @@ var nsMoreColumns = []struct{ name, def string }{
 	{"neverop", "INTEGER NOT NULL DEFAULT 0"},
 	{"chanstats", "INTEGER NOT NULL DEFAULT 0"},
 	{"ns_msg", "INTEGER NOT NULL DEFAULT 0"},
+	{"memo_hardmax", "INTEGER NOT NULL DEFAULT 0"},
 }
 
 func migrateNSMore(db *sql.DB) error {

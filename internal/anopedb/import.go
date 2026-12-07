@@ -283,9 +283,10 @@ func (im *importer) accountSettings(a *store.Account, nc Object, nas []Object, s
 	a.MemoNotify = nc.Bool("MEMO_RECEIVE")
 	a.MemoSignon = nc.Bool("MEMO_SIGNON")
 	a.MemoMail = nc.Bool("MEMO_MAIL")
-	if n := nc.Int("memomax"); n > 0 {
+	if n := nc.Int("memomax"); n > 0 || n == -1 { // -1: no limit
 		a.MemoLimit = int(n)
 	}
+	a.MemoHardMax = nc.Bool("MEMO_HARDMAX")
 	for _, na := range nas {
 		if na.Bool("NS_NO_EXPIRE") {
 			a.NoExpire = true
@@ -404,9 +405,10 @@ func (im *importer) channels(_ []Object, by map[string][]Object) error {
 			c.BanType = int(n)
 		} // else keep the default (2, *!*@host)
 		c.LastModes = lastModes(ci.Words("last_modes"))
-		if n := ci.Int("memomax"); n > 0 {
+		if n := ci.Int("memomax"); n > 0 || n == -1 { // -1: no limit
 			c.MemoLimit = int(n)
 		}
+		c.MemoHardMax = ci.Bool("MEMO_HARDMAX")
 		if s, ok := suspend[key]; ok || ci.Bool("CS_SUSPENDED") {
 			c.SuspendedBy = s.Get("by")
 			if c.SuspendedBy == "" {

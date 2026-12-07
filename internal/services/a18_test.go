@@ -319,3 +319,45 @@ func TestChanServListRanges(t *testing.T) {
 		t.Errorf("oper LIST * NOEXPIRE: %q", got)
 	}
 }
+
+// MemoServ SET LIMIT for opers with flag s: anyone's box, NONE, 0 and
+// HARD, which keeps the owner from changing it (Anope's ms_set).
+func TestMemoSetLimitOper(t *testing.T) {
+	svc, h := newServices(t)
+	ms := h.net.UserByNick("MemoServ")
+	bee := regChannel(t, svc, h, "1LFAAAAAA", "Bee")
+	wasp := regNick(t, svc, h, "1LFAAAAAB", "Wasp")
+	boss := regNick(t, svc, h, "1LFAAAAAC", "Boss")
+	h.opers = map[string]string{boss.UID: "os"}
+	say := func(u *state.User, line, want string) {
+		t.Helper()
+		svc.Message(u.UID, ms, line)
+		if got := noticeTo(h, u.Nick); !strings.Contains(got, want) {
+			t.Errorf("%s %q: got %q, want %q", u.Nick, line, got, want)
+		}
+	}
+	say(wasp, "SET LIMIT Bee 5", "Syntax: SET LIMIT [#chan] <n>, from 1 to 50")
+	say(boss, "SET LIMIT Bee 2 HARD", "Memo limit for Bee set to 2.")
+	say(bee, "SET LIMIT 10", "You are not permitted to change your memo limit.")
+	say(bee, "INFO", "Your memo limit is 2, and may not be changed.")
+	say(boss, "SEND Bee one", "Memo sent")
+	say(boss, "SEND Bee two", "Memo sent")
+	say(boss, "SEND Bee three", "memo box is full")
+	say(boss, "SET LIMIT Bee NONE", "Memo limit disabled for Bee.")
+	say(boss, "SEND Bee three", "Memo sent")
+	say(bee, "INFO", "You have no limit on the number of memos you may keep.")
+	say(bee, "SET LIMIT 10", "You now keep at most 10 memos.")
+	say(boss, "SET LIMIT #hive 0 HARD", "Memo limit for #hive set to 0.")
+	say(bee, "SET LIMIT #hive 5", "The memo limit for #hive may not be changed.")
+	say(boss, "SEND #hive hi", "memo box of #hive is full")
+	say(boss, "SET LIMIT 0", "You will no longer be able to receive memos.")
+	say(boss, "SET LIMIT NONE HARD", "Your memo limit has been disabled.")
+	say(boss, "SET LIMIT Bee lots", "Syntax: SET LIMIT [<nick> | #chan] {<n> | NONE} [HARD]")
+	say(boss, "SET LIMIT Nobody 5", "Nobody isn't a registered nick.")
+	if a, _ := svc.store.AccountByNick("Boss"); a == nil || a.MemoLimit != -1 || !a.MemoHardMax {
+		t.Errorf("Boss box: %+v", a)
+	}
+	if err := svc.store.VerifyCache(); err != nil {
+		t.Error(err)
+	}
+}

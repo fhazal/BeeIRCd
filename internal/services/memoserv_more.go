@@ -304,7 +304,7 @@ func msInfo(s *Services, c *Client, args []string) {
 	}
 	target := argAt(args, 0)
 	var memos []store.Memo
-	limit, own, name := me.MemoLimit, true, ""
+	limit, own, name, hard := me.MemoLimit, true, "", me.MemoHardMax
 	var a *store.Account
 	switch {
 	case target == "":
@@ -321,6 +321,7 @@ func msInfo(s *Services, c *Client, args []string) {
 			return
 		}
 		memos, limit, own, name = s.store.ChanMemos(reg), reg.MemoLimit, false, reg.Name
+		hard = reg.MemoHardMax
 	default:
 		if !c.isOper() {
 			s.ms(c, "Access denied.")
@@ -332,7 +333,7 @@ func msInfo(s *Services, c *Client, args []string) {
 			return
 		}
 		memos, _ = s.store.Memos(a)
-		limit, own, name = a.MemoLimit, a.ID == me.ID, target
+		limit, own, name, hard = a.MemoLimit, a.ID == me.ID, target, a.MemoHardMax
 	}
 	unread := 0
 	for _, m := range memos {
@@ -362,9 +363,23 @@ func msInfo(s *Services, c *Client, args []string) {
 	default:
 		s.ms(c, "%s %d memos, of which %d are unread.", has, n, unread)
 	}
-	if own {
+	hard = hard && !c.can('s') // Anope: opers who may change it aren't told it's fixed
+	switch {
+	case own && limit < 0:
+		s.ms(c, "You have no limit on the number of memos you may keep.")
+	case own && limit == 0 && hard:
+		s.ms(c, "Your memo limit is 0; you will not receive any new memos. You cannot change this limit.")
+	case own && limit == 0:
+		s.ms(c, "Your memo limit is 0; you will not receive any new memos.")
+	case own && hard:
+		s.ms(c, "Your memo limit is %d, and may not be changed.", limit)
+	case own:
 		s.ms(c, "Your memo limit is %d.", limit)
-	} else {
+	case limit < 0:
+		s.ms(c, "%s has no memo limit.", name)
+	case hard:
+		s.ms(c, "%s's memo limit is %d, and may not be changed.", name, limit)
+	default:
 		s.ms(c, "%s's memo limit is %d.", name, limit)
 	}
 	if a == nil {
