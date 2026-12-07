@@ -10,7 +10,7 @@ import (
 
 // memoFull reports whether a box holding n memos with this limit is full.
 // A limit of -1 (SET LIMIT NONE) never fills; 0 takes no memos at all.
-func memoFull(n, limit int) bool { return limit >= 0 && n >= limit }
+func memoFull(n, limit int) bool { return !store.MemoUnlimited(limit) && n >= limit }
 
 // msSetLimit is SET LIMIT, as Anope 2.0's ms_set. Everyone may set the
 // limit of their own box or a channel box they have MEMO on, from 1 to 50
@@ -91,7 +91,7 @@ func (s *Services) msSetLimitAdmin(c *Client, me *store.Account, args []string) 
 	}
 	n, err := strconv.Atoi(argAt(args, 0))
 	if strings.EqualFold(argAt(args, 0), "NONE") {
-		n, err = -1, nil
+		n, err = store.MemoNoLimit, nil
 	} else if err == nil && (n < 0 || n > maxMemoOperLimit) {
 		err = strconv.ErrRange
 	}
@@ -112,7 +112,7 @@ func (s *Services) msSetLimitAdmin(c *Client, me *store.Account, args []string) 
 		return
 	}
 	limit := strconv.Itoa(n)
-	if n < 0 {
+	if store.MemoUnlimited(n) {
 		limit = "NONE"
 	}
 	if hard {
@@ -123,13 +123,13 @@ func (s *Services) msSetLimitAdmin(c *Client, me *store.Account, args []string) 
 		s.msLog(c, "", "to set the memo limit of %s to %s", name, limit)
 	}
 	switch { // Anope's replies
-	case own && n > 0:
+	case own && n > 0 && !store.MemoUnlimited(n):
 		s.ms(c, "Your memo limit has been set to %d.", n)
 	case own && n == 0:
 		s.ms(c, "You will no longer be able to receive memos.")
 	case own:
 		s.ms(c, "Your memo limit has been disabled.")
-	case n >= 0:
+	case !store.MemoUnlimited(n):
 		s.ms(c, "Memo limit for %s set to %d.", name, n)
 	default:
 		s.ms(c, "Memo limit disabled for %s.", name)

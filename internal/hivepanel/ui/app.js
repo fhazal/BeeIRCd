@@ -8,8 +8,8 @@
 
   // ---------- small helpers ----------
   // memosKept is the memo box count line; an oper can lift the limit
-  // (MemoServ SET LIMIT <nick> NONE, stored as -1).
-  function memosKept(n, limit) { return limit < 0 ? n + ' kept, no limit' : n + ' of ' + limit + ' kept'; }
+  // (MemoServ SET LIMIT <nick> NONE, stored as 1<<30 = store.MemoNoLimit).
+  function memosKept(n, limit) { return (limit < 0 || limit >= 1073741824) ? n + ' kept, no limit' : n + ' of ' + limit + ' kept'; }
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);

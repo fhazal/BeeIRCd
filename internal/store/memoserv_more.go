@@ -16,6 +16,15 @@ import (
 // DefaultMemoLimit is a new account's memo limit (Anope's maxmemos).
 const DefaultMemoLimit = 20
 
+// MemoNoLimit is MemoLimit after SET LIMIT NONE. It is a very large number,
+// not -1, so a server rolled back to 1.7.3 (which only compares the count
+// with the limit) still takes memos for that box.
+const MemoNoLimit = 1 << 30
+
+// MemoUnlimited reports whether limit means "no limit" (-1 was used
+// before 1.8.0-rc1).
+func MemoUnlimited(limit int) bool { return limit < 0 || limit >= MemoNoLimit }
+
 const msMoreSchema = `
 CREATE TABLE IF NOT EXISTS buddies (
 	account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,

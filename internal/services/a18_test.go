@@ -357,7 +357,7 @@ func TestMemoSetLimitOper(t *testing.T) {
 	say(boss, "SET LIMIT NONE HARD", "Your memo limit has been disabled.")
 	say(boss, "SET LIMIT Bee lots", "Syntax: SET LIMIT [<nick> | #chan] {<n> | NONE} [HARD]")
 	say(boss, "SET LIMIT Nobody 5", "Nobody isn't a registered nick.")
-	if a, _ := svc.store.AccountByNick("Boss"); a == nil || a.MemoLimit != -1 || !a.MemoHardMax {
+	if a, _ := svc.store.AccountByNick("Boss"); a == nil || a.MemoLimit != store.MemoNoLimit || !a.MemoHardMax {
 		t.Errorf("Boss box: %+v", a)
 	}
 	if err := svc.store.VerifyCache(); err != nil {

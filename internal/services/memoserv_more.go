@@ -365,7 +365,7 @@ func msInfo(s *Services, c *Client, args []string) {
 	}
 	hard = hard && !c.can('s') // Anope: opers who may change it aren't told it's fixed
 	switch {
-	case own && limit < 0:
+	case own && store.MemoUnlimited(limit):
 		s.ms(c, "You have no limit on the number of memos you may keep.")
 	case own && limit == 0 && hard:
 		s.ms(c, "Your memo limit is 0; you will not receive any new memos. You cannot change this limit.")
@@ -375,7 +375,7 @@ func msInfo(s *Services, c *Client, args []string) {
 		s.ms(c, "Your memo limit is %d, and may not be changed.", limit)
 	case own:
 		s.ms(c, "Your memo limit is %d.", limit)
-	case limit < 0:
+	case store.MemoUnlimited(limit):
 		s.ms(c, "%s has no memo limit.", name)
 	case hard:
 		s.ms(c, "%s's memo limit is %d, and may not be changed.", name, limit)

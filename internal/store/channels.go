@@ -124,7 +124,7 @@ type Channel struct {
 	NoExpire       bool   // never expires (opers)
 	BanType        int    // 0 *!user@host, 1 *!*user@host, 2 *!*@host, 3 *!*user@*.domain
 	LastModes      string // with KeepModes: the modes when last seen, like "+ntk key"
-	MemoLimit      int    // memos the channel box keeps; -1 no limit
+	MemoLimit      int    // memos the channel box keeps; MemoNoLimit = no limit
 	MemoHardMax    bool   // an oper set MemoLimit with HARD: the channel can't change it
 
 	SuspendedBy   string // "" when not suspended

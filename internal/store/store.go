@@ -49,7 +49,7 @@ type Account struct {
 	MemoNotify bool // told when a memo arrives (Anope's MEMO_RECEIVE)
 	MemoSignon bool // told about new memos when identifying (MEMO_SIGNON)
 	MemoMail   bool // a mail when a memo arrives (MEMO_MAIL)
-	MemoLimit  int  // memos the account keeps; -1 no limit (SET LIMIT NONE)
+	MemoLimit  int  // memos the account keeps; MemoNoLimit = no limit (SET LIMIT NONE)
 
 	// Anope 2.0.20 NickServ.
 	AutoOp        bool   // SET AUTOOP: ChanServ gives status on join
