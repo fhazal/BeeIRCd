@@ -138,7 +138,7 @@ func (s *Server) throttleUntil(ip string, now time.Time) (time.Time, bool) {
 	if !ok || s.throttleExempt(ip) {
 		return time.Time{}, false
 	}
-	h := s.throttle.hits[ip]
+	h := s.throttle.hits[s.cloneKey(ip)]
 	if h == nil || h.n < n || now.Sub(h.start) >= per {
 		return time.Time{}, false
 	}

@@ -41,3 +41,25 @@ func IsCIDR(mask string) bool {
 	_, err := netip.ParsePrefix(mask)
 	return err == nil
 }
+
+// CloneKey is what connections from ip are counted under for session
+// limits and the connect throttle. One home or one VPS usually gets a whole
+// IPv6 /64, so counting each IPv6 address on its own would let one person
+// open as many connections as they like: an IPv6 address is cut to its
+// first bits and written as a range, like 2001:db8:1:2::/64. IPv4 (also
+// written as ::ffff:a.b.c.d), bits of 128 or more, and anything that is not
+// an IP stay as they are.
+func CloneKey(ip string, bits int) string {
+	if bits <= 0 || bits >= 128 {
+		return ip
+	}
+	a, err := netip.ParseAddr(ip)
+	if err != nil || a.Unmap().Is4() {
+		return ip
+	}
+	p, err := a.WithZone("").Prefix(bits)
+	if err != nil {
+		return ip
+	}
+	return p.String()
+}

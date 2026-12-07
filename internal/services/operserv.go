@@ -507,15 +507,23 @@ func osForbidList(s *Services, c *Client, kindArg string) {
 	s.os(c, "%s.", plural(len(all), "entry"))
 }
 
-// sessionCounts is how many people each IP has on the network.
+// sessionCounts is how many people each IP has on the network. IPv6
+// addresses are counted per range, as the server counts them for the
+// session limit: the key is like 2001:db8:1:2::/64 ([server]
+// ipv6_clone_mask).
 func (s *Services) sessionCounts() map[string]int {
 	counts := map[string]int{}
 	for _, oc := range s.clients {
 		if !oc.closed {
-			counts[oc.ip]++
+			counts[s.cloneKey(oc.ip)]++
 		}
 	}
 	return counts
+}
+
+// cloneKey is what the server counts connections from ip under.
+func (s *Services) cloneKey(ip string) string {
+	return irc.CloneKey(ip, s.cfg.Server.CloneMask())
 }
 
 func osSession(s *Services, c *Client, args []string) {
@@ -578,7 +586,8 @@ func osSession(s *Services, c *Client, args []string) {
 			s.os(c, "Syntax: SESSION VIEW <ip>")
 			return
 		}
-		s.os(c, "%s has %d of %d connections.", ip, counts[ip], s.sessionLimit(ip))
+		key := s.cloneKey(ip)
+		s.os(c, "%s has %d of %d connections.", key, counts[key], s.sessionLimit(ip))
 	case "LIMIT":
 		s.os(c, "The limit is an AdminServ setting now: /as set session-limit <n>")
 	case "EXCEPT":

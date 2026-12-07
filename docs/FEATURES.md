@@ -48,7 +48,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | TLS 1.2+, self-signed or your own certificate | ✅ | a changed certificate is picked up without a restart |
 | Let's Encrypt built in | ✅ | HTTP-01, port 80 open only while asking, renewed by itself, loaded live |
 | Host cloaking (HMAC) | ✅ | UnrealIRCd- and InspIRCd-compatible methods for mixed networks |
-| Flood control, connect throttle, limits per IP | ✅ | opers are never slowed down |
+| Flood control, connect throttle, limits per IP | ✅ | opers are never slowed down; IPv6 counted per /64 like UnrealIRCd (`[server] ipv6_clone_mask`), the throttle Z-lines the /64 |
 | PROXY protocol v1 and v2 | ✅ | only from the proxies you list |
 | DNS blocklists (DroneBL, EFnetRBL, any list) | ✅ | reject, Z-line, AKILL or SHUN; IPv4 and IPv6 |
 | REHASH (`/rehash`, `beeircd rehash`, SIGHUP) | ✅ | applies what is safe live and lists what needs a restart |

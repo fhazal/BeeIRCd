@@ -37,7 +37,13 @@ func (s *Services) SessionsGone(ip string) {
 	}
 }
 
-// sessionAutokill AKILLs *@ip and removes the people on it.
+// SessionKeysChanged tells services the IPs are counted under other keys
+// now ([server] ipv6_clone_mask changed): the counts start again.
+func (s *Services) SessionKeysChanged() { clear(s.sessionHits) }
+
+// sessionAutokill AKILLs *@ip and removes the people on it. ip is what the
+// server counts connections under: for IPv6 a range like
+// 2001:db8:1:2::/64 ([server] ipv6_clone_mask), so the AKILL covers it.
 func (s *Services) sessionAutokill(ip string) {
 	if s.readonly {
 		return

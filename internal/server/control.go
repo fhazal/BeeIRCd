@@ -377,7 +377,7 @@ func panelRestartOnly(ch config.Change) bool {
 var serverLive = map[string]bool{
 	"description": true, "resolve_hosts": true, "hide_servers": true, "flat_map": true, "connect_modes": true,
 	"oper_modes": true, "oper_join": true, "oper_join_flag": true, "auto_join": true, "auto_join_skip": true, "ping_cookie": true, "web_redirect": true,
-	"oper_tag": true,
+	"oper_tag": true, "ipv6_clone_mask": true,
 }
 
 // keepRestartOnly copies the settings that need a restart from old into
@@ -391,6 +391,7 @@ func keepRestartOnly(fresh, old *config.Config) {
 	fresh.Server.OperModes, fresh.Server.OperJoin = live.OperModes, live.OperJoin
 	fresh.Server.PingCookie, fresh.Server.WebRedirect = live.PingCookie, live.WebRedirect
 	fresh.Server.OperTag, fresh.Server.FlatMap = live.OperTag, live.FlatMap
+	fresh.Server.IPv6CloneMask = live.IPv6CloneMask
 	fresh.Server.AutoJoin, fresh.Server.AutoJoinSkip, fresh.Server.OperJoinFlag = live.AutoJoin, live.AutoJoinSkip, live.OperJoinFlag
 	fresh.Cloak, fresh.TLS, fresh.Control = old.Cloak, old.TLS, old.Control
 	fresh.RPC.Listen, fresh.RPC.Socket = old.RPC.Listen, old.RPC.Socket
@@ -429,6 +430,9 @@ func (s *Server) rehash(by string) (*control.Rehash, error) {
 	s.retick()      // and may ping more often
 	if old.Server.OperTag != fresh.Server.OperTag {
 		s.resendOperLooks()
+	}
+	if old.Server.CloneMask() != fresh.Server.CloneMask() {
+		s.recountIPs() // the counts were kept under the old ranges
 	}
 	if old.Services.LogChannel != fresh.Services.LogChannel {
 		s.svc.SyncLogChannel(old.Services.LogChannel)

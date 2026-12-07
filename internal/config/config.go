@@ -231,6 +231,23 @@ type Server struct {
 	WebRedirect string `toml:"web_redirect"`
 	// OperTag follows every oper's rank in WHOIS, like "(IRCop)".
 	OperTag string `toml:"oper_tag"`
+	// IPv6CloneMask is how much of an IPv6 address counts as one place
+	// for the session limit and the connect throttle: 64 (the default,
+	// like UnrealIRCd's ipv6-clone-mask) counts a whole /64, which one
+	// home or VPS usually gets; 128 counts every address on its own.
+	// 0 = the default. IPv4 is always counted per address.
+	IPv6CloneMask int `toml:"ipv6_clone_mask"`
+}
+
+// DefaultIPv6CloneMask is [server] ipv6_clone_mask when it is not set.
+const DefaultIPv6CloneMask = 64
+
+// CloneMask is [server] ipv6_clone_mask, the default when not set.
+func (s Server) CloneMask() int {
+	if s.IPv6CloneMask == 0 {
+		return DefaultIPv6CloneMask
+	}
+	return s.IPv6CloneMask
 }
 
 // FullPrefixes reports whether owner, admin and halfop exist.

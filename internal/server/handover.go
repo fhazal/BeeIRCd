@@ -889,7 +889,7 @@ func (s *Server) restoreClient(cs *clientSnap, uid string, u *state.User, conn n
 	// The server's own books, as newClient, tryRegister and the commands
 	// keep them.
 	s.clients[uid] = c
-	s.perIP[c.ip]++
+	s.countIP(c) // under this server's ipv6_clone_mask
 	switch {
 	case c.registered:
 		s.local++
@@ -898,7 +898,7 @@ func (s *Server) restoreClient(cs *clientSnap, uid string, u *state.User, conn n
 		}
 	case cs.UnregCounted:
 		c.unregCounted = true
-		s.throttle.unreg[c.ip]++
+		s.throttle.unreg[c.ipKey]++
 		s.throttle.unregAll++
 	}
 	if cs.Oper {

@@ -110,7 +110,7 @@ func (s *Server) classAdmit(c *Client, u *state.User, now time.Time) bool {
 			limit = n
 		}
 		if n := s.sessions(c.ip); n > limit {
-			s.svc.LogSessionLimit(c.ip, limit, c.logMask(c.nick))
+			s.svc.LogSessionLimit(c.ipKey, limit, c.logMask(c.nick))
 			s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d, class %s)", c.nick, c.ip, n, limit, name)
 			s.quit(c, s.cfg.Messages.TooManyText())
 			return false

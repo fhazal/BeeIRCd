@@ -50,7 +50,7 @@ func (s *Server) admitConn(c *Client, now time.Time) string {
 		if s.throttleCount(c.ip, now) {
 			return "Throttled: reconnecting too fast, try again later"
 		}
-		if s.throttle.unreg[c.ip] >= lim.MaxUnregisteredPerIP {
+		if s.throttle.unreg[c.ipKey] >= lim.MaxUnregisteredPerIP {
 			return "Too many connections from your IP still logging in"
 		}
 		if s.throttle.unregAll >= lim.MaxUnregistered {
@@ -59,27 +59,30 @@ func (s *Server) admitConn(c *Client, now time.Time) string {
 		}
 	}
 	c.unregCounted = true
-	s.throttle.unreg[c.ip]++
+	s.throttle.unreg[c.ipKey]++
 	s.throttle.unregAll++
 	return ""
 }
 
 // throttleCount counts a connection from ip (not exempt) and reports
 // whether the connect throttle refuses it. The gate's early refusals of a
-// throttled IP come here too, so they count the same.
+// throttled IP come here too, so they count the same. An IPv6 address is
+// counted with the rest of its range (cloneKey): someone with a /64 can't
+// get round the throttle by taking a new address each time.
 func (s *Server) throttleCount(ip string, now time.Time) bool {
 	n, per, ok := s.cfg.Limits.ConnectLimit()
 	if !ok {
 		return false
 	}
+	key := s.cloneKey(ip)
 	t := &s.throttle
-	h := t.hits[ip]
+	h := t.hits[key]
 	if h == nil {
 		if len(t.hits) >= throttleMaxIPs {
 			t.hits = make(map[string]*ipHits)
 		}
 		h = &ipHits{start: now}
-		t.hits[ip] = h
+		t.hits[key] = h
 	}
 	if now.Sub(h.start) >= per {
 		h.start, h.n = now, 0
@@ -88,12 +91,13 @@ func (s *Server) throttleCount(ip string, now time.Time) bool {
 	if h.n <= n {
 		return false
 	}
-	s.throttled(ip, h, n, per, now)
+	s.throttled(key, h, n, per, now)
 	s.gateLearn(ip)
 	return true
 }
 
-// throttled notes a refusal and bans an IP that keeps at it.
+// throttled notes a refusal and bans an IP that keeps at it. ip is the
+// clone key: for IPv6 the ZLINE covers the whole range (2001:db8:1:2::/64).
 func (s *Server) throttled(ip string, h *ipHits, n int, per time.Duration, now time.Time) {
 	keep := h.refused[:0]
 	for _, t := range h.refused {
@@ -123,8 +127,8 @@ func (s *Server) doneUnregistered(c *Client) {
 	}
 	c.unregCounted = false
 	t := &s.throttle
-	if t.unreg[c.ip]--; t.unreg[c.ip] <= 0 {
-		delete(t.unreg, c.ip)
+	if t.unreg[c.ipKey]--; t.unreg[c.ipKey] <= 0 {
+		delete(t.unreg, c.ipKey)
 	}
 	t.unregAll--
 }
