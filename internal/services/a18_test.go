@@ -361,3 +361,24 @@ func TestMemoSetLimitOper(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// [services] global_show_nick puts "[nick] " in front of GLOBAL lines
+// (Anope's anonymousglobal = no); off, they come from Global alone.
+func TestGlobalShowNick(t *testing.T) {
+	svc, h := newServices(t)
+	gl := h.net.UserByNick("Global")
+	op := helpUser(t, h, "1LFAAAAAB", "Op")
+	helpUser(t, h, "1LFAAAAAC", "Plain")
+	h.opers = map[string]string{op.UID: "og"}
+	svc.Message(op.UID, gl, "GLOBAL hello all")
+	if got := noticeTo(h, "Plain"); got != "hello all" {
+		t.Errorf("anonymous: %q", got)
+	}
+	svc.cfg.Services.GlobalShowNick = true
+	svc.Message(op.UID, gl, "QUEUE ADD one")
+	svc.Message(op.UID, gl, "QUEUE ADD two")
+	svc.Message(op.UID, gl, "GLOBAL")
+	if got := noticeTo(h, "Plain"); got != "[Op] one\n[Op] two" {
+		t.Errorf("with nick: %q", got)
+	}
+}

@@ -705,6 +705,10 @@ type Services struct {
 	// to the same account, the new one joins that session's channels and
 	// gets its status back (Anope's restoreonrecover). On by default.
 	RestoreOnRecover *bool `toml:"restore_on_recover"`
+	// GlobalShowNick puts "[nick] " in front of every GLOBAL and Global
+	// SERVER line, naming the oper who sent it (Anope's anonymousglobal =
+	// no). Off by default: the lines come from Global alone.
+	GlobalShowNick bool `toml:"global_show_nick"`
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0

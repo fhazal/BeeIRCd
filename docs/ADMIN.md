@@ -1559,6 +1559,7 @@ difference is a warning to opers, not a refusal.
 | `memo_send_delay` | `3s` | Wait between two memos (`0s` off; opers don't wait) |
 | `use_privmsg` | `true` | People may choose NickServ `SET MESSAGE ON`: the service bots talk to them with PRIVMSG instead of NOTICE (Anope's `useprivmsg`; opers: `SASET MESSAGE <nick> ON\|OFF`). `false` refuses the option, and accounts that have it on get notices again |
 | `restore_on_recover` | `true` | After NickServ `RECOVER` of an old session identified to the same account, the new one joins that session's channels and gets its status there (op, voice ...) back (Anope's `restoreonrecover`) |
+| `global_show_nick` | `false` | `GLOBAL` and Global `SERVER` lines start with `[nick] `, the oper who sent them (Anope's `anonymousglobal = no`). Off: they come from Global alone. DEFCON and other automatic Global messages never carry a nick |
 | `max_access` | `32` | Masks on one NickServ `ACCESS` list (Anope's `accessmax`; 1 to 1000). `/as set max-access` |
 | `max_nicks` | `10` | Nicks one account may have with NickServ `GROUP` (Anope's `maxaliases`; 1 to 100). `/as set max-nicks` |
 | `max_akick` | `100` | Entries on one channel's ChanServ `AKICK` list, also for `CLONE` (Anope's `autokickmax`; 1 to 5000). `/as set max-akick` |
