@@ -305,6 +305,24 @@ func (s *Server) statsHere(c *Client, letter string) {
 		if c.isOper() {
 			s.statsCountries(c)
 		}
+	case "o", "O":
+		if c.isOper() {
+			s.statsOpers(c)
+		}
+	case "m", "M":
+		s.statsCommands(c)
+	case "p", "P":
+		if c.isOper() {
+			s.statsPorts(c)
+		}
+	case "i", "I":
+		if c.isOper() {
+			s.statsAllow(c)
+		}
+	case "z", "Z":
+		if c.isOper() {
+			s.statsMemory(c)
+		}
 	case "u", "U":
 		up := time.Since(s.created)
 		days := int(up.Hours()) / 24

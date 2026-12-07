@@ -37,7 +37,7 @@ func init() {
 		"LIST":         {0, false, (*Server).cmdList},
 		"MODE":         {1, false, (*Server).cmdMode},
 		"KICK":         {2, false, (*Server).cmdKick},
-		"INVITE":       {2, false, (*Server).cmdInvite},
+		"INVITE":       {0, false, (*Server).cmdInvite}, // alone it lists your invites
 		"WHO":          {0, false, (*Server).cmdWho},
 		"WHOIS":        {1, false, (*Server).cmdWhois},
 		"WHOWAS":       {1, false, (*Server).cmdWhowas},
@@ -260,6 +260,7 @@ func (s *Server) runCommand(c *Client, m irc.Message) {
 		if c.registered && !s.spamCheck(c, &m) {
 			return
 		}
+		s.countCommand(m.Command)
 		s.runHandler(c, cmd.run, m)
 	}
 }

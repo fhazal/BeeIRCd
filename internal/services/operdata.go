@@ -1,6 +1,7 @@
 package services
 
 import (
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -101,6 +102,11 @@ func (s *Services) SessionLimitFor(ip, host string) int {
 func (s *Services) SessionExcept(ip, host string) (int, bool) { return s.sessionExcept(ip, host) }
 
 func (s *Services) sessionExcept(ip, host string) (int, bool) {
+	if p, err := netip.ParsePrefix(ip); err == nil {
+		// An IPv6 range the sessions are counted under (SESSION, the Hive
+		// Panel): exceptions are looked up for its first address.
+		ip = p.Addr().String()
+	}
 	now := s.banNow() // NOEXPIRE keeps run-out entries in force
 	for _, e := range s.allExcepts() {
 		if !(e.Expires.IsZero() || now.Before(e.Expires)) {

@@ -61,13 +61,14 @@ type Server struct {
 	dayPeak    int
 	dayPeakAt  time.Time
 	toKill     []*Client
-	local      int              // registered clients here
-	perIP      map[string]int   // connections per IP (session limit)
-	opers      map[*Client]bool // opered clients here (server notices)
-	dirty      []*Client        // clients with output to wake their writer for
-	sinceFlush int              // loop jobs since the last flushWrites
-	tick       *time.Ticker     // the client tick (loop only; retick changes it)
-	tickLen    time.Duration    // how often tick fires
+	local      int               // registered clients here
+	perIP      map[string]int    // connections per IP (session limit)
+	cmdUse     map[string]uint64 // uses of each command since start (STATS m)
+	opers      map[*Client]bool  // opered clients here (server notices)
+	dirty      []*Client         // clients with output to wake their writer for
+	sinceFlush int               // loop jobs since the last flushWrites
+	tick       *time.Ticker      // the client tick (loop only; retick changes it)
+	tickLen    time.Duration     // how often tick fires
 	msgSeq     uint64
 	batchSeq   uint64
 	sinks      []func(state.Event) // get every event after it was applied

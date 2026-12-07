@@ -351,6 +351,14 @@ func (s *Server) kickTarget(c *Client, ch *state.Channel, mem *state.Member, nic
 
 func (s *Server) cmdInvite(c *Client, m irc.Message) {
 	u := c.user
+	switch len(m.Params) {
+	case 0:
+		s.listInvites(c)
+		return
+	case 1:
+		s.reply(c, irc.ErrNeedMoreParams, "INVITE", "Not enough parameters")
+		return
+	}
 	t := s.net.UserByNick(m.Params[0])
 	if t == nil {
 		s.reply(c, irc.ErrNoSuchNick, m.Params[0], "No such nick/channel")
@@ -390,6 +398,17 @@ func (s *Server) cmdInvite(c *Client, m irc.Message) {
 		return // SILENCE: the invite is dropped quietly
 	}
 	s.emit(&state.Invite{Source: u.UID, UID: t.UID, Channel: name})
+}
+
+// listInvites is INVITE alone: the channels c is invited to and hasn't
+// joined yet (as UnrealIRCd and InspIRCd answer it).
+func (s *Server) listInvites(c *Client) {
+	for _, ch := range s.net.Channels() {
+		if ch.Invited[c.user.UID] {
+			s.replyBare(c, irc.RplInvitedChan, ch.Name)
+		}
+	}
+	s.reply(c, irc.RplEndOfInvited, "End of /INVITE list")
 }
 
 // canKick follows UnrealIRCd: halfops kick only people below halfop, ops

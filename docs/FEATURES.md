@@ -36,19 +36,21 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | Channel history `+H lines:time`, playback on join, CHATHISTORY | ✅ | kept encrypted on disk (AES-256-GCM), so a restart keeps it |
 | Private chat history for CHATHISTORY with a nick (`[history] private`) | ✅ | off by default, for privacy; only between two logged-in accounts, kept `private_days` (7); `/PRIVATEHISTORY OFF` says no and deletes what was kept; never services, bots or CTCP (ACTION is kept); every BeeIRCd server keeps it for its own people, with the OFF list from the services server |
 | KNOCK, SILENCE, SETNAME, CHGNAME | ✅ | |
+| `INVITE` alone lists your invites; SERVLIST, SQUERY; SUMMON and USERS answer "disabled" | ✅ | as UnrealIRCd and InspIRCd (336/337, 234/235, 408, 445/446); `/SQUERY NickServ :INFO bee` only ever goes to a services bot |
 | CYCLE, REMOVE / FPART, UNINVITE | ✅ | REMOVE is a kick that shows as a PART, so clients don't rejoin by themselves |
 | DCC file rules: `[[deny_dcc]]`, `[[allow_dcc]]`, DCCALLOW | ✅ | UnrealIRCd's deny dcc: file types refused for everyone, or only until the receiver allows the sender |
 | Ident lookups (`[server] ident_lookup`) | ✅ | off by default |
 | SETHOST, SETIDENT, CHGHOST, CHGIDENT | ✅ | opers with flag h |
 | SAJOIN, SAPART, SANICK, SAMODE, SATOPIC | ✅ | opers with flag a; they reach people on other servers too |
 | SAKICK, SAQUIT, CLEARCHAN, NICKLOCK, NICKUNLOCK | ✅ | opers with flag a (InspIRCd's commands) |
+| STATS letters: `u` uptime, `m` command counts; for opers `o` oper entries (never passwords), `p` ports, `i` connect classes, `z` memory and counts, `l c k f Y G` | ✅ | UnrealIRCd and InspIRCd numerics; asks another server with `STATS <letter> <server>` |
 | TRACE, CHECK, TLINE, SETIDLE, TSCTL ALLTIME / ALLTIME | ✅ | opers; ALLTIME shows every server's clock |
 | SDESC, JUMPSERVER | ✅ | opers with flag a (UnrealIRCd's commands): change the server description, send people to another server before maintenance |
 | Prefixes `@+` (default) or `~&@%+` | ✅ | `[server] prefixes` |
 | TLS 1.2+, self-signed or your own certificate | ✅ | a changed certificate is picked up without a restart |
 | Let's Encrypt built in | ✅ | HTTP-01, port 80 open only while asking, renewed by itself, loaded live |
 | Host cloaking (HMAC) | ✅ | UnrealIRCd- and InspIRCd-compatible methods for mixed networks |
-| Flood control, connect throttle, limits per IP | ✅ | opers are never slowed down |
+| Flood control, connect throttle, limits per IP | ✅ | opers are never slowed down; IPv6 counted per /64 like UnrealIRCd (`[server] ipv6_clone_mask`), the throttle Z-lines the /64 |
 | PROXY protocol v1 and v2 | ✅ | only from the proxies you list |
 | DNS blocklists (DroneBL, EFnetRBL, any list) | ✅ | reject, Z-line, AKILL or SHUN; IPv4 and IPv6 |
 | REHASH (`/rehash`, `beeircd rehash`, SIGHUP) | ✅ | applies what is safe live and lists what needs a restart |

@@ -1375,6 +1375,9 @@ inspircd.conf; see [link] below for services and SASL there.
   for an IP, a CIDR range or a host name (`*.example.org`, checked once the
   hostname is known). A limit of 0 means no limit, as in Anope.
 - `[services] max_session_kill` (off) AKILLs an IP that keeps going over it.
+- For IPv6 "per IP" means per `/64` (`[server] ipv6_clone_mask`): the
+  addresses of one home or VPS share the session limit and the throttle, and
+  the throttle's ZLINE covers the whole `/64`.
 - `[[dnsbl]]` lists check new connections against DNS blocklists.
 - `[[webirc]]` gateways are trusted to tell the real IP; list only your own
   gateway's IPs. A plain gateway password in a file others can read is warned
@@ -1415,6 +1418,7 @@ Unknown settings are refused, so a typo shows up in `beeircd check`.
 | `ping_cookie` | `false` | Every new connection must answer a PING with a random word before it is let in; this stops programs that send without reading |
 | `web_redirect` | – | A web address, like `"https://chat.example.org/"`: browsers that open an IRC port by mistake are sent there. Browsers refuse ports 6665–6669 and 6697 themselves (ERR_UNSAFE_PORT) and never reach the server, so this only helps on a port like 8067; or link people straight to the web chat or the Hive Panel |
 | `oper_tag` | – | A short text after every oper's rank in WHOIS, like `"(IRCop)"`: "is a Network Administrator (IRCop)" |
+| `ipv6_clone_mask` | `64` | How much of an IPv6 address counts as one place for `session_limit` (and a class's), OperServ session limits, `max_session_kill` and the connect throttle (UnrealIRCd's `ipv6-clone-mask`). One home or VPS usually gets a whole `/64`, so by default all its addresses share one count, its throttle Z-line covers the range and a session AKILL is on `*@2001:db8:1:2::/64`; OperServ SESSION and the Hive Panel show that range. `16` to `128`; `128` counts every address on its own (as before 1.8). IPv4 is always per address. OperServ `EXCEPTION`s still match the person's own address, and the connect throttle's exemptions too |
 | `ircv3_drafts` | `true` | On by default since 1.7.3 (`ircv3_drafts = false` turns them off). Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history and private chat history forget it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels) and `draft/channel-rename` (`RENAME`); both are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
 
 ### Metadata and channel rename
@@ -1536,7 +1540,7 @@ difference is a warning to opers, not a refusal.
 | `ban_expiry` | `30d` | AKILL, ZLINE, SHUN and friends added without an expiry |
 | `akill_add_oper` | `true` | A new AKILL's reason starts with the oper's nick, like `[Ann] spam` (Anope's `addakiller`; OperServ, `/GLINE`, `CHANKILL` and the Hive Panel; JSON-RPC bans keep the reason as given) |
 | `akill_ids` | `true` | A new AKILL gets a short ID at the end of its reason, like `[#K7Q2MX]` (Anope's `akillids`). The banned person sees it; `AKILL DEL #K7Q2MX`, `LIST #K7Q2MX` and `/GLINE -#K7Q2MX` take it. AKILLs set before keep their reasons as they were |
-| `max_session_kill` | `0` | An IP refused for its `session_limit` this many times, while it still has connections here, gets an AKILL `*@ip` ("Session limit exceeded") and its people are removed (Anope's `maxsessionkill`). `0` is off: unlike Anope's example config (15), so servers that update don't change. Counted on the services server's own connections |
+| `max_session_kill` | `0` | An IP refused for its `session_limit` this many times, while it still has connections here, gets an AKILL `*@ip` (for IPv6 on the whole range `[server] ipv6_clone_mask` counts, like `*@2001:db8:1:2::/64`) ("Session limit exceeded") and its people are removed (Anope's `maxsessionkill`). `0` is off: unlike Anope's example config (15), so servers that update don't change. Counted on the services server's own connections |
 | `session_autokill_expiry` | `30m` | How long that AKILL lasts (Anope's `sessionautokillexpiry`) |
 | `guest_prefix` | `"Guest"` | Start of the nick given to people who didn't identify |
 | `max_logins` | `10` | Connections identified to one account at once |

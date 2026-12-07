@@ -63,3 +63,31 @@ func TestNormalizeBan(t *testing.T) {
 		t.Error("TimedBan on a plain mask")
 	}
 }
+
+func TestCloneKey(t *testing.T) {
+	for _, tc := range []struct {
+		ip   string
+		bits int
+		want string
+	}{
+		{"2001:db8:1:2::5", 64, "2001:db8:1:2::/64"},
+		{"2001:db8:1:2:aaaa:bbbb:cccc:dddd", 64, "2001:db8:1:2::/64"},
+		{"2001:db8:1:3::5", 64, "2001:db8:1:3::/64"},
+		{"2001:db8:1:2::5", 48, "2001:db8:1::/48"},
+		{"2001:db8:1:2::5", 128, "2001:db8:1:2::5"},
+		{"2001:db8:1:2::5", 0, "2001:db8:1:2::5"},
+		{"fe80::1%eth0", 64, "fe80::/64"},
+		{"203.0.113.5", 64, "203.0.113.5"},
+		{"::ffff:203.0.113.5", 64, "::ffff:203.0.113.5"},
+		{"", 64, ""},
+		{"not-an-ip", 64, "not-an-ip"},
+	} {
+		if got := CloneKey(tc.ip, tc.bits); got != tc.want {
+			t.Errorf("CloneKey(%q, %d) = %q, want %q", tc.ip, tc.bits, got, tc.want)
+		}
+	}
+	// Two addresses in one /64 share a key; the next /64 doesn't.
+	if CloneKey("2001:db8::1", 64) != CloneKey("2001:db8::ffff:1", 64) || CloneKey("2001:db8::1", 64) == CloneKey("2001:db8:0:1::1", 64) {
+		t.Error("addresses in one /64 must share a key, other /64s must not")
+	}
+}

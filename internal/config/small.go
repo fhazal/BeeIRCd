@@ -103,6 +103,9 @@ func (c *Config) checkSmall() error {
 	if t := c.Server.OperTag; len(t) > 30 || strings.ContainsAny(t, "\r\n\x00") || strings.TrimSpace(t) != t {
 		return fmt.Errorf("[server] oper_tag %q: a short text of at most 30 characters, like \"(IRCop)\"", t)
 	}
+	if m := c.Server.IPv6CloneMask; m != 0 && (m < 16 || m > 128) {
+		return fmt.Errorf("[server] ipv6_clone_mask %d: use 16 to 128 (64 counts a whole /64 as one place, 128 every address on its own)", m)
+	}
 	seen := map[string]bool{}
 	for _, f := range c.ShowFiles {
 		name := strings.ToUpper(f.Command)

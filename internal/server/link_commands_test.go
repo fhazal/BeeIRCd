@@ -102,6 +102,11 @@ func TestLinkOperInfoCommands(t *testing.T) {
 	ann.expect(" 391 ann hub.test.local ")
 	ann.send("STATS u hub.test.local")
 	ann.expect(" 242 ann ")
+	ann.expect(" 219 ann u ")
+	ann.send("STATS m hub.test.local") // the hub's own counts: nobody there used a command yet
+	if l := ann.next(); !strings.HasPrefix(l, ":hub.test.local 219 ann m ") {
+		t.Errorf("STATS m on the hub: %q", l)
+	}
 	ann.send("VERSION no.such.server")
 	ann.expect(" 402 ann no.such.server ")
 

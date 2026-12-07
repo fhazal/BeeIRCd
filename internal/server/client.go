@@ -36,6 +36,7 @@ type Client struct {
 
 	nick, ident, realname string // before registration
 	host, ip              string
+	ipKey                 string // what ip is counted under in Server.perIP and throttle.unreg (cloneKey)
 	tls                   bool
 	registered            bool
 	unregCounted          bool        // counted in Server.throttle as logging in
@@ -199,7 +200,7 @@ func (s *Server) newClient(conn net.Conn, isTLS bool) {
 		return
 	}
 	s.clients[c.uid] = c
-	s.perIP[c.ip]++
+	s.countIP(c)
 	s.wg.Add(1)
 	go c.writeLoop()
 	go c.readLoop()
@@ -218,7 +219,7 @@ func (s *Server) newClient(conn net.Conn, isTLS bool) {
 		if s.cfg.ResolveHosts() && s.svc.HostExcepts() {
 			c.sessionLate = true // an exception on its hostname may still let it in
 		} else {
-			s.svc.LogSessionLimit(ip, max, c.logMask(c.nick))
+			s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
 			s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", orStr(c.nick, "[Unknown user]"), ip, n, max)
 			s.quit(c, s.cfg.Messages.TooManyText())
 			return
@@ -617,10 +618,7 @@ func (s *Server) quitAs(c *Client, reason, own string) {
 	delete(s.held, c)
 	delete(s.clients, c.uid)
 	s.monitorDrop(c)
-	if s.perIP[c.ip]--; s.perIP[c.ip] <= 0 {
-		delete(s.perIP, c.ip)
-		s.svc.SessionsGone(c.ip) // max_session_kill counts again from 0
-	}
+	s.uncountIP(c)
 	s.doneUnregistered(c)
 	if c.registered {
 		s.local--

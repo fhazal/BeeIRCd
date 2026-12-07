@@ -105,13 +105,10 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	if a, err := netip.ParseAddr(old); err == nil && a.Unmap().IsLoopback() {
 		gatewayTLS = true // same machine: nothing travels in the clear
 	}
-	if s.perIP[old]--; s.perIP[old] <= 0 {
-		delete(s.perIP, old)
-		s.svc.SessionsGone(old) // max_session_kill counts again from 0
-	}
 	s.doneUnregistered(c)
+	s.uncountIP(c)
 	c.ip, c.host = ip, host
-	s.perIP[ip]++
+	s.countIP(c)
 	c.webirc = name
 	c.certfp = "" // the gateway's certificate is not the person's
 	c.tls = gatewayTLS && slices.Contains(strings.Fields(flags), "secure")
@@ -137,7 +134,7 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 		max = n // the gateway gave the hostname: an exception on it counts too
 	}
 	if n := s.sessions(ip); n > max {
-		s.svc.LogSessionLimit(ip, max, c.logMask(c.nick))
+		s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
 		s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d) (WEBIRC %s)", orStr(c.nick, "[Unknown user]"), ip, n, max, name)
 		s.quit(c, s.cfg.Messages.TooManyText())
 		return
