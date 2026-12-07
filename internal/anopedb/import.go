@@ -279,6 +279,7 @@ func (im *importer) accountSettings(a *store.Account, nc Object, nas []Object, s
 	a.AutoOp = nc.Bool("AUTOOP")
 	a.KeepModes = nc.Bool("NS_KEEP_MODES")
 	a.ChanStats = nc.Bool("NS_STATS")
+	a.UseMsg = nc.Bool("MSG")
 	a.MemoNotify = nc.Bool("MEMO_RECEIVE")
 	a.MemoSignon = nc.Bool("MEMO_SIGNON")
 	a.MemoMail = nc.Bool("MEMO_MAIL")

@@ -809,13 +809,13 @@ func (s *Services) showNews(uid string, bot *service, kind, label string) {
 	if kind == store.NewsRandom {
 		n := list[s.randNews%len(list)]
 		s.randNews = (s.randNews + 1) % len(list)
-		s.host.Notice(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
+		s.botSay(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
 		return
 	}
 	if len(list) > newsShown {
 		list = list[len(list)-newsShown:]
 	}
 	for _, n := range list {
-		s.host.Notice(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
+		s.botSay(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
 	}
 }

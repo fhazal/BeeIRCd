@@ -247,7 +247,7 @@ func (s *Services) svcReply(c *Client, sv *service, text string) {
 	if s.fantasyBot != nil && sv == s.chanServ { // a fantasy command: the bot answers
 		sv = s.fantasyBot
 	}
-	s.host.Notice(sv.user.UID, c.user.UID, text)
+	s.botSay(sv.user.UID, c.user.UID, text)
 }
 
 func (s *Services) ns(c *Client, format string, a ...any) {

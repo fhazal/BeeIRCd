@@ -68,3 +68,6 @@ func (s Services) checkMore() error {
 	}
 	return nil
 }
+
+// UsePrivmsgOn is use_privmsg with its default (on).
+func (s Services) UsePrivmsgOn() bool { return s.UsePrivmsg == nil || *s.UsePrivmsg }

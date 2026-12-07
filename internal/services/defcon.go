@@ -69,7 +69,7 @@ func osDefcon(s *Services, c *Client, args []string) {
 		text := fmt.Sprintf("The Defcon level is now at: %d", n) // Anope's wording
 		for _, oc := range s.clients {
 			if !oc.closed {
-				s.host.Notice(s.global.user.UID, oc.user.UID, text)
+				s.botSay(s.global.user.UID, oc.user.UID, text)
 			}
 		}
 		s.snotice('a', "%s changed the DEFCON level to %d (%s)", c.user.Nick, n, defconWords[n])

@@ -696,6 +696,11 @@ type Services struct {
 	MaxEntryMsgs int `toml:"max_entrymsgs"` // ChanServ ENTRYMSG lines per channel (5)
 	MaxBadwords  int `toml:"max_badwords"`  // BotServ BADWORDS per channel (32)
 	MaxChannels  int `toml:"max_channels"`  // channels one account may register (20)
+
+	// UsePrivmsg lets people choose NickServ SET MESSAGE: the bots talk
+	// to them with PRIVMSG instead of NOTICE (Anope's useprivmsg). On by
+	// default; off refuses the option and every account gets notices.
+	UsePrivmsg *bool `toml:"use_privmsg"`
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0
@@ -816,7 +821,7 @@ func (s Services) checkLogEvents() error {
 // options; nick_fields and chan_fields can't take these names.
 var (
 	NickSetOptions = []string{"PASSWORD", "EMAIL", "KILL", "PROTECT", "ENFORCE", "SECURE", "HIDE", "AUTOOP",
-		"KEEPMODES", "PRIVATE", "NEVEROP", "NOEXPIRE", "LANGUAGE", "URL", "GREET", "DISPLAY", "CHANSTATS"}
+		"KEEPMODES", "PRIVATE", "NEVEROP", "NOEXPIRE", "LANGUAGE", "URL", "GREET", "DISPLAY", "CHANSTATS", "MESSAGE", "MSG"}
 	ChanSetOptions = []string{"DESC", "DESCRIPTION", "FOUNDER", "SUCCESSOR", "MLOCK", "KEEPTOPIC", "TOPICLOCK",
 		"SECURE", "SECUREOPS", "LEAVEOPS", "PRIVATE", "RESTRICTED", "PEACE", "SECUREFOUNDER", "SIGNKICK",
 		"AUTOOP", "NOEXPIRE", "KEEPMODES", "PERSIST", "OVERFLOW", "BANTYPE", "ENTRYMSG", "URL", "MEMOLEVEL", "AUTOVOP", "CHANSTATS"}

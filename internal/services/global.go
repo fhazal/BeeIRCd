@@ -92,7 +92,7 @@ func (s *Services) globalSend(c *Client, sv *service, server string, lines []str
 			continue
 		}
 		for _, l := range lines {
-			s.host.Notice(s.global.user.UID, oc.user.UID, l)
+			s.botSay(s.global.user.UID, oc.user.UID, l)
 		}
 		n++
 	}
