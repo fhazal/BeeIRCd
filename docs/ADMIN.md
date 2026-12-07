@@ -1558,6 +1558,7 @@ difference is a warning to opers, not a refusal.
 | `help_channel` | `""` | A help channel (Anope's `m_helpchan`), like `"#help"`: whoever gets op (or more) there gets user mode `+h` (helper) from HelpServ, also on other servers, and loses it with the op (deop, part, kick) unless they are an oper or on the HelpServ helper list. Empty = off |
 | `memo_send_delay` | `3s` | Wait between two memos (`0s` off; opers don't wait) |
 | `use_privmsg` | `true` | People may choose NickServ `SET MESSAGE ON`: the service bots talk to them with PRIVMSG instead of NOTICE (Anope's `useprivmsg`; opers: `SASET MESSAGE <nick> ON\|OFF`). `false` refuses the option, and accounts that have it on get notices again |
+| `restore_on_recover` | `true` | After NickServ `RECOVER` of an old session identified to the same account, the new one joins that session's channels and gets its status there (op, voice ...) back (Anope's `restoreonrecover`) |
 | `max_access` | `32` | Masks on one NickServ `ACCESS` list (Anope's `accessmax`; 1 to 1000). `/as set max-access` |
 | `max_nicks` | `10` | Nicks one account may have with NickServ `GROUP` (Anope's `maxaliases`; 1 to 100). `/as set max-nicks` |
 | `max_akick` | `100` | Entries on one channel's ChanServ `AKICK` list, also for `CLONE` (Anope's `autokickmax`; 1 to 5000). `/as set max-akick` |

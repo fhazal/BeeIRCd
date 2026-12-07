@@ -30,8 +30,8 @@ func nickServCommands() map[string]svcCmd {
 			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password. You must be online a little while first (reg_delay), and one\nconnection or IP waits between two REGISTERs (reg_interval; 30 s each).\nExample: /ns register honeypot42 bee@example.org", nsRegister},
 		"IDENTIFY": {"IDENTIFY [account] <password>", "prove the nick is yours",
 			"Identifies you to your account. Give an account to identify to it while\nusing another nick.\nExample: /ns identify honeypot42", nsIdentify},
-		"LOGOUT": {"LOGOUT", "stop being identified",
-			"You stay connected with the same nick, but no longer identified.", nsLogout},
+		"LOGOUT": {"LOGOUT [nick [REVALIDATE]]", "stop being identified",
+			"You stay connected with the same nick, but no longer identified.\nOpers with flag s may give someone's nick to log them out; with\nREVALIDATE NickServ asks them to identify again.", nsLogout},
 		"RECOVER": {"RECOVER <nick> [password]", "get your nick back",
 			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already. It also ends the hold NickServ\nputs on a nick for a minute after renaming someone off it.\nExample: /ns recover Bee honeypot42", nsRecover},
 		"GROUP": {"GROUP <nick> [password]", "add this nick to your account",
@@ -281,6 +281,10 @@ func nsIdentify(s *Services, c *Client, args []string) {
 }
 
 func nsLogout(s *Services, c *Client, args []string) {
+	if len(args) > 0 {
+		nsLogoutOther(s, c, args)
+		return
+	}
 	if c.accountID == 0 {
 		s.ns(c, "You aren't identified.")
 		return
@@ -350,6 +354,7 @@ func nsRecover(s *Services, c *Client, args []string) {
 	s.withOwnership(c, a, argAt(args, 1), func() {
 		s.nsLogCmd(c, "for %s", nick)
 		s.releaseHolds(a.ID) // identified already: login won't free it
+		restore := s.recoverChannels(nick, a.ID)
 		s.ghost(c, nick)
 		fresh, err := s.store.AccountByID(a.ID)
 		if err != nil || fresh == nil {
@@ -362,6 +367,7 @@ func nsRecover(s *Services, c *Client, args []string) {
 		}
 		s.forceNick(c, nick)
 		s.ns(c, "You now have %s.", nick)
+		s.recoverRejoin(c, restore)
 	}, func() { s.nsLogCmd(c, "with an invalid password for %s", a.Name) })
 }
 

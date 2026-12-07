@@ -701,6 +701,10 @@ type Services struct {
 	// to them with PRIVMSG instead of NOTICE (Anope's useprivmsg). On by
 	// default; off refuses the option and every account gets notices.
 	UsePrivmsg *bool `toml:"use_privmsg"`
+	// RestoreOnRecover: after NickServ RECOVER of a session identified
+	// to the same account, the new one joins that session's channels and
+	// gets its status back (Anope's restoreonrecover). On by default.
+	RestoreOnRecover *bool `toml:"restore_on_recover"`
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0

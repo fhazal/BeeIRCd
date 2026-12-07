@@ -71,3 +71,6 @@ func (s Services) checkMore() error {
 
 // UsePrivmsgOn is use_privmsg with its default (on).
 func (s Services) UsePrivmsgOn() bool { return s.UsePrivmsg == nil || *s.UsePrivmsg }
+
+// RestoreOnRecoverOn is restore_on_recover with its default (on).
+func (s Services) RestoreOnRecoverOn() bool { return s.RestoreOnRecover == nil || *s.RestoreOnRecover }
