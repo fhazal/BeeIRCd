@@ -32,3 +32,29 @@ func TestServicesLimits(t *testing.T) {
 		}
 	}
 }
+
+// Unknown DEFCON options and modes that can't be forced are config
+// errors; the defaults are BeeIRCd's old levels.
+func TestDefconSettings(t *testing.T) {
+	for _, bad := range []Services{
+		{DefconLevel2: "nonewclients nosuchthing"},
+		{DefconChanModes: "R"},
+		{DefconChanModes: "+o"},
+		{DefconChanModes: "+l"},
+		{DefconChanModes: "+Rk key"},
+		{DefconSessionLimit: -1},
+	} {
+		if err := bad.checkMore(); err == nil {
+			t.Errorf("%+v: no error", bad)
+		}
+	}
+	ok := Services{DefconLevel3: "none", DefconChanModes: "+Rl 50", DefconLevel1: "forcechanmodes SilentOperOnly"}
+	if err := ok.checkMore(); err != nil {
+		t.Error(err)
+	}
+	var def Services
+	if !def.DefconHas(4, "nonewnicks") || def.DefconHas(4, "nonewmemos") || !def.DefconHas(1, "operonly") ||
+		ok.DefconHas(3, "nonewnicks") || !ok.DefconHas(1, "silentoperonly") || def.DefconHas(5, "nonewnicks") {
+		t.Error("DefconHas")
+	}
+}

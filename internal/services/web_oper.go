@@ -283,9 +283,6 @@ func (s *Services) WebSessions(max int) (limit int, busiest []SessionHost, excep
 	return limit, busiest, excepts
 }
 
-// DefconWords says what DEFCON level n does.
-func DefconWords(n int) string { return defconWords[n] }
-
 // WebIgnores are the live OperServ IGNORE entries (a run-out one stays
 // while READONLY or NOEXPIRE is on, as for IGNORE itself).
 func (s *Services) WebIgnores() []store.Ignore {

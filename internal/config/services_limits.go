@@ -66,7 +66,7 @@ func (s Services) checkMore() error {
 			return fmt.Errorf("[services] %s %d: must be 1 to %d (unset or 0 = %d)", l.key, n, l.max, l.def)
 		}
 	}
-	return nil
+	return s.checkDefcon()
 }
 
 // UsePrivmsgOn is use_privmsg with its default (on).

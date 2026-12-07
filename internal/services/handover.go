@@ -68,6 +68,7 @@ func (s *Services) HandoverLoad(h *Handover, uid func(old string) string) {
 	}
 	if h != nil {
 		s.readonly, s.noexpire, s.defcon = h.ReadOnly, h.NoExpire, h.Defcon
+		s.defconModesSet = s.defconOn("forcechanmodes") // they were set before the hand-over
 		for old, hu := range h.Users {
 			c := s.clients[uid(old)]
 			if c == nil {

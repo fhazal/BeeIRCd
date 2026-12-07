@@ -22,7 +22,11 @@ func csModeCommand(s *Services, c *Client, args []string) {
 	sub := strings.ToUpper(argAt(args, 1))
 	switch {
 	case sub == "LOCK":
-		switch op := strings.ToUpper(argAt(args, 2)); op {
+		op := strings.ToUpper(argAt(args, 2))
+		if op != "LIST" && s.defconBlocks(c, s.chanServ, "nomlockchanges") {
+			return
+		}
+		switch op {
 		case "ADD", "SET":
 			s.mlockSet(c, reg, op, args[min(3, len(args)):])
 		case "DEL":

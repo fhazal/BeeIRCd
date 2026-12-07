@@ -709,6 +709,22 @@ type Services struct {
 	// SERVER line, naming the oper who sent it (Anope's anonymousglobal =
 	// no). Off by default: the lines come from Global alone.
 	GlobalShowNick bool `toml:"global_show_nick"`
+
+	// OperServ DEFCON (Anope's os_defcon block); see services_defcon.go.
+	// DefconLevel4..1 list what each level does, like "nonewchannels
+	// nonewnicks"; unset keeps BeeIRCd's levels, "none" does nothing.
+	DefconLevel4       string    `toml:"defcon_level4"`
+	DefconLevel3       string    `toml:"defcon_level3"`
+	DefconLevel2       string    `toml:"defcon_level2"`
+	DefconLevel1       string    `toml:"defcon_level1"`
+	DefconSessionLimit int       `toml:"defcon_session_limit"` // reducedsessions (2)
+	DefconAkillExpire  *Duration `toml:"defcon_akill_expire"`  // akillnewclients (5m)
+	DefconAkillReason  string    `toml:"defcon_akill_reason"`  // nonewclients and akillnewclients
+	DefconChanModes    string    `toml:"defcon_chanmodes"`     // forcechanmodes ("+R")
+	DefconTimeout      *Duration `toml:"defcon_timeout"`       // back to 5 after this (0 = never)
+	DefconGlobal       *bool     `toml:"defcon_global"`        // Global notice on a change (on)
+	DefconMessage      string    `toml:"defcon_message"`       // sent after it, below 5
+	DefconOffMessage   string    `toml:"defcon_off_message"`   // sent instead at 5
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0

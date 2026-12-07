@@ -113,7 +113,7 @@ func (s *Services) emailFull(email string, except int64) int {
 }
 
 func nsRegister(s *Services, c *Client, args []string) {
-	if s.defconBlocks(c, s.nickServ, 4) {
+	if s.defconBlocks(c, s.nickServ, "nonewnicks") {
 		return
 	}
 	u := c.user
@@ -372,6 +372,9 @@ func nsRecover(s *Services, c *Client, args []string) {
 }
 
 func nsGroup(s *Services, c *Client, args []string) {
+	if s.defconBlocks(c, s.nickServ, "nonewnicks") {
+		return
+	}
 	u := c.user
 	if len(args) < 1 {
 		s.ns(c, "Syntax: GROUP <nick> [password]")

@@ -189,7 +189,7 @@ func (s *Services) csChanOper(c *Client, name string) (reg *store.Channel, asOpe
 }
 
 func csRegister(s *Services, c *Client, args []string) {
-	if s.defconBlocks(c, s.chanServ, 4) {
+	if s.defconBlocks(c, s.chanServ, "nonewchannels") {
 		return
 	}
 	u := c.user
@@ -1237,6 +1237,9 @@ func csSet(s *Services, c *Client, args []string) {
 		}
 		save("The founder of %s is now %s.", reg.Name, target.Name)
 	case "MLOCK":
+		if s.defconBlocks(c, s.chanServ, "nomlockchanges") {
+			return
+		}
 		s.mlockSet(c, reg, "SET", args[min(2, len(args)):])
 	case "KEEPTOPIC":
 		toggle(&reg.KeepTopic, "Keep topic", false, "keeptopic")

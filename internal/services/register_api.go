@@ -48,7 +48,7 @@ func (s *Services) RegisterAccount(uid, account, email, pw string, done func(Reg
 	case !s.LocalPasswords():
 		fail("TEMPORARILY_UNAVAILABLE", "Accounts on this network are made somewhere else")
 		return
-	case s.DefconLevel() <= 4:
+	case s.defconOn("nonewnicks"):
 		fail("TEMPORARILY_UNAVAILABLE", "New registrations are paused on this network")
 		return
 	case c.accountID != 0:

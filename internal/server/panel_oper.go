@@ -437,7 +437,7 @@ func (s *Server) panelSvc(po *control.PanelOper, kind string) control.Response {
 	case "defcon":
 		out.Defcon = s.svc.DefconLevel()
 		for n := 1; n <= 5; n++ {
-			out.Levels = append(out.Levels, services.DefconWords(n))
+			out.Levels = append(out.Levels, s.svc.DefconWords(n))
 		}
 		out.CanDefcon, out.CanIgnore = has('a'), has('k')
 		if out.CanIgnore {

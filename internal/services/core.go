@@ -121,6 +121,11 @@ type Services struct {
 	net    *state.Network
 	store  *store.Store
 
+	// defconUntil is when defcon_timeout returns to DEFCON 5 (zero: never);
+	// defconModesSet: forcechanmodes put defcon_chanmodes on the channels.
+	defconUntil    time.Time
+	defconModesSet bool
+
 	// secretDone runs on the loop (as a new job) after every password
 	// check or hash finished, so the server can go on with that client's
 	// held lines in order.
@@ -360,6 +365,9 @@ func (s *Services) handle(ev state.Event) {
 		s.logJoin(e)
 		c := s.clients[e.UID]
 		ch := s.net.Channel(e.Channel)
+		if e.Created {
+			s.defconNewChannel(e.Channel)
+		}
 		if c != nil && !c.closed && ch != nil && ch.Member(c.user) != nil {
 			s.csJoin(c, ch, e.Created)
 			s.helpChanCheck(c, e.Channel)
@@ -370,6 +378,7 @@ func (s *Services) handle(ev state.Event) {
 			s.csAfterUserModes(ch, fromState(e.Changes))
 		}
 		if ch := s.net.Channel(e.Channel); ch != nil && len(e.Changes) > 0 {
+			s.defconModeCheck(ch, e)
 			s.csModesChanged(ch)
 			s.helpChanModes(ch)
 		}
@@ -438,6 +447,7 @@ func (s *Services) Tick(now time.Time) {
 	}
 	s.flushHitCaps(now)
 	s.expireHolds(now)
+	s.defconTick(now)
 	s.Flush()
 }
 

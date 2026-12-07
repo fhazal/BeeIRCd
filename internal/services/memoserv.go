@@ -183,7 +183,7 @@ func msRSend(s *Services, c *Client, args []string) { s.memoSend(c, args, true) 
 // memo back when it is first read.
 func (s *Services) memoSend(c *Client, args []string, receipt bool) {
 	cmd := map[bool]string{false: "SEND", true: "RSEND"}[receipt]
-	if !c.isOper() && s.defconBlocks(c, s.memoServ, 3) {
+	if !c.isOper() && s.defconBlocks(c, s.memoServ, "nonewmemos") {
 		return
 	}
 	from, ok := s.msIdentified(c)

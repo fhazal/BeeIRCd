@@ -66,7 +66,7 @@ How to set each one up is in [ADMIN.md](ADMIN.md); installing is in [INSTALL.md]
 | Services on their own server, SASL relayed over links | ✅ | to BeeIRCd services or to Anope |
 | Network bans (AKILL, ZLINE, SHUN, ELINE, Q-lines) shared live | ✅ | K-lines stay on one server |
 | `/MAP`, `/LINKS`, `/CONNECT`, `/SQUIT`, remote `/STATS`, `/MOTD`, `/VERSION`, `/ADMIN`, `/TIME`, `WHOIS nick nick` | ✅ | |
-| OperServ JUPE, NOOP, DEFCON, SERVER | ✅ | |
+| OperServ JUPE, NOOP, DEFCON (levels set in `[services] defcon_level4..1`: nomlockchanges, forcechanmodes, reducedsessions, silentoperonly, akillnewclients and the rest, plus timeout and messages), SERVER | ✅ | |
 | IRCv3 netsplit and netjoin batches, optional hidden splits | ✅ | |
 | Link rules (`rule`, `rule_for` on a link block): link only while the network is in the right shape | ✅ | UnrealIRCd's crule words `connected`, `directcon`, `via`, `directop`; `deny link` written as a rule |
 | `beeircd link-info` prints what the other server needs | ✅ | the installer can set up a leaf for you |

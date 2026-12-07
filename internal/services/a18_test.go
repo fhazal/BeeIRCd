@@ -3,8 +3,11 @@ package services
 import (
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/fhazal/beeircd/internal/config"
 	"github.com/fhazal/beeircd/internal/state"
+	"github.com/fhazal/beeircd/internal/store"
 )
 
 // [services] max_entrymsgs, max_access and max_channels change the limits
@@ -380,5 +383,107 @@ func TestGlobalShowNick(t *testing.T) {
 	svc.Message(op.UID, gl, "GLOBAL")
 	if got := noticeTo(h, "Plain"); got != "[Op] one\n[Op] two" {
 		t.Errorf("with nick: %q", got)
+	}
+}
+
+// newcomer connects now from ip (not a netjoin).
+func newcomer(t *testing.T, h *fakeHost, uid, nick, ip string) *state.User {
+	t.Helper()
+	u := &state.User{UID: uid, Nick: nick, Ident: "~x", Host: nick + ".example", RealHost: nick + ".example",
+		IP: ip, Server: "leaf.test", Modes: map[byte]bool{}, SignOn: time.Now()}
+	h.emitFlush(t, &state.UserAdd{User: u})
+	return u
+}
+
+// The DEFCON options of Anope's os_defcon: each level does what
+// [services] defcon_levelN says.
+func TestDefconOptions(t *testing.T) {
+	svc, h := newServices(t)
+	os, ns, cs := h.net.UserByNick("OperServ"), h.net.UserByNick("NickServ"), h.net.UserByNick("ChanServ")
+	bee := regChannel(t, svc, h, "1LFAAAAAA", "Bee")
+	boss := helpUser(t, h, "1LFAAAAAC", "Boss")
+	h.opers = map[string]string{boss.UID: "oa"}
+	sc := &svc.cfg.Services
+	sc.DefconLevel4 = "nomlockchanges forcechanmodes"
+	sc.DefconLevel3 = "none"
+	sc.DefconLevel2 = "silentoperonly reducedsessions"
+	sc.DefconLevel1 = "akillnewclients"
+	sc.DefconSessionLimit = 1
+	sc.DefconAkillReason = "Closed for now"
+	sc.DefconMessage, sc.DefconOffMessage = "Hold tight.", "All clear."
+	sc.DefconTimeout = &config.Duration{Duration: time.Hour}
+	hive := func() *state.Channel { return h.net.Channel("#hive") }
+
+	// 4: mode locks frozen, +R forced everywhere and kept.
+	svc.Message(boss.UID, os, "DEFCON 4")
+	got := noticeTo(h, "Boss")
+	if !strings.Contains(got, "Services are now at DEFCON 4.") || !strings.Contains(got, "* No mode lock changes") ||
+		!strings.Contains(got, "* Force channel modes (+R) to be set on all channels") || strings.Contains(got, "registrations") {
+		t.Errorf("DEFCON 4: %q", got)
+	}
+	if got := noticeTo(h, "Bee"); got != "The Defcon level is now at: 4\nHold tight." {
+		t.Errorf("Global at 4: %q", got)
+	}
+	if !hive().HasMode('R') {
+		t.Error("#hive not +R")
+	}
+	svc.Message(bee.UID, cs, "MODE #hive LOCK ADD +s")
+	svc.Message(bee.UID, cs, "SET #hive MLOCK +s")
+	if got := noticeTo(h, "Bee"); strings.Count(got, defconBusy) != 2 {
+		t.Errorf("mode lock at 4: %q", got)
+	}
+	h.emitFlush(t, &state.ChannelMode{Source: bee.UID, Channel: "#hive", By: "Bee", Changes: []state.ModeChange{{Add: false, Mode: 'R'}}})
+	if !hive().HasMode('R') {
+		t.Error("-R by Bee stayed")
+	}
+	h.emitFlush(t, &state.Join{UID: bee.UID, Channel: "#new", TS: 2})
+	if ch := h.net.Channel("#new"); ch == nil || !ch.HasMode('R') {
+		t.Error("new channel not +R")
+	}
+
+	// 3 ("none"): nothing, and the forced modes are taken back.
+	svc.Message(boss.UID, os, "DEFCON 3")
+	if got := noticeTo(h, "Boss"); strings.Contains(got, "* ") {
+		t.Errorf("DEFCON 3 does something: %q", got)
+	}
+	if hive().HasMode('R') || h.net.Channel("#new").HasMode('R') {
+		t.Error("+R not taken back")
+	}
+
+	// 2: silent for non-opers; a second connection from one IP goes.
+	svc.Message(boss.UID, os, "DEFCON 2")
+	noticeTo(h, "Bee")
+	svc.Message(bee.UID, ns, "INFO Bee")
+	if got := noticeTo(h, "Bee"); got != "" {
+		t.Errorf("silentoperonly answered: %q", got)
+	}
+	newcomer(t, h, "1LFAAAAAD", "One", "192.0.2.7")
+	newcomer(t, h, "1LFAAAAAE", "Two", "192.0.2.7")
+	if h.net.UserByNick("One") == nil || h.net.UserByNick("Two") != nil {
+		t.Error("reducedsessions: want One kept and Two gone")
+	}
+
+	// 1: an AKILL on the newcomer's host, and out.
+	svc.Message(boss.UID, os, "DEFCON 1")
+	newcomer(t, h, "1LFAAAAAF", "Three", "192.0.2.8")
+	if h.net.UserByNick("Three") != nil {
+		t.Error("akillnewclients: Three still on")
+	}
+	found := false
+	for _, b := range svc.liveAkills() {
+		found = found || (strings.EqualFold(b.Mask, "*@Three.example") && strings.Contains(b.Reason, "Closed for now") && b.Kind == store.BanAkill)
+	}
+	if !found {
+		t.Errorf("no AKILL on *@Three.example: %+v", svc.liveAkills())
+	}
+
+	// The timeout brings 5 back, with the off message.
+	noticeTo(h, "Bee")
+	svc.Tick(time.Now().Add(2 * time.Hour))
+	if svc.DefconLevel() != 5 {
+		t.Errorf("after the timeout: DEFCON %d", svc.DefconLevel())
+	}
+	if got := noticeTo(h, "Bee"); got != "All clear." {
+		t.Errorf("off message: %q", got)
 	}
 }
