@@ -394,6 +394,7 @@ func (im *importer) channels(_ []Object, by map[string][]Object) error {
 		c.Peace = ci.Bool("PEACE")
 		c.SecureFounder = ci.Bool("SECUREFOUNDER")
 		c.SignKick = ci.Bool("SIGNKICK") || ci.Bool("SIGNKICK_LEVEL")
+		c.SignKickAlways = ci.Bool("SIGNKICK")
 		c.KeepModes = ci.Bool("CS_KEEP_MODES")
 		c.Persist = ci.Bool("PERSIST")
 		c.ChanStats = ci.Bool("CS_STATS")
@@ -513,8 +514,18 @@ func (im *importer) access(_ []Object, by map[string][]Object) error {
 			continue
 		}
 		a := im.accountFor(mask)
+		if a == nil && (strings.ContainsAny(mask, "!@*?") || strings.HasPrefix(mask, "#")) {
+			// A mask or #channel entry (Anope 2.0 has both).
+			if flags != "" {
+				im.change("%s: access for %s FLAGS +%s became level %d (mask entries have levels only)", c.Name, mask, flags, lvl)
+			}
+			if err := im.st.SetMaskAccess(c, mask, lvl, o.Get("creator"), "", orNow(o.Time("created"))); err != nil {
+				im.skip("%s: access for %s: %v", c.Name, mask, err)
+			}
+			continue
+		}
 		if a == nil {
-			im.skip("%s: access for %s (level %d): BeeIRCd keeps access for registered nicks only", c.Name, mask, lvl)
+			im.skip("%s: access for %s (level %d): not a registered nick, a mask or a channel", c.Name, mask, lvl)
 			continue
 		}
 		if a.ID == c.FounderID {

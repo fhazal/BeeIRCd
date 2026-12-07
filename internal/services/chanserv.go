@@ -3,6 +3,7 @@ package services
 import (
 	"fmt"
 	"net"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -46,7 +47,7 @@ func chanServCommands() map[string]svcCmd {
 		"VOP": level(store.LevelVOP),
 		"UOP": level(store.LevelUOP),
 		"ACCESS": {"ACCESS #chan ADD|DEL|LIST|VIEW|CLEAR ...", "the access list with levels",
-			"ACCESS #chan ADD <nick> <level> [description]   level 1-10000, or VOP, AOP, SOP...\nACCESS #chan DEL {<nick> | <num> | <list>}\nACCESS #chan LIST [<pattern> | <list>]\nACCESS #chan VIEW [<pattern> | <list>]   with who added them and when\nACCESS #chan CLEAR   (founder)\nLevels: UOP 1, VOP 3, HOP 4, AOP 5, SOP 10, QOP 10000. What each level may do is\nin LEVELS. ADD and DEL need ACCESS_CHANGE, LIST and VIEW need ACCESS_LIST. You can\nonly give levels below your own.\nExample: /cs access #bchat add ember 5", csAccess},
+			"ACCESS #chan ADD <nick> <level> [description]   level 1-10000, or VOP, AOP, SOP...\nACCESS #chan DEL {<nick> | <num> | <list>}\nACCESS #chan LIST [<pattern> | <list>]\nACCESS #chan VIEW [<pattern> | <list>]   with who added them and when\nACCESS #chan CLEAR   (founder)\nLevels: UOP 1, VOP 3, HOP 4, AOP 5, SOP 10, QOP 10000. What each level may do is\nin LEVELS. ADD and DEL need ACCESS_CHANGE, LIST and VIEW need ACCESS_LIST. You can\nonly give levels below your own.\nInstead of a nick, ADD and DEL take a mask (nick!user@host: everyone who\nmatches gets the level) or a registered #channel (everyone on its access\nlist gets it). A nick that isn't registered becomes *!*@their host.\nExample: /cs access #bchat add ember 5", csAccess},
 		"LEVELS": {"LEVELS #chan SET|DISABLE|LIST|RESET ...", "what each level may do",
 			"LEVELS #chan LIST   every privilege and the level it needs\nLEVELS #chan SET <privilege> {<level> | FOUNDER}   0 = everyone in the channel\nLEVELS #chan DISABLE <privilege>   nobody, not even the founder\nLEVELS #chan RESET   back to the defaults\nSET, DISABLE and RESET are for the founder; LIST needs ACCESS_LIST.\nExample: /cs levels #bchat set autovoice 0   (voice everyone who joins)", csLevels},
 		"STATUS": {"STATUS #chan [nick]", "someone's access and why",
@@ -85,8 +86,8 @@ You may only give letters whose privileges you have. Needs ACCESS_CHANGE
   b BAN  u UNBAN  k KICK  i INVITE  t TOPIC  G GETKEY  I INFO  m MEMO
   N NOKICK  B SAY  c fantasy commands  g greet
 Example: /cs flags #bchat ember +Otv`, csFlags},
-		"CLONE": {"CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS]", "copy one channel's setup to another",
-			"CLONE #from #to          settings, mode lock, LEVELS, and the access, AKICK and\n                         bad word entries #to doesn't have yet\nCLONE #from #to ACCESS   only the access list (AKICK, BADWORDS likewise)\nEntries already on #to stay. #to keeps its founder, successor, description,\nURL and topic. Both channels must be registered; needs SET on both, and ALL and\nACCESS need the founder of #to.\nExample: /cs clone #bchat #bchat-dev", csClone},
+		"CLONE": {"CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS|LEVELS]", "copy one channel's setup to another",
+			"CLONE #from #to          settings, mode lock, LEVELS, and the access, AKICK and\n                         bad word entries #to doesn't have yet\nCLONE #from #to ACCESS   only the access list (AKICK, BADWORDS likewise)\nCLONE #from #to LEVELS   only LEVELS (those of #to are replaced)\nEntries already on #to stay. #to keeps its founder, successor, description,\nURL and topic. Both channels must be registered; needs SET on both, and ALL,\nACCESS and LEVELS need the founder of #to.\nExample: /cs clone #bchat #bchat-dev", csClone},
 		"TOPIC": {"TOPIC #chan [SET|APPEND|PREPEND|LOCK|UNLOCK] [text]", "set or lock the topic",
 			"TOPIC #chan <text>           set the topic (SET may come first)\nTOPIC #chan SET              with no text: clear the topic\nTOPIC #chan APPEND <text>    add to the end\nTOPIC #chan PREPEND <text>   add to the front\nTOPIC #chan LOCK|UNLOCK      only those with TOPIC may change it (the old TOPICLOCK)\nNeeds TOPIC (AOP by default); LOCK and UNLOCK need SET.", csTopic},
 		"MODE": {"MODE #chan LOCK|SET|CLEAR ...", "channel modes and the mode lock",
@@ -102,7 +103,7 @@ Example: /cs flags #bchat ember +Otv`, csFlags},
 			"Nobody can use a suspended channel: everyone is kicked and kept out, and\nChanServ commands on it are refused. Expiry like +7d; without it the channel\nstays suspended until UNSUSPEND. Opers with flag s.", csSuspend},
 		"UNSUSPEND": {"UNSUSPEND #chan", "open a suspended channel again (opers)", "Opers with flag s.", csUnsuspend},
 		"SET": {"SET <option> #chan <value>", "change channel settings",
-			"SET DESCRIPTION #chan <text>\nSET FOUNDER #chan <nick>        (founder) Opers with flag s too.\nSET SUCCESSOR #chan <nick>|OFF  (founder) gets the channel if the founder's\n                                account goes\nSET SECUREFOUNDER #chan ON|OFF  (founder) only the real founder has founder\n                                rights, not the FOUNDER privilege (on)\nSET KEEPTOPIC #chan ON|OFF      the topic comes back when the channel reopens (on)\nSET KEEPMODES #chan ON|OFF      the modes come back when the channel reopens\nSET PEACE #chan ON|OFF          nobody can kick, ban or deop someone at their\n                                level or above (on)\nSET RESTRICTED #chan ON|OFF     only people on the access list may stay\nSET SECURE #chan ON|OFF         access only for people who identified, not for\n                                ones NickServ ACCESS recognises (on)\nSET SECUREOPS #chan ON|OFF      only those allowed a status may hold it\nSET SIGNKICK #chan ON|OFF       kicks show who asked for them (on)\nSET AUTOOP #chan ON|OFF         ChanServ gives status on join (on)\nSET PERSIST #chan ON|OFF        ChanServ keeps the channel open when empty\nSET OVERFLOW #chan <#other>|OFF people who can't get in (full, +i, +k,\n                                banned) go to #other: mode lock +L\nSET PRIVATE #chan ON|OFF        hide from /cs list and /cs info for outsiders\nSET CHANSTATS #chan ON|OFF      count what people say here (STATS, TOP); only\n                                people with NickServ SET CHANSTATS on count\nSET BANTYPE #chan 0-3           0 *!user@host, 1 *!*user@host, 2 *!*@host (default),\n                                3 *!*user@*.domain\nSET URL #chan <url>|OFF\nSET <field> #chan [text]       the network's extra INFO fields (like ICQ), if\n                                it has any; without text, it is removed\nSET NOEXPIRE #chan ON|OFF       (opers with flag s) the channel never expires\nEverything else needs the SET privilege. The mode lock is in MODE, entry\nmessages in ENTRYMSG, the topic lock in TOPIC.\nConferenceRoom shortcuts: MEMOLEVEL <level>, AUTOVOP ON|OFF, LEAVEOPS ON|OFF.", csSet},
+			"SET DESCRIPTION #chan <text>\nSET FOUNDER #chan <nick>        (founder) Opers with flag s too.\nSET SUCCESSOR #chan <nick>|OFF  (founder) gets the channel if the founder's\n                                account goes\nSET SECUREFOUNDER #chan ON|OFF  (founder) only the real founder has founder\n                                rights, not the FOUNDER privilege (on)\nSET KEEPTOPIC #chan ON|OFF      the topic comes back when the channel reopens (on)\nSET KEEPMODES #chan ON|OFF      the modes come back when the channel reopens\nSET PEACE #chan ON|OFF          nobody can kick, ban or deop someone at their\n                                level or above (on)\nSET RESTRICTED #chan ON|OFF     only people on the access list may stay\nSET SECURE #chan ON|OFF         access only for people who identified, not for\n                                ones NickServ ACCESS recognises (on)\nSET SECUREOPS #chan ON|OFF      only those allowed a status may hold it\nSET SIGNKICK #chan ON|LEVEL|OFF kicks show who asked for them; LEVEL\n                   (default): not kicks by those with the SIGNKICK privilege\nSET AUTOOP #chan ON|OFF         ChanServ gives status on join (on)\nSET PERSIST #chan ON|OFF        ChanServ keeps the channel open when empty\nSET OVERFLOW #chan <#other>|OFF people who can't get in (full, +i, +k,\n                                banned) go to #other: mode lock +L\nSET PRIVATE #chan ON|OFF        hide from /cs list and /cs info for outsiders\nSET CHANSTATS #chan ON|OFF      count what people say here (STATS, TOP); only\n                                people with NickServ SET CHANSTATS on count\nSET BANTYPE #chan 0-3           0 *!user@host, 1 *!*user@host, 2 *!*@host (default),\n                                3 *!*user@*.domain\nSET URL #chan <url>|OFF\nSET <field> #chan [text]       the network's extra INFO fields (like ICQ), if\n                                it has any; without text, it is removed\nSET NOEXPIRE #chan ON|OFF       (opers with flag s) the channel never expires\nEverything else needs the SET privilege. The mode lock is in MODE, entry\nmessages in ENTRYMSG, the topic lock in TOPIC.\nConferenceRoom shortcuts: MEMOLEVEL <level>, AUTOVOP ON|OFF, LEAVEOPS ON|OFF.", csSet},
 		"STATS": {"STATS #chan [nick]", "what someone said in a channel (chanstats)",
 			"Shows how much someone (you, without a nick) wrote in a channel with\nSET CHANSTATS on: letters, words, lines, smileys and actions, for all time,\nthis month, this week and today, and the kicks, mode changes and topics.\nOnly people with NickServ SET CHANSTATS on are counted.\nIn the channel: !stats [nick]", csStats},
 		"GSTATS": {"GSTATS [nick]", "what someone said in all channels (chanstats)",
@@ -117,7 +118,7 @@ Example: /cs flags #bchat ember +Otv`, csFlags},
 			"Like GTOP, with 10 people.\nIn a channel: !gtop10", csGTopN(10)},
 		"SEEN": {"SEEN <nick>", "when someone was last seen, and doing what",
 			"Tells you the last time a nick was seen connecting, joining, leaving,\nchanging nick or quitting, and where (secret channels stay secret).", csSeen},
-		"LIST": {"LIST <pattern>", "search registered channels", "Lists registered channels matching a pattern, like #bee*. Private ones are\nleft out unless you are on their access list.", csList},
+		"LIST": {"LIST <pattern> [SUSPENDED] [NOEXPIRE]", "search registered channels", "Lists registered channels whose name, description or topic matches a\npattern, like #bee*. Private ones are left out unless you are on their access\nlist. #1-10 shows those matches only. Opers may add SUSPENDED or NOEXPIRE to\nsee only those (! marks NOEXPIRE channels).", csList},
 	}
 }
 
@@ -370,8 +371,10 @@ func csInfo(s *Services, c *Client, args []string) {
 	if reg.SecureFounder {
 		opts = append(opts, s.tr(c, "secure founder"))
 	}
-	if reg.SignKick {
+	if reg.SignKick && reg.SignKickAlways {
 		opts = append(opts, s.tr(c, "sign kick"))
+	} else if reg.SignKick {
+		opts = append(opts, s.tr(c, "sign kick level"))
 	}
 	if !reg.AutoOp {
 		opts = append(opts, s.tr(c, "no auto-op"))
@@ -848,7 +851,7 @@ func (s *Services) csKickMask(c *Client, reg *store.Channel, lvl access, mask, r
 
 // signed puts "(nick) " in front of a kick reason when SIGNKICK says so.
 func (s *Services) signed(reg *store.Channel, c *Client, lvl access, reason string) string {
-	if reg.SignKick && !s.levelHas(reg, lvl, "SIGNKICK") {
+	if reg.SignKick && (reg.SignKickAlways || !s.levelHas(reg, lvl, "SIGNKICK")) {
 		return "(" + c.user.Nick + ") " + reason
 	}
 	return reason
@@ -1256,7 +1259,24 @@ func csSet(s *Services, c *Client, args []string) {
 	case "SECUREFOUNDER":
 		toggle(&reg.SecureFounder, "Secure founder", false, "secure founder")
 	case "SIGNKICK":
-		toggle(&reg.SignKick, "Sign kick", false, "sign kick")
+		// Anope's cs_set: ON signs every kick, LEVEL only kicks by people
+		// without the SIGNKICK privilege.
+		switch strings.ToUpper(val) {
+		case "ON":
+			reg.SignKick, reg.SignKickAlways = true, true
+			logText = "to enable sign kick"
+			save("Sign kick is now on for %s: every kick shows who asked for it.", reg.Name)
+		case "LEVEL":
+			reg.SignKick, reg.SignKickAlways = true, false
+			logText = "to enable sign kick level"
+			save("Sign kick is now on for %s, but kicks by people with the SIGNKICK privilege are not signed.", reg.Name)
+		case "OFF":
+			reg.SignKick, reg.SignKickAlways = false, false
+			logText = "to disable sign kick"
+			save("%s is now %s for %s.", "Sign kick", "off", reg.Name)
+		default:
+			s.cs(c, "Syntax: SET SIGNKICK %s {ON | LEVEL | OFF}", reg.Name)
+		}
 	case "AUTOOP":
 		toggle(&reg.AutoOp, "Auto-op", false, "autoop")
 	case "NOEXPIRE":
@@ -1595,31 +1615,66 @@ func mlockChanges(reg *store.Channel, ch *state.Channel) []modeChange {
 func csList(s *Services, c *Client, args []string) {
 	pattern := argAt(args, 0)
 	if pattern == "" {
-		s.cs(c, "Syntax: LIST <pattern>, like #bee*")
+		s.cs(c, "Syntax: LIST <pattern> [SUSPENDED] [NOEXPIRE], like #bee*")
 		return
+	}
+	oper := c.isOper()
+	// Anope's cs_list: #from-to shows those matches only; opers may ask
+	// for SUSPENDED or NOEXPIRE channels only (! marks NOEXPIRE).
+	from, to := 0, 0
+	if m := listRangeRe.FindStringSubmatch(pattern); m != nil {
+		from, _ = strconv.Atoi(m[1])
+		to, _ = strconv.Atoi(m[2])
+		pattern = "*"
+	}
+	var suspended, noexpire bool
+	if oper {
+		for _, k := range args[1:] {
+			switch strings.ToUpper(k) {
+			case "SUSPENDED":
+				suspended = true
+			case "NOEXPIRE":
+				noexpire = true
+			}
+		}
 	}
 	all, err := s.store.Channels()
 	if err != nil {
 		s.dbErr(c, s.chanServ, err)
 		return
 	}
-	n := 0
+	now := s.KeepNow()
+	n, count := 0, 0
 	for _, reg := range all {
-		if !irc.Match(pattern, reg.Name) {
+		// The name (with or without #), the description or the topic.
+		if !irc.Match(pattern, reg.Name) && !irc.Match("#"+pattern, reg.Name) && !irc.Match(pattern, reg.Description) && !irc.Match(pattern, reg.Topic) {
 			continue
 		}
-		if reg.Private && !c.isOper() {
+		if reg.Private && !oper {
 			if lvl, _ := s.store.Level(reg, c.accountID); lvl == store.LevelNone {
+				continue
+			}
+		}
+		if suspended && !reg.Suspended(now) || noexpire && !reg.NoExpire {
+			continue
+		}
+		count++
+		if from != 0 || to != 0 {
+			if count < from || count > to {
 				continue
 			}
 		}
 		n++
 		if n <= 100 {
 			desc := reg.Description
-			if reg.Suspended(s.KeepNow()) {
+			if reg.Suspended(now) {
 				desc = "[suspended] " + desc
 			}
-			s.cs(c, "  %-20s %s", reg.Name, desc)
+			name := reg.Name
+			if oper && reg.NoExpire {
+				name = "!" + name
+			}
+			s.cs(c, "  %-20s %s", name, desc)
 		}
 	}
 	switch {
@@ -1631,6 +1686,9 @@ func csList(s *Services, c *Client, args []string) {
 		s.cs(c, "%d channels match.", n)
 	}
 }
+
+// listRangeRe is a LIST range like #1-10.
+var listRangeRe = regexp.MustCompile(`^#(\d+)-(\d+)$`)
 
 // csMode sets modes on ch as ChanServ (or the channel's bot). Changes that
 // change nothing are dropped when applied; the rest go out in lines of at

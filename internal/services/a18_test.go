@@ -180,3 +180,142 @@ func TestRecoverRestoresStatus(t *testing.T) {
 		t.Errorf("restore_on_recover off: nick %s, joins %v", again.Nick, h.joins)
 	}
 }
+
+// ChanServ ACCESS by mask and by #channel: a matching (even unidentified)
+// person gets the status on join; a #channel entry covers everyone on that
+// channel's access list. LIST shows them after the nicks; DEL takes the
+// mask or its number.
+func TestAccessMaskAndChannel(t *testing.T) {
+	svc, h := newServices(t)
+	cs := h.net.UserByNick("ChanServ")
+	bee := regChannel(t, svc, h, "1LFAAAAAA", "Bee")
+
+	svc.Message(bee.UID, cs, "ACCESS #hive ADD *!~wasp@leaf.example AOP")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "*!~wasp@leaf.example added to the access list of #hive at level AOP") {
+		t.Fatalf("ACCESS ADD mask: %q", got)
+	}
+	wasp := helpUser(t, h, "1LFAAAAAB", "Wasp")
+	h.emitFlush(t, &state.Join{UID: wasp.UID, Channel: "#hive", TS: 1})
+	if m := h.net.Channel("#hive").Member(wasp); m == nil || !m.Has(state.RankOp) {
+		t.Errorf("Wasp (mask AOP) not opped on join: %+v", m)
+	}
+
+	// #comb's access list counts on #hive.
+	moth := regNick(t, svc, h, "1LFAAAAAC", "Moth")
+	h.emitFlush(t, &state.Join{UID: moth.UID, Channel: "#comb", TS: 1})
+	svc.Message(moth.UID, cs, "REGISTER #comb comb")
+	h.waitFor("Moth", "You are its Founder")
+	ant := regNick(t, svc, h, "1LFAAAAAD", "Ant")
+	svc.Message(moth.UID, cs, "ACCESS #comb ADD Ant 3")
+	svc.Message(bee.UID, cs, "ACCESS #hive ADD #comb VOP")
+	svc.Message(bee.UID, cs, "ACCESS #hive ADD #hive VOP")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "#comb added to the access list of #hive") || !strings.Contains(got, "can't add a channel to its own") {
+		t.Fatalf("ACCESS ADD #channel: %q", got)
+	}
+	h.emitFlush(t, &state.Join{UID: ant.UID, Channel: "#hive", TS: 1})
+	if m := h.net.Channel("#hive").Member(ant); m == nil || !m.Has(state.RankVoice) {
+		t.Errorf("Ant (on #comb's list) not voiced in #hive: %+v", m)
+	}
+	reg, _ := svc.store.ChannelByName("#hive")
+	if lvl := svc.clientLevel(svc.clients[moth.UID], reg).level; lvl != 3 {
+		t.Errorf("Moth (#comb's founder) on #hive: level %d, want 3", lvl)
+	}
+
+	svc.Message(bee.UID, cs, "ACCESS #hive LIST")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "*!~wasp@leaf.example") || !strings.Contains(got, "#comb") {
+		t.Errorf("ACCESS LIST: %q", got)
+	}
+	svc.Message(bee.UID, cs, "ACCESS #hive DEL *!~wasp@leaf.example")
+	svc.Message(bee.UID, cs, "ACCESS #hive DEL 1")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "*!~wasp@leaf.example removed") || !strings.Contains(got, "#comb removed") {
+		t.Errorf("ACCESS DEL: %q", got)
+	}
+	if n := len(svc.store.MaskAccessList(reg)); n != 0 {
+		t.Errorf("%d mask entries left", n)
+	}
+	if m := h.net.Channel("#hive").Member(wasp); m.Has(state.RankOp) {
+		t.Error("Wasp kept op after the mask entry went")
+	}
+	if err := svc.store.VerifyCache(); err != nil {
+		t.Error(err)
+	}
+}
+
+// CLONE ... LEVELS copies only the levels; SET SIGNKICK LEVEL signs only
+// kicks by people without the SIGNKICK privilege, ON every kick.
+func TestCloneLevelsAndSignKick(t *testing.T) {
+	svc, h := newServices(t)
+	cs := h.net.UserByNick("ChanServ")
+	bee := regChannel(t, svc, h, "1LFAAAAAA", "Bee")
+	h.emitFlush(t, &state.Join{UID: bee.UID, Channel: "#comb", TS: 1})
+	svc.Message(bee.UID, cs, "REGISTER #comb comb")
+	h.waitFor("Bee", "You are its Founder")
+	regNick(t, svc, h, "1LFAAAAAB", "Wasp")
+	svc.Message(bee.UID, cs, "LEVELS #hive SET TOPIC 50")
+	svc.Message(bee.UID, cs, "ACCESS #hive ADD Wasp 5")
+	svc.Message(bee.UID, cs, "CLONE #hive #comb LEVELS")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "Copied from #hive to #comb: levels.") {
+		t.Fatalf("CLONE LEVELS: %q", got)
+	}
+	comb, _ := svc.store.ChannelByName("#comb")
+	if svc.privLevel(comb, "TOPIC") != 50 {
+		t.Errorf("TOPIC on #comb is %d", svc.privLevel(comb, "TOPIC"))
+	}
+	if l, _ := svc.store.AccessList(comb, 0); len(l) != 0 {
+		t.Errorf("CLONE LEVELS copied access: %+v", l)
+	}
+
+	hive, _ := svc.store.ChannelByName("#hive")
+	c := svc.clients[bee.UID]
+	founder := svc.clientLevel(c, hive)
+	if got := svc.signed(hive, c, founder, "bye"); got != "bye" {
+		t.Errorf("default (LEVEL): founder's kick signed: %q", got)
+	}
+	svc.Message(bee.UID, cs, "SET #hive SIGNKICK ON")
+	hive, _ = svc.store.ChannelByName("#hive")
+	if got := svc.signed(hive, c, founder, "bye"); got != "(Bee) bye" {
+		t.Errorf("SIGNKICK ON: founder's kick %q", got)
+	}
+	svc.Message(bee.UID, cs, "SET #hive SIGNKICK LEVEL")
+	svc.Message(bee.UID, cs, "INFO #hive")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "sign kick level") {
+		t.Errorf("INFO after SIGNKICK LEVEL: %q", got)
+	}
+	hive, _ = svc.store.ChannelByName("#hive")
+	if !hive.SignKick || hive.SignKickAlways || svc.signed(hive, c, founder, "bye") != "bye" {
+		t.Errorf("SIGNKICK LEVEL: %+v", hive)
+	}
+}
+
+// ChanServ LIST: #from-to ranges, description matches, NOEXPIRE for opers.
+func TestChanServListRanges(t *testing.T) {
+	svc, h := newServices(t)
+	cs := h.net.UserByNick("ChanServ")
+	bee := regChannel(t, svc, h, "1LFAAAAAA", "Bee")
+	for _, name := range []string{"#comb", "#wax"} {
+		h.emitFlush(t, &state.Join{UID: bee.UID, Channel: name, TS: 1})
+		svc.Message(bee.UID, cs, "REGISTER "+name+" sweet "+name)
+		h.waitFor("Bee", "You are its Founder")
+	}
+	svc.Message(bee.UID, cs, "LIST #2-3")
+	got := noticeTo(h, "Bee")
+	if strings.Contains(got, "#comb ") || !strings.Contains(got, "#hive") || !strings.Contains(got, "#wax") {
+		t.Errorf("LIST #2-3: %q", got)
+	}
+	svc.Message(bee.UID, cs, "LIST sweet*")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "2 channels match") {
+		t.Errorf("LIST by description: %q", got)
+	}
+	wax, _ := svc.store.ChannelByName("#wax")
+	wax.NoExpire = true
+	svc.store.SaveChannel(wax)
+	svc.Message(bee.UID, cs, "LIST * NOEXPIRE")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "3 channels match") {
+		t.Errorf("non-oper NOEXPIRE filter must be ignored: %q", got)
+	}
+	h.opers = map[string]string{bee.UID: "o"}
+	svc.Message(bee.UID, cs, "LIST * NOEXPIRE")
+	if got := noticeTo(h, "Bee"); !strings.Contains(got, "!#wax") || !strings.Contains(got, "1 channel matches") {
+		t.Errorf("oper LIST * NOEXPIRE: %q", got)
+	}
+}

@@ -122,10 +122,18 @@ func (s *Services) clientLevel(c *Client, reg *store.Channel) access {
 		return access{level: store.LevelFounder}
 	}
 	id := s.chanAccount(c, reg)
-	if id == 0 {
-		return access{}
+	got := access{}
+	if id != 0 {
+		got = s.accountLevel(reg, id)
 	}
-	return s.accountLevel(reg, id)
+	// Mask and #channel entries (chanserv_maskaccess.go): the highest
+	// level wins.
+	if got.level != store.LevelFounder && c.user != nil {
+		if m := s.maskLevel(reg, c.user, id, nil); m > got.level {
+			return access{level: m}
+		}
+	}
+	return got
 }
 
 // flagsRank is the rank of a FLAGS entry: the highest level its
@@ -293,20 +301,25 @@ func (s *Services) afterAccessChange(reg *store.Channel, accountID int64) {
 		return
 	}
 	for _, oc := range s.onlineClients(accountID) {
-		mem := live.Member(oc.user)
-		if mem == nil {
-			continue
-		}
-		lvl := s.userLevel(reg, oc.user)
-		var take []modeChange
-		for _, r := range state.Ranks {
-			if mem.Has(r.Rank) && !s.levelHas(reg, lvl, autoPrivs[r.Mode]) {
-				take = append(take, modeChange{false, r.Mode, oc.user.Nick})
-			}
-		}
-		s.csMode(live, take)
-		s.csAutoModes(reg, live, oc.user)
+		s.statusUpdate(reg, live, oc.user)
 	}
+}
+
+// statusUpdate is afterAccessChange for one person in live.
+func (s *Services) statusUpdate(reg *store.Channel, live *state.Channel, u *state.User) {
+	mem := live.Member(u)
+	if mem == nil {
+		return
+	}
+	lvl := s.userLevel(reg, u)
+	var take []modeChange
+	for _, r := range state.Ranks {
+		if mem.Has(r.Rank) && !s.levelHas(reg, lvl, autoPrivs[r.Mode]) {
+			take = append(take, modeChange{false, r.Mode, u.Nick})
+		}
+	}
+	s.csMode(live, take)
+	s.csAutoModes(reg, live, u)
 }
 
 func csAccess(s *Services, c *Client, args []string) {
@@ -318,12 +331,18 @@ func csAccess(s *Services, c *Client, args []string) {
 			return
 		}
 		if argAt(args, 3) == "" {
-			s.cs(c, "Syntax: ACCESS %s ADD <nick> <level> [description]", reg.Name)
+			s.cs(c, "Syntax: ACCESS %s ADD {<nick> | <mask> | <#channel>} <level> [description]", reg.Name)
 			return
 		}
 		newLevel, ok := parseLevel(args[3])
 		if !ok {
 			s.cs(c, "%s isn't a level. Give a number from 1 to %d, or VOP, AOP, SOP and so on.", args[3], store.LevelMax)
+			return
+		}
+		if mask, isMask, ok := s.accessMaskArg(c, reg, args[2]); !ok {
+			return
+		} else if isMask {
+			s.accessAddMask(c, reg, lvl, mask, newLevel, irc.Truncate(strings.Join(args[4:], " "), 100))
 			return
 		}
 		target, ok := s.csAccount(c, reg, args[2])
@@ -389,9 +408,19 @@ func csAccess(s *Services, c *Client, args []string) {
 			}
 			s.afterAccessChange(reg, e.AccountID)
 		}
+		masks := s.store.MaskAccessList(reg)
+		for _, m := range masks {
+			if _, err := s.store.RemoveMaskAccess(reg, m.Mask); err != nil {
+				s.dbErr(c, s.chanServ, err)
+				return
+			}
+		}
+		if len(masks) > 0 {
+			s.afterMaskChange(reg)
+		}
 		s.csUsed(c, reg)
 		s.csLog(c, reg.Name, false, "to clear the access list")
-		s.cs(c, "The access list of %s is now empty (%d removed).", reg.Name, len(entries))
+		s.cs(c, "The access list of %s is now empty (%d removed).", reg.Name, len(entries)+len(masks))
 	default:
 		s.cs(c, "Syntax: ACCESS #chan ADD|DEL|LIST|VIEW|CLEAR ...")
 	}
@@ -448,14 +477,36 @@ func (s *Services) accessDel(c *Client, reg *store.Channel, lvl access, level in
 		return
 	}
 	var gone []store.AccessEntry
-	if nums, isList := numList(arg, len(entries)); isList {
-		for _, i := range nums {
-			gone = append(gone, entries[i-1])
+	var goneMasks []store.MaskAccess
+	var masks []store.MaskAccess
+	if level == 0 { // ACCESS: mask and #channel entries are numbered after the nicks
+		masks = s.store.MaskAccessList(reg)
+	}
+	maskEntry := func(arg string) (store.MaskAccess, bool) {
+		for _, m := range masks {
+			if strings.EqualFold(m.Mask, arg) || (isAccessMask(arg) && strings.EqualFold(m.Mask, irc.NormalizeMask(arg))) {
+				return m, true
+			}
 		}
-		if len(gone) == 0 {
+		return store.MaskAccess{}, false
+	}
+	if nums, isList := numList(arg, len(entries)+len(masks)); isList {
+		for _, i := range nums {
+			if i <= len(entries) {
+				gone = append(gone, entries[i-1])
+			} else {
+				goneMasks = append(goneMasks, masks[i-1-len(entries)])
+			}
+		}
+		if len(gone) == 0 && len(goneMasks) == 0 {
 			s.cs(c, "No entry %s on %s of %s.", arg, what, reg.Name)
 			return
 		}
+	} else if m, ok := maskEntry(arg); ok {
+		goneMasks = append(goneMasks, m)
+	} else if level == 0 && (isAccessMask(arg) || irc.IsChannel(arg)) {
+		s.cs(c, "%s isn't on %s of %s.", arg, what, reg.Name)
+		return
 	} else {
 		target, ok := s.csAccount(c, reg, arg)
 		if !ok {
@@ -485,6 +536,22 @@ func (s *Services) accessDel(c *Client, reg *store.Channel, lvl access, level in
 		names = append(names, e.Account)
 		s.afterAccessChange(reg, e.AccountID)
 	}
+	maskGone := false
+	for _, m := range goneMasks {
+		if lvl.level != store.LevelFounder && m.Level >= lvl.level {
+			s.cs(c, "You can't change %s: their level is the same as or above yours.", m.Mask)
+			continue
+		}
+		if _, err := s.store.RemoveMaskAccess(reg, m.Mask); err != nil {
+			s.dbErr(c, s.chanServ, err)
+			return
+		}
+		names = append(names, m.Mask)
+		maskGone = true
+	}
+	if maskGone {
+		s.afterMaskChange(reg)
+	}
 	if len(names) > 0 {
 		s.csUsed(c, reg)
 		s.csLog(c, reg.Name, false, "to delete %s", strings.Join(names, ", "))
@@ -498,6 +565,10 @@ func (s *Services) accessList(c *Client, reg *store.Channel, view bool, spec str
 	if err != nil {
 		s.dbErr(c, s.chanServ, err)
 		return
+	}
+	// Mask and #channel entries come after the nicks, numbered on.
+	for _, m := range s.store.MaskAccessList(reg) {
+		entries = append(entries, store.AccessEntry{Account: m.Mask, Level: m.Level, AddedBy: m.AddedBy, AddedAt: m.AddedAt, Note: m.Note})
 	}
 	show := pickEntries(spec, len(entries), func(i int) string { return entries[i].Account })
 	if spec != "" && len(show) == 0 {

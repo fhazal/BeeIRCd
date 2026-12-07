@@ -228,6 +228,9 @@ func Open(path string) (*Store, error) {
 	if err := migrateOperMore(db); err != nil {
 		return fail(err)
 	}
+	if err := migrateMaskAccess(db); err != nil {
+		return fail(err)
+	}
 	if note, err := migrateCasemapping(db); err != nil {
 		return fail(err)
 	} else if note != "" {
