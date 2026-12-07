@@ -11,11 +11,9 @@ import (
 	"github.com/fhazal/beeircd/internal/store"
 )
 
-const (
-	minPasswordLen  = 6
-	maxNicksPerAcct = 10
-	maxAccessMasks  = 32 // Anope's accessmax
-)
+// Nicks per account and ACCESS masks are [services] max_nicks and
+// max_access (Anope's maxaliases and accessmax).
+const minPasswordLen = 6
 
 // nickServAliases are names that still work but HELP doesn't show. ID is
 // in Anope 2.0.20's default config (hidden). Anope ships GHOST and RELEASE
@@ -41,7 +39,7 @@ func nickServCommands() map[string]svcCmd {
 		"UNGROUP": {"UNGROUP [nick]", "make a nick an account of its own",
 			"Takes one of your nicks (the one you use, if you give none) out of your\naccount and makes it an account of its own, with the same password and\nemail. Ungrouping the account's name gives the account the name of its\noldest other nick.", nsUngroup},
 		"ACCESS": {"ACCESS {ADD | DEL | LIST} [nick] [mask]", "hosts that recognise you",
-			"ACCESS ADD [nick] <user@host>\nACCESS DEL [nick] <user@host>\nACCESS LIST [nick]\nA connection from a host on your list is \"recognised\": NickServ doesn't\nrename it, and STATUS says 2. It is not identified: with SECURE on (the\ndefault) you still need your password for your channels and memos. With\nSECURE off, a recognised connection counts as you. Masks look like\n~bee@*.example.org; up to 32. Opers with flag s may give someone's nick.\nExample: /ns access add ~bee@*.example.org", nsAccess},
+			"ACCESS ADD [nick] <user@host>\nACCESS DEL [nick] <user@host>\nACCESS LIST [nick]\nA connection from a host on your list is \"recognised\": NickServ doesn't\nrename it, and STATUS says 2. It is not identified: with SECURE on (the\ndefault) you still need your password for your channels and memos. With\nSECURE off, a recognised connection counts as you. Masks look like\n~bee@*.example.org; up to 32 by default. Opers with flag s may give someone's nick.\nExample: /ns access add ~bee@*.example.org", nsAccess},
 		"STATUS": {"STATUS [nick ...]", "is someone the owner of their nick",
 			"Answers STATUS <nick> <code> <account> for each nick (yours if you give none):\n  0  not online, or the nick isn't registered\n  1  not recognised as the nick's owner\n  2  recognised by the ACCESS list only\n  3  identified with the password", nsStatus},
 		"ALIST": {"ALIST [nick]", "channels where you have access",
@@ -414,8 +412,8 @@ func nsGroup(s *Services, c *Client, args []string) {
 			s.dbErr(c, s.nickServ, err)
 			return
 		}
-		if len(nicks) >= maxNicksPerAcct {
-			s.ns(c, "%s has %d nicks already, the most an account can have.", fresh.Name, maxNicksPerAcct)
+		if max := s.cfg.Services.MaxNicksOr(); len(nicks) >= max {
+			s.ns(c, "%s has %d nicks already, the most an account can have.", fresh.Name, max)
 			return
 		}
 		if err := s.store.AddNick(fresh, nick, time.Now()); err != nil {
@@ -1179,8 +1177,8 @@ func nsAccess(s *Services, c *Client, args []string) {
 			}
 		}
 	case sub == "ADD" && mask != "":
-		if len(masks) >= maxAccessMasks {
-			s.ns(c, "%s's access list is full (%d masks).", target.Name, maxAccessMasks)
+		if max := s.cfg.Services.MaxAccessOr(); len(masks) >= max {
+			s.ns(c, "%s's access list is full (%d masks).", target.Name, max)
 			return
 		}
 		if has(mask) != "" {

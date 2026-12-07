@@ -95,7 +95,8 @@ can change things; every oper can look.
 `auth-prompt`, `auth-prompt-text`, `auth-prompt-fail`, `auth-prompt-time`,
 `static-quit`, `static-part`, `quit-message-min-time`, `ban-contact`,
 `quit-prefix`, `reject-full`, `reject-too-many`, `reject-password`,
-`ban-notice`, `ban-quit`, `hide-killed-by`.
+`ban-notice`, `ban-quit`, `hide-killed-by`, `max-access`, `max-nicks`,
+`max-akick`, `max-entrymsgs`, `max-badwords`, `max-registered-channels`.
 
 **SET on a leaf.** Most settings belong to one server: each reads them
 from its own beeircd.conf. An admin connected to a leaf who types `/as
@@ -103,7 +104,8 @@ set max-users 300` (or a limit, message, join, prompt, cloak or
 description setting) changes that leaf, not the hub; the leaf checks
 their admin flag itself, and their reach may be home. The network
 settings are the services ones (`nick-expire` through
-`unconfirmed-expire`) and `members`: they are kept on the hub, and a
+`unconfirmed-expire`, and `max-access` through `max-registered-channels`)
+and `members`: they are kept on the hub, and a
 leaf admin with home reach is told "nick-expire is a network setting: it
 is the same for every server and is kept on the hub, hub.example.net.
 Change it there." A network admin on a leaf changes them on the hub as
@@ -1555,6 +1557,12 @@ difference is a warning to opers, not a refusal.
 | `chan_fields` | `[]` | The same for registered channels: `/cs set #chan <field> [text]` (needs the SET privilege) |
 | `help_channel` | `""` | A help channel (Anope's `m_helpchan`), like `"#help"`: whoever gets op (or more) there gets user mode `+h` (helper) from HelpServ, also on other servers, and loses it with the op (deop, part, kick) unless they are an oper or on the HelpServ helper list. Empty = off |
 | `memo_send_delay` | `3s` | Wait between two memos (`0s` off; opers don't wait) |
+| `max_access` | `32` | Masks on one NickServ `ACCESS` list (Anope's `accessmax`; 1 to 1000). `/as set max-access` |
+| `max_nicks` | `10` | Nicks one account may have with NickServ `GROUP` (Anope's `maxaliases`; 1 to 100). `/as set max-nicks` |
+| `max_akick` | `100` | Entries on one channel's ChanServ `AKICK` list, also for `CLONE` (Anope's `autokickmax`; 1 to 5000). `/as set max-akick` |
+| `max_entrymsgs` | `5` | Lines in one channel's ChanServ `ENTRYMSG` (Anope's `maxentries`; 1 to 100). `/as set max-entrymsgs` |
+| `max_badwords` | `32` | Words on one channel's BotServ `BADWORDS` list, also for `CLONE` (Anope's `badwordsmax`; 1 to 1000). `/as set max-badwords` |
+| `max_channels` | `20` | Channels one account may register with ChanServ (Anope's `maxregistered`; 1 to 1000). Not `[limits] max_channels`, which is how many channels one person may join. `/as set max-registered-channels` |
 
 **What the log channel shows.** Every services command goes to
 `log_channel`. `log_events` adds network events, like Anope 2.0's log

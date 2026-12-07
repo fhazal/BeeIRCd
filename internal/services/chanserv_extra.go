@@ -283,8 +283,8 @@ func csEntryMsg(s *Services, c *Client, args []string) {
 			s.cs(c, "Syntax: ENTRYMSG %s ADD <text>", reg.Name)
 			return
 		}
-		if len(lines) >= maxEntryMsgs {
-			s.cs(c, "The entry message of %s has %d lines already, the most it can.", reg.Name, maxEntryMsgs)
+		if max := s.cfg.Services.MaxEntryMsgsOr(); len(lines) >= max {
+			s.cs(c, "The entry message of %s has %d lines already, the most it can.", reg.Name, max)
 			return
 		}
 		if err := s.store.AddEntryMsg(reg, text, c.user.Account, time.Now()); err != nil {

@@ -13,10 +13,9 @@ import (
 )
 
 const (
-	maxAkicks         = 100
-	maxChannelsPerAcc = 20
-	maxEntryMsgs      = 5
-	mlockFlags        = "CDGKMNQRSTUVcimnpstuz"
+	// AKICK entries, ENTRYMSG lines and channels per account are
+	// [services] max_akick, max_entrymsgs and max_channels.
+	mlockFlags = "CDGKMNQRSTUVcimnpstuz"
 )
 
 // chanServAliases are old or other names HELP doesn't show.
@@ -94,7 +93,7 @@ Example: /cs flags #bchat ember +Otv`, csFlags},
 			"MODE #chan LOCK ADD <modes>    like +nt-s or +k secret; joins the lock\nMODE #chan LOCK DEL <modes>    take letters out of the lock\nMODE #chan LOCK SET <modes>    replace the whole lock\nMODE #chan LOCK LIST\nMODE #chan SET <modes>         set modes now (the lock still wins)\nMODE #chan CLEAR [what]        BANS, EXCEPTS, INVITES, OPS, HALFOPS, VOICES,\n                               PROTECTS, OWNERS, MODES or ALL (the default)\nThe lock can hold the on/off modes C D G K M N Q R S T V c i m n p s t z,\nk and l, and f F L E B J with their value (see /helpop chmodes).\nNeeds MODE (QOP by default).", csModeCommand},
 		"CLEAR": {"CLEAR #chan <what>", "same as MODE CLEAR", "Kept for ConferenceRoom habits: /cs clear #chan bans is /cs mode #chan clear bans.", csClearOld},
 		"ENTRYMSG": {"ENTRYMSG #chan ADD|DEL|LIST|CLEAR ...", "notices people get when they join",
-			"ENTRYMSG #chan ADD <text>\nENTRYMSG #chan DEL <num>\nENTRYMSG #chan LIST\nENTRYMSG #chan CLEAR\nUp to 5 lines, sent to everyone who joins. Needs SET.", csEntryMsg},
+			"ENTRYMSG #chan ADD <text>\nENTRYMSG #chan DEL <num>\nENTRYMSG #chan LIST\nENTRYMSG #chan CLEAR\nUp to 5 lines by default, sent to everyone who joins. Needs SET.", csEntryMsg},
 		"ENFORCE": {"ENFORCE #chan <what>", "apply a rule to everyone in the channel now",
 			"ENFORCE #chan SECUREOPS    take status from those not allowed it\nENFORCE #chan RESTRICTED   kick and ban everyone not on the access list\nENFORCE #chan REGONLY      kick everyone who isn't identified\nENFORCE #chan SSLONLY      kick everyone not on TLS but you (and ban them without +z)\nENFORCE #chan BANS         kick everyone a ban matches\nENFORCE #chan LIMIT        kick the newest people over the +l limit\nNeeds AKICK (SOP by default).", csEnforce},
 		"LOG": {"LOG #chan [<command> <method> [status]]", "tell the channel when ChanServ is used",
@@ -239,7 +238,7 @@ func csRegister(s *Services, c *Client, args []string) {
 			owned++
 		}
 	}
-	if owned >= maxChannelsPerAcc {
+	if owned >= s.cfg.Services.MaxChannelsOr() {
 		s.cs(c, "You found %d channels already, the most one account can.", owned)
 		return
 	}
@@ -577,8 +576,8 @@ func csAkick(s *Services, c *Client, args []string) {
 	case (sub == "ADD" || sub == "DEL") && arg == "":
 		s.cs(c, "Syntax: AKICK %s %s <mask>", reg.Name, sub)
 	case sub == "ADD":
-		if len(list) >= maxAkicks {
-			s.cs(c, "The AKICK list of %s is full (%d).", reg.Name, maxAkicks)
+		if max := s.cfg.Services.MaxAkickOr(); len(list) >= max {
+			s.cs(c, "The AKICK list of %s is full (%d).", reg.Name, max)
 			return
 		}
 		mask, valid := irc.NormalizeBan(arg) // a nick becomes nick!*@*

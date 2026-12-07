@@ -686,6 +686,16 @@ type Services struct {
 	// this channel gets user mode +h (helper) from HelpServ, and loses it
 	// with the op unless they are a helper anyway. Empty = off.
 	HelpChannel string `toml:"help_channel"`
+
+	// List limits (Anope's accessmax, maxaliases, autokickmax,
+	// entrymsg maxentries, badwordsmax and chanserv maxregistered). 0 or
+	// unset keeps the default; see the ...Or methods in services_limits.go.
+	MaxAccess    int `toml:"max_access"`    // NickServ ACCESS masks per account (32)
+	MaxNicks     int `toml:"max_nicks"`     // nicks per account, NickServ GROUP (10)
+	MaxAkick     int `toml:"max_akick"`     // ChanServ AKICK entries per channel (100)
+	MaxEntryMsgs int `toml:"max_entrymsgs"` // ChanServ ENTRYMSG lines per channel (5)
+	MaxBadwords  int `toml:"max_badwords"`  // BotServ BADWORDS per channel (32)
+	MaxChannels  int `toml:"max_channels"`  // channels one account may register (20)
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0
@@ -935,6 +945,9 @@ func (c *Config) Check() error {
 		return fmt.Errorf("[[listen]]: add at least one port")
 	}
 	if err := c.Services.checkLogEvents(); err != nil {
+		return err
+	}
+	if err := c.Services.checkMore(); err != nil {
 		return err
 	}
 	if err := checkFields("nick_fields", c.Services.NickFields, NickSetOptions); err != nil {

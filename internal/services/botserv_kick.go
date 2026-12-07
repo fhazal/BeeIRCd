@@ -16,7 +16,7 @@ import (
 
 // Anope's botserv settings.
 const (
-	badwordsMax  = 32               // botserv:badwordsmax
+	// botserv:badwordsmax is [services] max_badwords.
 	kickKeepData = 10 * time.Minute // bs_kick:keepdata
 	kickPurge    = 5 * time.Minute  // BanDataPurger
 )
@@ -659,8 +659,8 @@ func bsBadwords(s *Services, c *Client, args []string) {
 			s.bs(c, "Syntax: BADWORDS <#channel> ADD <word> [SINGLE | START | END]")
 			return
 		}
-		if len(list) >= badwordsMax {
-			s.bs(c, "Sorry, you can only have %d bad words entries on a channel.", badwordsMax)
+		if max := s.cfg.Services.MaxBadwordsOr(); len(list) >= max {
+			s.bs(c, "Sorry, you can only have %d bad words entries on a channel.", max)
 			return
 		}
 		for _, bw := range list {

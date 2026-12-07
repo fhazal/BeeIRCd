@@ -223,7 +223,7 @@ func servicesApply(dst, src *config.Config) { dst.Services = src.Services }
 var guestRe = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,9}$`)
 
 func settings() []setting {
-	return append(append(append(baseSettings(), joinSettings()...), authSettings()...), messageSettings()...)
+	return append(append(append(append(baseSettings(), joinSettings()...), authSettings()...), messageSettings()...), svcMoreSettings()...)
 }
 
 // messageSettings are the [messages] settings: quit, part and ban texts.

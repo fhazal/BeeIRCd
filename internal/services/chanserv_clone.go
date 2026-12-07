@@ -179,7 +179,7 @@ func (s *Services) cloneAkicks(src, dst *store.Channel, by string, now time.Time
 	cur, _ := s.store.Akicks(dst)
 	n, have := 0, len(cur)
 	for _, k := range list {
-		if have+n >= maxAkicks {
+		if have+n >= s.cfg.Services.MaxAkickOr() {
 			break
 		}
 		added, err := s.store.AddAkick(dst, k.Mask, k.Reason, by, now)
@@ -199,7 +199,7 @@ func (s *Services) cloneBadWords(src, dst *store.Channel) (int, error) {
 	for _, w := range s.store.BadWords(dst) {
 		have[strings.ToLower(w.Word)] = true
 	}
-	n, room := 0, badwordsMax-len(have)
+	n, room := 0, s.cfg.Services.MaxBadwordsOr()-len(have)
 	for _, w := range s.store.BadWords(src) {
 		if n >= room {
 			break
