@@ -7,6 +7,10 @@
   const SVG = 'http://www.w3.org/2000/svg';
 
   // ---------- small helpers ----------
+  // memosKept is the memo box count line; an oper can lift the limit
+  // (MemoServ SET LIMIT <nick> NONE, stored as -1).
+  function memosKept(n, limit) { return limit < 0 ? n + ' kept, no limit' : n + ' of ' + limit + ' kept'; }
+
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -3676,7 +3680,7 @@
         m.nicks.length > 1 ? h('span', { class: 'role', text: 'nicks: ' + m.nicks.join(', ') }) : null);
       const founded = m.channels.filter(c => c.founder).length;
       put(tiles,
-        tile('#/memos', 'mail', 'New memos', m.unread, m.kept + ' of ' + m.memoLimit + ' kept', m.unread > 0),
+        tile('#/memos', 'mail', 'New memos', m.unread, memosKept(m.kept, m.memoLimit), m.unread > 0),
         tile('#/mychannels', 'hash', 'My channels', m.channels.length, founded ? 'founder of ' + founded : 'on access lists'),
         tile('#/mychannels', 'list', 'On my lists', m.onMyLists, founded ? 'people in channels you founded' : 'you founded none yet'),
         tile(me.chat ? '#/chat' : '#/home', 'monitor', 'Connected', online, online ? (m.conns.some(c => c.web) ? 'web chat and IRC' : 'IRC') : 'nowhere right now'));
@@ -3750,7 +3754,7 @@
         h('section', { class: 'card' }, h('h2', { class: 'hm-h' }, h('span', { class: 'sico' }, icon('mail')), 'Inbox', count), list),
         h('section', { class: 'card' }, hmHead('send', 'Send a memo'), form)));
     let kept = 0, limit = 0;
-    const drawHead = () => { count.textContent = (unreadMemos ? unreadMemos + ' new · ' : '') + kept + ' of ' + limit + ' kept'; drawCount(); };
+    const drawHead = () => { count.textContent = (unreadMemos ? unreadMemos + ' new · ' : '') + memosKept(kept, limit); drawCount(); };
     async function load() {
       let d;
       try { d = (await api('GET', '/api/my-memos')).memos; } catch (e) { put(list, h('p', { class: 'empty', text: e.message })); return; }
@@ -4022,7 +4026,7 @@
         });
         return r;
       });
-      return h('section', { class: 'card' }, hmHead('mail', 'Memo box', memos.length + ' of ' + d.memoLimit + ' kept'),
+      return h('section', { class: 'card' }, hmHead('mail', 'Memo box', memosKept(memos.length, d.memoLimit)),
         rows.length ? rows : h('p', { class: 'empty', text: 'No memos for ' + d.name + '. Anyone can leave one: /msg MemoServ SEND ' + d.name + ' and a message.' }));
     }
 

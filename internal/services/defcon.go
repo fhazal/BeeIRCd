@@ -202,7 +202,7 @@ func (s *Services) defconNewUser(c *Client) bool {
 		return true
 	}
 	if s.defconOn("reducedsessions") {
-		if _, ok := s.sessionExcept(c.ip, u.RealHost); !ok && s.sessionCounts()[c.ip] > s.cfg.Services.DefconSessionLimitOr() {
+		if _, ok := s.sessionExcept(c.ip, u.RealHost); !ok && s.sessionCounts()[s.cloneKey(c.ip)] > s.cfg.Services.DefconSessionLimitOr() {
 			s.host.Kill(u.UID, s.operServ.user.Nick, defconSessionReason)
 			return true
 		}
