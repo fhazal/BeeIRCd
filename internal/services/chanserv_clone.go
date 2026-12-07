@@ -11,16 +11,17 @@ import (
 // csClone copies one registered channel's setup onto another, as Anope's
 // CLONE does: ALL (the default) brings the settings, mode lock and LEVELS
 // and adds the source's ACCESS, AKICK and BADWORDS entries the target
-// lacks; the other words copy just that list. Entries already on the
-// target stay as they are. Needs SET on both channels; ALL and ACCESS
-// need the founder of the target.
+// lacks; the other words copy just that list, LEVELS just the levels
+// (the target's own are reset first). Entries already on the target stay
+// as they are. Needs SET on both channels; ALL, ACCESS and LEVELS need the
+// founder of the target.
 func csClone(s *Services, c *Client, args []string) {
 	what := strings.ToUpper(argAt(args, 2))
 	if what == "" {
 		what = "ALL"
 	}
-	if argAt(args, 1) == "" || !map[string]bool{"ALL": true, "ACCESS": true, "AKICK": true, "BADWORDS": true}[what] {
-		s.cs(c, "Syntax: CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS]")
+	if argAt(args, 1) == "" || !map[string]bool{"ALL": true, "ACCESS": true, "AKICK": true, "BADWORDS": true, "LEVELS": true}[what] {
+		s.cs(c, "Syntax: CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS|LEVELS]")
 		return
 	}
 	src, _, ok := s.csPriv(c, argAt(args, 0), "SET")
@@ -33,7 +34,7 @@ func csClone(s *Services, c *Client, args []string) {
 	}
 	// Levels and access entries could rank someone above the cloner: only
 	// the target's founder copies them (LEVELS SET is founder-only too).
-	if (what == "ALL" || what == "ACCESS") && dstLvl.level != store.LevelFounder {
+	if (what == "ALL" || what == "ACCESS" || what == "LEVELS") && dstLvl.level != store.LevelFounder {
 		s.cs(c, "Only the founder of %s can copy access entries or levels onto it. CLONE %s %s AKICK or BADWORDS needs SET.", dst.Name, src.Name, dst.Name)
 		return
 	}
@@ -50,6 +51,13 @@ func csClone(s *Services, c *Client, args []string) {
 			return
 		}
 		done = append(done, "settings, mode lock and levels")
+	}
+	if what == "LEVELS" {
+		if err := s.cloneLevels(src, dst); err != nil {
+			s.dbErr(c, s.chanServ, err)
+			return
+		}
+		done = append(done, "levels")
 	}
 	if what == "ALL" || what == "ACCESS" {
 		n, err := s.cloneAccess(src, dst, c.user.Nick, now)
@@ -111,6 +119,11 @@ func (s *Services) cloneSettings(src, dst *store.Channel) error {
 	if err := s.store.SaveChannel(dst); err != nil {
 		return err
 	}
+	return s.cloneLevels(src, dst)
+}
+
+// cloneLevels gives dst src's LEVELS: dst's own changes go first.
+func (s *Services) cloneLevels(src, dst *store.Channel) error {
 	if err := s.store.ResetChanLevels(dst); err != nil {
 		return err
 	}
@@ -167,6 +180,17 @@ func (s *Services) cloneAccess(src, dst *store.Channel, by string, now time.Time
 		}
 		n++
 	}
+	// Mask and #channel entries dst lacks (a #channel entry naming dst
+	// itself can't be on dst).
+	for _, m := range s.store.MaskAccessList(src) {
+		if _, had := s.store.MaskLevel(dst, m.Mask); had || irc.Fold(m.Mask) == irc.Fold(dst.Name) {
+			continue
+		}
+		if err := s.store.SetMaskAccess(dst, m.Mask, m.Level, by, m.Note, now); err != nil {
+			return n, err
+		}
+		n++
+	}
 	return n, nil
 }
 
@@ -179,7 +203,7 @@ func (s *Services) cloneAkicks(src, dst *store.Channel, by string, now time.Time
 	cur, _ := s.store.Akicks(dst)
 	n, have := 0, len(cur)
 	for _, k := range list {
-		if have+n >= maxAkicks {
+		if have+n >= s.cfg.Services.MaxAkickOr() {
 			break
 		}
 		added, err := s.store.AddAkick(dst, k.Mask, k.Reason, by, now)
@@ -199,7 +223,7 @@ func (s *Services) cloneBadWords(src, dst *store.Channel) (int, error) {
 	for _, w := range s.store.BadWords(dst) {
 		have[strings.ToLower(w.Word)] = true
 	}
-	n, room := 0, badwordsMax-len(have)
+	n, room := 0, s.cfg.Services.MaxBadwordsOr()-len(have)
 	for _, w := range s.store.BadWords(src) {
 		if n >= room {
 			break

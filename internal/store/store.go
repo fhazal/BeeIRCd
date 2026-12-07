@@ -49,7 +49,7 @@ type Account struct {
 	MemoNotify bool // told when a memo arrives (Anope's MEMO_RECEIVE)
 	MemoSignon bool // told about new memos when identifying (MEMO_SIGNON)
 	MemoMail   bool // a mail when a memo arrives (MEMO_MAIL)
-	MemoLimit  int
+	MemoLimit  int  // memos the account keeps; -1 no limit (SET LIMIT NONE)
 
 	// Anope 2.0.20 NickServ.
 	AutoOp        bool   // SET AUTOOP: ChanServ gives status on join
@@ -76,6 +76,12 @@ type Account struct {
 	// ChanStats is SET CHANSTATS: what this account says in channels with
 	// CHANSTATS on is counted (Anope's NS_STATS).
 	ChanStats bool
+	// UseMsg is SET MESSAGE: services talk to this account with PRIVMSG
+	// instead of NOTICE (Anope's MSG).
+	UseMsg bool
+	// MemoHardMax: an oper set MemoLimit with SET LIMIT ... HARD, so the
+	// account can't change it (Anope's MEMO_HARDMAX).
+	MemoHardMax bool
 }
 
 // Memo is one MemoServ message.
@@ -225,6 +231,9 @@ func Open(path string) (*Store, error) {
 	if err := migrateOperMore(db); err != nil {
 		return fail(err)
 	}
+	if err := migrateMaskAccess(db); err != nil {
+		return fail(err)
+	}
 	if note, err := migrateCasemapping(db); err != nil {
 		return fail(err)
 	} else if note != "" {
@@ -273,7 +282,7 @@ const accountCols = `a.id, a.name, a.pass_hash, a.email, a.registered, a.last_se
 	a.hide_status, a.hide_quit, a.last_quit, a.protect_delay, a.secure,
 	a.autoop, a.keepmodes, a.last_umodes, a.ns_private, a.url, a.noexpire,
 	a.suspended_by, a.suspend_reason, a.suspended_at, a.suspend_until, a.memo_signon, a.memo_mail,
-	a.unconfirmed, a.confirm_code, a.language, a.neverop, a.chanstats`
+	a.unconfirmed, a.confirm_code, a.language, a.neverop, a.chanstats, a.ns_msg, a.memo_hardmax`
 
 func scanAccount(row interface{ Scan(...any) error }) (*Account, error) {
 	var a Account
@@ -283,7 +292,7 @@ func scanAccount(row interface{ Scan(...any) error }) (*Account, error) {
 		&a.HideStatus, &a.HideQuit, &a.LastQuit, &a.Protect, &a.Secure,
 		&a.AutoOp, &a.KeepModes, &a.LastModes, &a.Private, &a.URL, &a.NoExpire,
 		&a.SuspendedBy, &a.SuspendReason, &susAt, &susUntil, &a.MemoSignon, &a.MemoMail,
-		&a.Unconfirmed, &a.ConfirmCode, &a.Language, &a.NeverOp, &a.ChanStats)
+		&a.Unconfirmed, &a.ConfirmCode, &a.Language, &a.NeverOp, &a.ChanStats, &a.UseMsg, &a.MemoHardMax)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -356,12 +365,12 @@ func (s *Store) SaveAccount(a *Account) error {
 		hide_host=?, memo_notify=?, memo_limit=?, hide_status=?, hide_quit=?, last_quit=?, protect_delay=?, secure=?,
 		autoop=?, keepmodes=?, last_umodes=?, ns_private=?, url=?, noexpire=?,
 		suspended_by=?, suspend_reason=?, suspended_at=?, suspend_until=?, memo_signon=?, memo_mail=?,
-		unconfirmed=?, confirm_code=?, language=?, neverop=?, chanstats=? WHERE id=?`,
+		unconfirmed=?, confirm_code=?, language=?, neverop=?, chanstats=?, ns_msg=?, memo_hardmax=? WHERE id=?`,
 		a.PassHash, a.Email, a.LastSeen.Unix(), a.LastHost, a.Enforce, a.HideEmail, a.HideHost, a.MemoNotify, a.MemoLimit,
 		a.HideStatus, a.HideQuit, a.LastQuit, a.Protect, a.Secure,
 		a.AutoOp, a.KeepModes, a.LastModes, a.Private, a.URL, a.NoExpire,
 		a.SuspendedBy, a.SuspendReason, a.SuspendedAt.Unix(), a.SuspendUntil.Unix(), a.MemoSignon, a.MemoMail,
-		a.Unconfirmed, a.ConfirmCode, a.Language, a.NeverOp, a.ChanStats, a.ID)
+		a.Unconfirmed, a.ConfirmCode, a.Language, a.NeverOp, a.ChanStats, a.UseMsg, a.MemoHardMax, a.ID)
 	if err != nil {
 		return err
 	}
@@ -373,7 +382,8 @@ func (s *Store) SaveAccount(a *Account) error {
 	have.AutoOp, have.KeepModes, have.LastModes, have.Private, have.URL, have.NoExpire = a.AutoOp, a.KeepModes, a.LastModes, a.Private, a.URL, a.NoExpire
 	have.SuspendedBy, have.SuspendReason, have.SuspendedAt, have.SuspendUntil = a.SuspendedBy, a.SuspendReason, sec(a.SuspendedAt), sec(a.SuspendUntil)
 	have.Unconfirmed, have.ConfirmCode = a.Unconfirmed, a.ConfirmCode
-	have.Language, have.NeverOp, have.ChanStats = a.Language, a.NeverOp, a.ChanStats
+	have.Language, have.NeverOp, have.ChanStats, have.UseMsg = a.Language, a.NeverOp, a.ChanStats, a.UseMsg
+	have.MemoHardMax = a.MemoHardMax
 	return nil
 }
 

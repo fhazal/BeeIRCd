@@ -77,7 +77,7 @@ func (s *Services) MessageAlias(uid, alias, text string) {
 
 // Reply sends a notice from bot to uid.
 func (s *Services) Reply(bot *state.User, uid, text string) {
-	s.host.Notice(bot.UID, uid, text)
+	s.botSay(bot.UID, uid, text)
 }
 
 // Audit notes that uid changed something through bot, for the log and

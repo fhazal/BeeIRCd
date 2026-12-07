@@ -279,12 +279,14 @@ func (im *importer) accountSettings(a *store.Account, nc Object, nas []Object, s
 	a.AutoOp = nc.Bool("AUTOOP")
 	a.KeepModes = nc.Bool("NS_KEEP_MODES")
 	a.ChanStats = nc.Bool("NS_STATS")
+	a.UseMsg = nc.Bool("MSG")
 	a.MemoNotify = nc.Bool("MEMO_RECEIVE")
 	a.MemoSignon = nc.Bool("MEMO_SIGNON")
 	a.MemoMail = nc.Bool("MEMO_MAIL")
-	if n := nc.Int("memomax"); n > 0 {
+	if n := nc.Int("memomax"); n > 0 || n == -1 { // -1: no limit
 		a.MemoLimit = int(n)
 	}
+	a.MemoHardMax = nc.Bool("MEMO_HARDMAX")
 	for _, na := range nas {
 		if na.Bool("NS_NO_EXPIRE") {
 			a.NoExpire = true
@@ -393,6 +395,7 @@ func (im *importer) channels(_ []Object, by map[string][]Object) error {
 		c.Peace = ci.Bool("PEACE")
 		c.SecureFounder = ci.Bool("SECUREFOUNDER")
 		c.SignKick = ci.Bool("SIGNKICK") || ci.Bool("SIGNKICK_LEVEL")
+		c.SignKickAlways = ci.Bool("SIGNKICK")
 		c.KeepModes = ci.Bool("CS_KEEP_MODES")
 		c.Persist = ci.Bool("PERSIST")
 		c.ChanStats = ci.Bool("CS_STATS")
@@ -402,9 +405,10 @@ func (im *importer) channels(_ []Object, by map[string][]Object) error {
 			c.BanType = int(n)
 		} // else keep the default (2, *!*@host)
 		c.LastModes = lastModes(ci.Words("last_modes"))
-		if n := ci.Int("memomax"); n > 0 {
+		if n := ci.Int("memomax"); n > 0 || n == -1 { // -1: no limit
 			c.MemoLimit = int(n)
 		}
+		c.MemoHardMax = ci.Bool("MEMO_HARDMAX")
 		if s, ok := suspend[key]; ok || ci.Bool("CS_SUSPENDED") {
 			c.SuspendedBy = s.Get("by")
 			if c.SuspendedBy == "" {
@@ -512,8 +516,18 @@ func (im *importer) access(_ []Object, by map[string][]Object) error {
 			continue
 		}
 		a := im.accountFor(mask)
+		if a == nil && (strings.ContainsAny(mask, "!@*?") || strings.HasPrefix(mask, "#")) {
+			// A mask or #channel entry (Anope 2.0 has both).
+			if flags != "" {
+				im.change("%s: access for %s FLAGS +%s became level %d (mask entries have levels only)", c.Name, mask, flags, lvl)
+			}
+			if err := im.st.SetMaskAccess(c, mask, lvl, o.Get("creator"), "", orNow(o.Time("created"))); err != nil {
+				im.skip("%s: access for %s: %v", c.Name, mask, err)
+			}
+			continue
+		}
 		if a == nil {
-			im.skip("%s: access for %s (level %d): BeeIRCd keeps access for registered nicks only", c.Name, mask, lvl)
+			im.skip("%s: access for %s (level %d): not a registered nick, a mask or a channel", c.Name, mask, lvl)
 			continue
 		}
 		if a.ID == c.FounderID {

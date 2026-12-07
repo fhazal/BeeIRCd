@@ -267,7 +267,7 @@ func osUmode(s *Services, c *Client, args []string) {
 		s.os(c, "Some of %s aren't user modes we know; the rest was set.", modes)
 	}
 	s.os(c, "Changed usermodes of %s to %s.", t.user.Nick, modes)
-	s.host.Notice(s.operServ.user.UID, t.user.UID, c.user.Nick+" changed your usermodes to "+modes+".")
+	s.botSay(s.operServ.user.UID, t.user.UID, c.user.Nick+" changed your usermodes to "+modes+".")
 	s.osLog(c, "%s on %s", modes, t.user.Nick)
 	s.audit(c, s.operServ, "UMODE %s %s", t.user.Nick, modes)
 }
@@ -361,10 +361,10 @@ func osOline(s *Services, c *Client, args []string) {
 	}
 	if flags == "" {
 		s.os(c, "%s is no longer an oper.", t.user.Nick)
-		s.host.Notice(s.operServ.user.UID, t.user.UID, c.user.Nick+" took your oper flags away.")
+		s.botSay(s.operServ.user.UID, t.user.UID, c.user.Nick+" took your oper flags away.")
 	} else {
 		s.os(c, "%s now has oper flags %s until they quit.", t.user.Nick, flags)
-		s.host.Notice(s.operServ.user.UID, t.user.UID, c.user.Nick+" gave you oper flags "+flags+" until you quit.")
+		s.botSay(s.operServ.user.UID, t.user.UID, c.user.Nick+" gave you oper flags "+flags+" until you quit.")
 	}
 	s.osLog(c, "%s on %s (now %q)", change, t.user.Nick, flags)
 	s.audit(c, s.operServ, "OLINE %s %s", t.user.Nick, change)

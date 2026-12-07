@@ -27,7 +27,7 @@ var operServAliases = map[string]string{
 func operServCommands() map[string]svcCmd {
 	return map[string]svcCmd{
 		"DEFCON": {"DEFCON [1|2|3|4|5]", "lock the network down in steps",
-			"DEFCON alone shows the level; DEFCON <n> sets it (flag a). 5 is normal.\n4  no new nick or channel registrations\n3  also no new memos (opers still may)\n2  also: people who connect now are disconnected\n1  also: services answer IRC operators only\nEveryone gets a Global notice when it changes.", osDefcon},
+			"DEFCON alone shows the level; DEFCON <n> sets it (flag a). 5 is normal.\n4  no new nick or channel registrations\n3  also no new memos (opers still may)\n2  also: people who connect now are disconnected\n1  also: services answer IRC operators only\nEveryone gets a Global notice when it changes. Those are the default levels:\n[services] defcon_level4 .. defcon_level1 can give each level other options\n(nomlockchanges, forcechanmodes, reducedsessions, silentoperonly,\nakillnewclients ...), and defcon_timeout returns to 5 by itself.", osDefcon},
 		"STATS": {"STATS [AKILL | HASH | UPLINK | UPTIME | ALL | RESET]", "people, channels, opers, uptime",
 			"STATS alone shows how busy the network is. AKILL counts the network bans,\nHASH the size of the tables, UPLINK the server links, UPTIME people and\nuptime; ALL shows everything. RESET makes the people peak the number online\nnow. Any oper.", osStats},
 		"GLOBAL": {"GLOBAL [text]", "a notice to everyone",
@@ -818,13 +818,13 @@ func (s *Services) showNews(uid string, bot *service, kind, label string) {
 	if kind == store.NewsRandom {
 		n := list[s.randNews%len(list)]
 		s.randNews = (s.randNews + 1) % len(list)
-		s.host.Notice(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
+		s.botSay(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
 		return
 	}
 	if len(list) > newsShown {
 		list = list[len(list)-newsShown:]
 	}
 	for _, n := range list {
-		s.host.Notice(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
+		s.botSay(bot.user.UID, uid, "[\x02"+label+"\x02 - "+showTime(n.SetAt)+"] "+n.Text)
 	}
 }

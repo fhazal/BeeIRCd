@@ -11,11 +11,9 @@ import (
 	"github.com/fhazal/beeircd/internal/store"
 )
 
-const (
-	minPasswordLen  = 6
-	maxNicksPerAcct = 10
-	maxAccessMasks  = 32 // Anope's accessmax
-)
+// Nicks per account and ACCESS masks are [services] max_nicks and
+// max_access (Anope's maxaliases and accessmax).
+const minPasswordLen = 6
 
 // nickServAliases are names that still work but HELP doesn't show. ID is
 // in Anope 2.0.20's default config (hidden). Anope ships GHOST and RELEASE
@@ -32,8 +30,8 @@ func nickServCommands() map[string]svcCmd {
 			"Registers your current nick to you, so nobody else can use it.\nPasswords need at least 6 characters. Most networks ask for an email (the\nforce_email setting, on by default); opers use it to help if you forget\nyour password. You must be online a little while first (reg_delay), and one\nconnection or IP waits between two REGISTERs (reg_interval; 30 s each).\nExample: /ns register honeypot42 bee@example.org", nsRegister},
 		"IDENTIFY": {"IDENTIFY [account] <password>", "prove the nick is yours",
 			"Identifies you to your account. Give an account to identify to it while\nusing another nick.\nExample: /ns identify honeypot42", nsIdentify},
-		"LOGOUT": {"LOGOUT", "stop being identified",
-			"You stay connected with the same nick, but no longer identified.", nsLogout},
+		"LOGOUT": {"LOGOUT [nick [REVALIDATE]]", "stop being identified",
+			"You stay connected with the same nick, but no longer identified.\nOpers with flag s may give someone's nick to log them out; with\nREVALIDATE NickServ asks them to identify again.", nsLogout},
 		"RECOVER": {"RECOVER <nick> [password]", "get your nick back",
 			"Takes back one of your nicks: whoever uses it (an old connection, someone\nelse) is disconnected, and you get the nick and are identified. No password\nneeded when you are identified already. It also ends the hold NickServ\nputs on a nick for a minute after renaming someone off it.\nExample: /ns recover Bee honeypot42", nsRecover},
 		"GROUP": {"GROUP <nick> [password]", "add this nick to your account",
@@ -41,13 +39,13 @@ func nickServCommands() map[string]svcCmd {
 		"UNGROUP": {"UNGROUP [nick]", "make a nick an account of its own",
 			"Takes one of your nicks (the one you use, if you give none) out of your\naccount and makes it an account of its own, with the same password and\nemail. Ungrouping the account's name gives the account the name of its\noldest other nick.", nsUngroup},
 		"ACCESS": {"ACCESS {ADD | DEL | LIST} [nick] [mask]", "hosts that recognise you",
-			"ACCESS ADD [nick] <user@host>\nACCESS DEL [nick] <user@host>\nACCESS LIST [nick]\nA connection from a host on your list is \"recognised\": NickServ doesn't\nrename it, and STATUS says 2. It is not identified: with SECURE on (the\ndefault) you still need your password for your channels and memos. With\nSECURE off, a recognised connection counts as you. Masks look like\n~bee@*.example.org; up to 32. Opers with flag s may give someone's nick.\nExample: /ns access add ~bee@*.example.org", nsAccess},
+			"ACCESS ADD [nick] <user@host>\nACCESS DEL [nick] <user@host>\nACCESS LIST [nick]\nA connection from a host on your list is \"recognised\": NickServ doesn't\nrename it, and STATUS says 2. It is not identified: with SECURE on (the\ndefault) you still need your password for your channels and memos. With\nSECURE off, a recognised connection counts as you. Masks look like\n~bee@*.example.org; up to 32 by default. Opers with flag s may give someone's nick.\nExample: /ns access add ~bee@*.example.org", nsAccess},
 		"STATUS": {"STATUS [nick ...]", "is someone the owner of their nick",
 			"Answers STATUS <nick> <code> <account> for each nick (yours if you give none):\n  0  not online, or the nick isn't registered\n  1  not recognised as the nick's owner\n  2  recognised by the ACCESS list only\n  3  identified with the password", nsStatus},
 		"ALIST": {"ALIST [nick]", "channels where you have access",
 			"Lists the channels where your account is on the access list, with your level.\nOpers may give someone else's nick.", nsAlist},
 		"SET": {"SET <option> <value>", "change your account",
-			"SET PASSWORD <new password>\nSET EMAIL <email>|OFF\nSET KILL {ON | QUICK | IMMED | OFF}   rename people who use your nick and don't\n    identify: ON after 60 s (default), QUICK after 20 s, IMMED at once (only\n    where the network allows it)\nSET SECURE {ON | OFF}   on (default): your ACCESS list never stands in for\n    your password\nSET HIDE {EMAIL | STATUS | USERMASK | QUIT} {ON | OFF}   what INFO shows others:\n    email, oper status, last user@host, last quit message (email and\n    user@host hidden)\nSET AUTOOP {ON | OFF}      ChanServ gives you your status when you join (on)\nSET DISPLAY <nick>         which of your nicks is the account's name\nSET GREET [message]       what a channel bot says when you join (BotServ\n    SET GREET); without a message, it is removed\nSET KEEPMODES {ON | OFF}   your user modes (+iwx) come back when you identify\nSET NEVEROP {ON | OFF}     nobody can add you to a channel access list\n    (ACCESS, FLAGS, SOP, AOP, ...); entries you have stay (off)\nSET CHANSTATS {ON | OFF}   what you say in channels with CHANSTATS on is\n    counted, for ChanServ STATS and TOP (off)\nSET LANGUAGE <language>    the language services answer you in: en English,\n    ms Bahasa Melayu (/ns set language shows the list)\nSET PRIVATE {ON | OFF}     hide you from NickServ LIST (on)\nSET URL [url]              a URL in INFO; without one, it is removed\nSET <field> [text]         the network's extra INFO fields (like ICQ), if it\n    has any; without text, it is removed", nsSet},
+			"SET PASSWORD <new password>\nSET EMAIL <email>|OFF\nSET KILL {ON | QUICK | IMMED | OFF}   rename people who use your nick and don't\n    identify: ON after 60 s (default), QUICK after 20 s, IMMED at once (only\n    where the network allows it)\nSET SECURE {ON | OFF}   on (default): your ACCESS list never stands in for\n    your password\nSET HIDE {EMAIL | STATUS | USERMASK | QUIT} {ON | OFF}   what INFO shows others:\n    email, oper status, last user@host, last quit message (email and\n    user@host hidden)\nSET AUTOOP {ON | OFF}      ChanServ gives you your status when you join (on)\nSET DISPLAY <nick>         which of your nicks is the account's name\nSET GREET [message]       what a channel bot says when you join (BotServ\n    SET GREET); without a message, it is removed\nSET KEEPMODES {ON | OFF}   your user modes (+iwx) come back when you identify\nSET NEVEROP {ON | OFF}     nobody can add you to a channel access list\n    (ACCESS, FLAGS, SOP, AOP, ...); entries you have stay (off)\nSET CHANSTATS {ON | OFF}   what you say in channels with CHANSTATS on is\n    counted, for ChanServ STATS and TOP (off)\nSET MESSAGE {ON | OFF}     services talk to you with private messages\n    instead of notices (off; only where the network allows it)\nSET LANGUAGE <language>    the language services answer you in: en English,\n    ms Bahasa Melayu (/ns set language shows the list)\nSET PRIVATE {ON | OFF}     hide you from NickServ LIST (on)\nSET URL [url]              a URL in INFO; without one, it is removed\nSET <field> [text]         the network's extra INFO fields (like ICQ), if it\n    has any; without text, it is removed", nsSet},
 		"SASET": {"SASET <option> <nick> <value>", "change someone's account (opers)",
 			"Like SET, for another account. Needs oper flag s.\nExample: /ns saset password Bee newpass42\nSASET NOEXPIRE <nick> {ON | OFF}   the account never expires", nsSaset},
 		"INFO": {"INFO [nick]", "who owns a nick, when last seen",
@@ -115,7 +113,7 @@ func (s *Services) emailFull(email string, except int64) int {
 }
 
 func nsRegister(s *Services, c *Client, args []string) {
-	if s.defconBlocks(c, s.nickServ, 4) {
+	if s.defconBlocks(c, s.nickServ, "nonewnicks") {
 		return
 	}
 	u := c.user
@@ -283,6 +281,10 @@ func nsIdentify(s *Services, c *Client, args []string) {
 }
 
 func nsLogout(s *Services, c *Client, args []string) {
+	if len(args) > 0 {
+		nsLogoutOther(s, c, args)
+		return
+	}
 	if c.accountID == 0 {
 		s.ns(c, "You aren't identified.")
 		return
@@ -352,6 +354,7 @@ func nsRecover(s *Services, c *Client, args []string) {
 	s.withOwnership(c, a, argAt(args, 1), func() {
 		s.nsLogCmd(c, "for %s", nick)
 		s.releaseHolds(a.ID) // identified already: login won't free it
+		restore := s.recoverChannels(nick, a.ID)
 		s.ghost(c, nick)
 		fresh, err := s.store.AccountByID(a.ID)
 		if err != nil || fresh == nil {
@@ -364,10 +367,14 @@ func nsRecover(s *Services, c *Client, args []string) {
 		}
 		s.forceNick(c, nick)
 		s.ns(c, "You now have %s.", nick)
+		s.recoverRejoin(c, restore)
 	}, func() { s.nsLogCmd(c, "with an invalid password for %s", a.Name) })
 }
 
 func nsGroup(s *Services, c *Client, args []string) {
+	if s.defconBlocks(c, s.nickServ, "nonewnicks") {
+		return
+	}
 	u := c.user
 	if len(args) < 1 {
 		s.ns(c, "Syntax: GROUP <nick> [password]")
@@ -414,8 +421,8 @@ func nsGroup(s *Services, c *Client, args []string) {
 			s.dbErr(c, s.nickServ, err)
 			return
 		}
-		if len(nicks) >= maxNicksPerAcct {
-			s.ns(c, "%s has %d nicks already, the most an account can have.", fresh.Name, maxNicksPerAcct)
+		if max := s.cfg.Services.MaxNicksOr(); len(nicks) >= max {
+			s.ns(c, "%s has %d nicks already, the most an account can have.", fresh.Name, max)
 			return
 		}
 		if err := s.store.AddNick(fresh, nick, time.Now()); err != nil {
@@ -740,6 +747,21 @@ func (s *Services) setOption(c *Client, a *store.Account, cmd, opt string, args 
 			return save(a.Name+" can no longer be added to channel access lists.", "to enable neverop for "+a.Name)
 		}
 		return save(a.Name+" can now be added to channel access lists.", "to disable neverop for "+a.Name)
+	case "MESSAGE", "MSG": // MSG: Anope 1.8's name
+		if !s.cfg.Services.UsePrivmsgOn() {
+			s.ns(c, "You cannot %s on this network.", cmd+" MESSAGE")
+			return false
+		}
+		on, ok := onOff(val)
+		if !ok {
+			s.ns(c, "Syntax: %s MESSAGE {ON | OFF}", setSyntaxHead(cmd))
+			return false
+		}
+		a.UseMsg = on
+		if on {
+			return save("Services will now reply to "+a.Name+" with messages.", "to enable message for "+a.Name)
+		}
+		return save("Services will now reply to "+a.Name+" with notices.", "to disable message for "+a.Name)
 	case "CHANSTATS":
 		on, ok := onOff(val)
 		if !ok {
@@ -847,7 +869,7 @@ func (s *Services) setOption(c *Client, a *store.Account, cmd, opt string, args 
 		if name := fieldName(s.cfg.Services.NickFields, opt); name != "" {
 			return s.nsSetField(c, a, name, args)
 		}
-		s.ns(c, "Syntax: %s PASSWORD|EMAIL|KILL|SECURE|HIDE|AUTOOP|DISPLAY|GREET|KEEPMODES|NEVEROP|CHANSTATS|PRIVATE|URL ... (see /ns help %s)", cmd, strings.ToLower(cmd))
+		s.ns(c, "Syntax: %s PASSWORD|EMAIL|KILL|SECURE|HIDE|AUTOOP|DISPLAY|GREET|KEEPMODES|NEVEROP|CHANSTATS|MESSAGE|PRIVATE|URL ... (see /ns help %s)", cmd, strings.ToLower(cmd))
 	}
 	return false
 }
@@ -980,6 +1002,9 @@ func nsInfo(s *Services, c *Client, args []string) {
 	}
 	if a.ChanStats && insider {
 		opts = append(opts, s.tr(c, "chanstats"))
+	}
+	if a.UseMsg && insider && s.cfg.Services.UsePrivmsgOn() {
+		opts = append(opts, s.tr(c, "message mode"))
 	}
 	if a.NoExpire && insider {
 		opts = append(opts, s.tr(c, "no expire"))
@@ -1179,8 +1204,8 @@ func nsAccess(s *Services, c *Client, args []string) {
 			}
 		}
 	case sub == "ADD" && mask != "":
-		if len(masks) >= maxAccessMasks {
-			s.ns(c, "%s's access list is full (%d masks).", target.Name, maxAccessMasks)
+		if max := s.cfg.Services.MaxAccessOr(); len(masks) >= max {
+			s.ns(c, "%s's access list is full (%d masks).", target.Name, max)
 			return
 		}
 		if has(mask) != "" {

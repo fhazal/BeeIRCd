@@ -95,7 +95,8 @@ can change things; every oper can look.
 `auth-prompt`, `auth-prompt-text`, `auth-prompt-fail`, `auth-prompt-time`,
 `static-quit`, `static-part`, `quit-message-min-time`, `ban-contact`,
 `quit-prefix`, `reject-full`, `reject-too-many`, `reject-password`,
-`ban-notice`, `ban-quit`, `hide-killed-by`.
+`ban-notice`, `ban-quit`, `hide-killed-by`, `max-access`, `max-nicks`,
+`max-akick`, `max-entrymsgs`, `max-badwords`, `max-registered-channels`.
 
 **SET on a leaf.** Most settings belong to one server: each reads them
 from its own beeircd.conf. An admin connected to a leaf who types `/as
@@ -103,7 +104,8 @@ set max-users 300` (or a limit, message, join, prompt, cloak or
 description setting) changes that leaf, not the hub; the leaf checks
 their admin flag itself, and their reach may be home. The network
 settings are the services ones (`nick-expire` through
-`unconfirmed-expire`) and `members`: they are kept on the hub, and a
+`unconfirmed-expire`, and `max-access` through `max-registered-channels`)
+and `members`: they are kept on the hub, and a
 leaf admin with home reach is told "nick-expire is a network setting: it
 is the same for every server and is kept on the hub, hub.example.net.
 Change it there." A network admin on a leaf changes them on the hub as
@@ -1559,6 +1561,27 @@ difference is a warning to opers, not a refusal.
 | `chan_fields` | `[]` | The same for registered channels: `/cs set #chan <field> [text]` (needs the SET privilege) |
 | `help_channel` | `""` | A help channel (Anope's `m_helpchan`), like `"#help"`: whoever gets op (or more) there gets user mode `+h` (helper) from HelpServ, also on other servers, and loses it with the op (deop, part, kick) unless they are an oper or on the HelpServ helper list. Empty = off |
 | `memo_send_delay` | `3s` | Wait between two memos (`0s` off; opers don't wait) |
+| `use_privmsg` | `true` | People may choose NickServ `SET MESSAGE ON`: the service bots talk to them with PRIVMSG instead of NOTICE (Anope's `useprivmsg`; opers: `SASET MESSAGE <nick> ON\|OFF`). `false` refuses the option, and accounts that have it on get notices again |
+| `restore_on_recover` | `true` | After NickServ `RECOVER` of an old session identified to the same account, the new one joins that session's channels and gets its status there (op, voice ...) back (Anope's `restoreonrecover`) |
+| `global_show_nick` | `false` | `GLOBAL` and Global `SERVER` lines start with `[nick] `, the oper who sent them (Anope's `anonymousglobal = no`). Off: they come from Global alone. DEFCON and other automatic Global messages never carry a nick |
+| `max_access` | `32` | Masks on one NickServ `ACCESS` list (Anope's `accessmax`; 1 to 1000). `/as set max-access` |
+| `max_nicks` | `10` | Nicks one account may have with NickServ `GROUP` (Anope's `maxaliases`; 1 to 100). `/as set max-nicks` |
+| `max_akick` | `100` | Entries on one channel's ChanServ `AKICK` list, also for `CLONE` (Anope's `autokickmax`; 1 to 5000). `/as set max-akick` |
+| `max_entrymsgs` | `5` | Lines in one channel's ChanServ `ENTRYMSG` (Anope's `maxentries`; 1 to 100). `/as set max-entrymsgs` |
+| `max_badwords` | `32` | Words on one channel's BotServ `BADWORDS` list, also for `CLONE` (Anope's `badwordsmax`; 1 to 1000). `/as set max-badwords` |
+| `max_channels` | `20` | Channels one account may register with ChanServ (Anope's `maxregistered`; 1 to 1000). Not `[limits] max_channels`, which is how many channels one person may join. `/as set max-registered-channels` |
+| `defcon_level4` | `"nonewchannels nonewnicks"` | What OperServ `DEFCON 4` does (Anope's `level4`): a list of options from `nonewchannels` (no ChanServ `REGISTER`), `nonewnicks` (no NickServ `REGISTER` or `GROUP`), `nomlockchanges` (no ChanServ `MODE LOCK` or `SET MLOCK` changes), `forcechanmodes` (`defcon_chanmodes` on every channel), `reducedsessions` (`defcon_session_limit` connections per IP), `nonewclients` (new connections are disconnected), `operonly` (services answer opers only and tell the others they are busy), `silentoperonly` (the same without an answer), `akillnewclients` (new connections get an AKILL on their host) and `nonewmemos` (no MemoServ `SEND`; opers still may). Each level has only its own list. Unset keeps the default; `"none"` makes the level do nothing |
+| `defcon_level3` | `"nonewchannels nonewnicks nonewmemos"` | What `DEFCON 3` does (options as for `defcon_level4`) |
+| `defcon_level2` | `"nonewchannels nonewnicks nonewmemos nonewclients"` | What `DEFCON 2` does |
+| `defcon_level1` | `"nonewchannels nonewnicks nonewmemos nonewclients operonly"` | What `DEFCON 1` does |
+| `defcon_session_limit` | `2` | Connections one IP may have while a level with `reducedsessions` is on (Anope's `sessionlimit`). Services count the people on the whole network; IPs with an OperServ session exception keep theirs. Who connects past it is disconnected (`Defcon session limit exceeded`) |
+| `defcon_akill_expire` | `5m` | How long the AKILL of `akillnewclients` lasts (Anope's `akillexpire`) |
+| `defcon_akill_reason` | `""` | Reason for disconnecting and AKILLing new connections at `nonewclients` and `akillnewclients` (Anope's `akillreason`). Empty: `This network is in DEFCON <n>: no new connections for now, please try again later` |
+| `defcon_chanmodes` | `"+R"` | Channel modes `forcechanmodes` sets on every channel, and on each new one, while it is on (Anope's `chanmodes`); someone who changes them gets them set back. When the level no longer has it, the reverse is set (`+R` becomes `-R`), so don't use modes channels need otherwise; mode locks are kept. Simple modes and `+l <n>` only |
+| `defcon_timeout` | `0s` | After this long, a DEFCON level below 5 goes back to 5 by itself (Anope's `timeout`); each `DEFCON` command starts it again. `0s` never |
+| `defcon_global` | `true` | Global tells everyone when the DEFCON level changes: `The Defcon level is now at: <n>` (Anope's `globalondefcon`) |
+| `defcon_message` | `""` | A second Global line after that one, for levels below 5 (Anope's `message`) |
+| `defcon_off_message` | `""` | Sent instead of the level line when DEFCON goes back to 5 (Anope's `offmessage`) |
 
 **What the log channel shows.** Every services command goes to
 `log_channel`. `log_events` adds network events, like Anope 2.0's log

@@ -208,14 +208,15 @@ func TestImportSample(t *testing.T) {
 	if len(r.Unknown) != 0 {
 		t.Errorf("unknown types %v", r.Unknown)
 	}
-	found := false
+	// A mask access entry comes over as one (BeeIRCd 1.8 has them).
+	beeCh, _ := st.ChannelByName("#bee")
+	if m := st.MaskAccessList(beeCh); len(m) != 1 || m[0].Mask != "*!*@trusted.host" || m[0].Level != 3 || m[0].AddedBy != "alice" {
+		t.Errorf("the mask access entry: %+v", m)
+	}
 	for _, s := range r.Skipped {
 		if strings.Contains(s, "*!*@trusted.host") {
-			found = true
+			t.Errorf("the mask access entry is reported skipped: %v", s)
 		}
-	}
-	if !found {
-		t.Errorf("the mask access entry isn't reported: %v", r.Skipped)
 	}
 }
 

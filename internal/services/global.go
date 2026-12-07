@@ -83,16 +83,24 @@ func (s *Services) serverKnown(name string) bool {
 }
 
 // globalSend gives every line, in order, to everyone online, or only to
-// those on server when it is not "". It audits, logs and tells c how many
-// people got it.
+// those on server when it is not "", with "[nick] " in front when
+// global_show_nick is on. It audits, logs and tells c how many people got
+// it.
 func (s *Services) globalSend(c *Client, sv *service, server string, lines []string, what string) {
+	if s.cfg.Services.GlobalShowNick { // Anope's anonymousglobal = no
+		named := make([]string, len(lines))
+		for i, l := range lines {
+			named[i] = "[" + c.user.Nick + "] " + l
+		}
+		lines = named
+	}
 	n := 0
 	for _, oc := range s.clients {
 		if oc.closed || (server != "" && !strings.EqualFold(oc.user.Server, server)) {
 			continue
 		}
 		for _, l := range lines {
-			s.host.Notice(s.global.user.UID, oc.user.UID, l)
+			s.botSay(s.global.user.UID, oc.user.UID, l)
 		}
 		n++
 	}

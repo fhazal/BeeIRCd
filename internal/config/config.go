@@ -703,6 +703,45 @@ type Services struct {
 	// this channel gets user mode +h (helper) from HelpServ, and loses it
 	// with the op unless they are a helper anyway. Empty = off.
 	HelpChannel string `toml:"help_channel"`
+
+	// List limits (Anope's accessmax, maxaliases, autokickmax,
+	// entrymsg maxentries, badwordsmax and chanserv maxregistered). 0 or
+	// unset keeps the default; see the ...Or methods in services_limits.go.
+	MaxAccess    int `toml:"max_access"`    // NickServ ACCESS masks per account (32)
+	MaxNicks     int `toml:"max_nicks"`     // nicks per account, NickServ GROUP (10)
+	MaxAkick     int `toml:"max_akick"`     // ChanServ AKICK entries per channel (100)
+	MaxEntryMsgs int `toml:"max_entrymsgs"` // ChanServ ENTRYMSG lines per channel (5)
+	MaxBadwords  int `toml:"max_badwords"`  // BotServ BADWORDS per channel (32)
+	MaxChannels  int `toml:"max_channels"`  // channels one account may register (20)
+
+	// UsePrivmsg lets people choose NickServ SET MESSAGE: the bots talk
+	// to them with PRIVMSG instead of NOTICE (Anope's useprivmsg). On by
+	// default; off refuses the option and every account gets notices.
+	UsePrivmsg *bool `toml:"use_privmsg"`
+	// RestoreOnRecover: after NickServ RECOVER of a session identified
+	// to the same account, the new one joins that session's channels and
+	// gets its status back (Anope's restoreonrecover). On by default.
+	RestoreOnRecover *bool `toml:"restore_on_recover"`
+	// GlobalShowNick puts "[nick] " in front of every GLOBAL and Global
+	// SERVER line, naming the oper who sent it (Anope's anonymousglobal =
+	// no). Off by default: the lines come from Global alone.
+	GlobalShowNick bool `toml:"global_show_nick"`
+
+	// OperServ DEFCON (Anope's os_defcon block); see services_defcon.go.
+	// DefconLevel4..1 list what each level does, like "nonewchannels
+	// nonewnicks"; unset keeps BeeIRCd's levels, "none" does nothing.
+	DefconLevel4       string    `toml:"defcon_level4"`
+	DefconLevel3       string    `toml:"defcon_level3"`
+	DefconLevel2       string    `toml:"defcon_level2"`
+	DefconLevel1       string    `toml:"defcon_level1"`
+	DefconSessionLimit int       `toml:"defcon_session_limit"` // reducedsessions (2)
+	DefconAkillExpire  *Duration `toml:"defcon_akill_expire"`  // akillnewclients (5m)
+	DefconAkillReason  string    `toml:"defcon_akill_reason"`  // nonewclients and akillnewclients
+	DefconChanModes    string    `toml:"defcon_chanmodes"`     // forcechanmodes ("+R")
+	DefconTimeout      *Duration `toml:"defcon_timeout"`       // back to 5 after this (0 = never)
+	DefconGlobal       *bool     `toml:"defcon_global"`        // Global notice on a change (on)
+	DefconMessage      string    `toml:"defcon_message"`       // sent after it, below 5
+	DefconOffMessage   string    `toml:"defcon_off_message"`   // sent instead at 5
 }
 
 // UnconfirmedExpireOr is unconfirmed_expire with its default (1 day); 0
@@ -823,7 +862,7 @@ func (s Services) checkLogEvents() error {
 // options; nick_fields and chan_fields can't take these names.
 var (
 	NickSetOptions = []string{"PASSWORD", "EMAIL", "KILL", "PROTECT", "ENFORCE", "SECURE", "HIDE", "AUTOOP",
-		"KEEPMODES", "PRIVATE", "NEVEROP", "NOEXPIRE", "LANGUAGE", "URL", "GREET", "DISPLAY", "CHANSTATS"}
+		"KEEPMODES", "PRIVATE", "NEVEROP", "NOEXPIRE", "LANGUAGE", "URL", "GREET", "DISPLAY", "CHANSTATS", "MESSAGE", "MSG"}
 	ChanSetOptions = []string{"DESC", "DESCRIPTION", "FOUNDER", "SUCCESSOR", "MLOCK", "KEEPTOPIC", "TOPICLOCK",
 		"SECURE", "SECUREOPS", "LEAVEOPS", "PRIVATE", "RESTRICTED", "PEACE", "SECUREFOUNDER", "SIGNKICK",
 		"AUTOOP", "NOEXPIRE", "KEEPMODES", "PERSIST", "OVERFLOW", "BANTYPE", "ENTRYMSG", "URL", "MEMOLEVEL", "AUTOVOP", "CHANSTATS"}
@@ -952,6 +991,9 @@ func (c *Config) Check() error {
 		return fmt.Errorf("[[listen]]: add at least one port")
 	}
 	if err := c.Services.checkLogEvents(); err != nil {
+		return err
+	}
+	if err := c.Services.checkMore(); err != nil {
 		return err
 	}
 	if err := checkFields("nick_fields", c.Services.NickFields, NickSetOptions); err != nil {

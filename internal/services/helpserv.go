@@ -192,7 +192,7 @@ func (s *Services) asHelpServ(c *Client, f func()) {
 		f()
 		return
 	}
-	c.reply = func(text string) { s.host.Notice(s.helpServ.user.UID, c.user.UID, text) }
+	c.reply = func(text string) { s.botSay(s.helpServ.user.UID, c.user.UID, text) }
 	defer func() { c.reply = nil }()
 	f()
 }
@@ -256,7 +256,7 @@ func (s *Services) helpAsk(c *Client, text string) {
 	s.help.asked[c.user.UID] = now
 	helpers := s.helpersOnline(c)
 	for _, h := range helpers {
-		s.host.Notice(s.helpServ.user.UID, h.user.UID, fmt.Sprintf("#%d %s (%s) asks: %s  (/msg HelpServ take %d)", q.n, q.nick, q.mask, q.text, q.n))
+		s.botSay(s.helpServ.user.UID, h.user.UID, fmt.Sprintf("#%d %s (%s) asks: %s  (/msg HelpServ take %d)", q.n, q.nick, q.mask, q.text, q.n))
 	}
 	if len(helpers) == 0 {
 		s.he(c, "No helper is online right now. Your question waits for an hour; a helper who comes online sees it.")
@@ -296,7 +296,7 @@ func (s *Services) helpGone(uid string) {
 		switch {
 		case q.uid == uid:
 			if q.takerUID != "" {
-				s.host.Notice(s.helpServ.user.UID, q.takerUID, fmt.Sprintf("#%d %s left: the question is closed.", q.n, q.nick))
+				s.botSay(s.helpServ.user.UID, q.takerUID, fmt.Sprintf("#%d %s left: the question is closed.", q.n, q.nick))
 			}
 			continue
 		case q.takerUID == uid:
@@ -316,7 +316,7 @@ func heCancel(s *Services, c *Client, _ []string) {
 	}
 	s.helpRemove(q)
 	if q.takerUID != "" {
-		s.host.Notice(s.helpServ.user.UID, q.takerUID, fmt.Sprintf("#%d %s took the question back.", q.n, q.nick))
+		s.botSay(s.helpServ.user.UID, q.takerUID, fmt.Sprintf("#%d %s took the question back.", q.n, q.nick))
 	}
 	s.he(c, "Your question is taken back.")
 }
@@ -408,11 +408,11 @@ func heTake(s *Services, c *Client, args []string) {
 		return
 	}
 	q.taker, q.takerUID = c.user.Nick, c.user.UID
-	s.host.Notice(s.helpServ.user.UID, q.uid, c.user.Nick+" is helping you now and will message you.")
+	s.botSay(s.helpServ.user.UID, q.uid, c.user.Nick+" is helping you now and will message you.")
 	s.he(c, "You took #%d. Message %s: /msg %s <answer>, then /msg HelpServ close %d.", q.n, q.nick, q.nick, q.n)
 	for _, h := range s.helpersOnline(c) {
 		if h.user.UID != q.uid {
-			s.host.Notice(s.helpServ.user.UID, h.user.UID, fmt.Sprintf("#%d (%s) is taken by %s.", q.n, q.nick, c.user.Nick))
+			s.botSay(s.helpServ.user.UID, h.user.UID, fmt.Sprintf("#%d (%s) is taken by %s.", q.n, q.nick, c.user.Nick))
 		}
 	}
 	s.logTo(s.helpServ, fmt.Sprintf("HELP: %s took #%d from %s", anopeMask(c.user), q.n, q.nick))
@@ -436,7 +436,7 @@ func heClose(s *Services, c *Client, args []string) {
 	if note != "" {
 		msg += " " + note
 	}
-	s.host.Notice(s.helpServ.user.UID, q.uid, msg)
+	s.botSay(s.helpServ.user.UID, q.uid, msg)
 	s.he(c, "#%d is closed.", q.n)
 	s.logTo(s.helpServ, fmt.Sprintf("HELP: %s closed #%d from %s", anopeMask(c.user), q.n, q.nick))
 }

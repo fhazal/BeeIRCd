@@ -22,7 +22,11 @@ func csModeCommand(s *Services, c *Client, args []string) {
 	sub := strings.ToUpper(argAt(args, 1))
 	switch {
 	case sub == "LOCK":
-		switch op := strings.ToUpper(argAt(args, 2)); op {
+		op := strings.ToUpper(argAt(args, 2))
+		if op != "LIST" && s.defconBlocks(c, s.chanServ, "nomlockchanges") {
+			return
+		}
+		switch op {
 		case "ADD", "SET":
 			s.mlockSet(c, reg, op, args[min(3, len(args)):])
 		case "DEL":
@@ -283,8 +287,8 @@ func csEntryMsg(s *Services, c *Client, args []string) {
 			s.cs(c, "Syntax: ENTRYMSG %s ADD <text>", reg.Name)
 			return
 		}
-		if len(lines) >= maxEntryMsgs {
-			s.cs(c, "The entry message of %s has %d lines already, the most it can.", reg.Name, maxEntryMsgs)
+		if max := s.cfg.Services.MaxEntryMsgsOr(); len(lines) >= max {
+			s.cs(c, "The entry message of %s has %d lines already, the most it can.", reg.Name, max)
 			return
 		}
 		if err := s.store.AddEntryMsg(reg, text, c.user.Account, time.Now()); err != nil {

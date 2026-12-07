@@ -28,7 +28,10 @@ type cache struct {
 	chanKeys  map[string]int64           // folded name -> channel ID
 	levels    map[int64]map[int64]*level // channel -> account -> entry
 	akicks    map[int64][]Akick          // channel -> AKICKs, by time and mask
-	opers     map[int64]*Oper            // by account ID; Account is filled in on read
+	// maskAccess: channel -> ACCESS entries by mask or #channel, highest
+	// level first (chanaccess_mask.go).
+	maskAccess map[int64][]MaskAccess
+	opers      map[int64]*Oper // by account ID; Account is filled in on read
 
 	chanLevels    map[int64]map[string]int // channel -> privilege -> level (only changed ones)
 	entryMsgs     map[int64][]EntryMsg     // channel -> lines, by ID
@@ -64,18 +67,19 @@ type level struct {
 
 func newCache() *cache {
 	return &cache{
-		accounts:  make(map[int64]*Account),
-		nicks:     make(map[string]*nickRow),
-		acctNicks: make(map[int64]map[string]bool),
-		access:    make(map[int64][]string),
-		memos:     make(map[int64][]Memo),
-		memoOwner: make(map[int64]int64),
-		ignores:   make(map[int64][]ignoreRow),
-		channels:  make(map[int64]*Channel),
-		chanKeys:  make(map[string]int64),
-		levels:    make(map[int64]map[int64]*level),
-		akicks:    make(map[int64][]Akick),
-		opers:     make(map[int64]*Oper),
+		accounts:   make(map[int64]*Account),
+		nicks:      make(map[string]*nickRow),
+		acctNicks:  make(map[int64]map[string]bool),
+		access:     make(map[int64][]string),
+		memos:      make(map[int64][]Memo),
+		memoOwner:  make(map[int64]int64),
+		ignores:    make(map[int64][]ignoreRow),
+		channels:   make(map[int64]*Channel),
+		chanKeys:   make(map[string]int64),
+		levels:     make(map[int64]map[int64]*level),
+		akicks:     make(map[int64][]Akick),
+		maskAccess: make(map[int64][]MaskAccess),
+		opers:      make(map[int64]*Oper),
 
 		chanLevels:    make(map[int64]map[string]int),
 		entryMsgs:     make(map[int64][]EntryMsg),
@@ -205,6 +209,9 @@ func loadCache(db *sql.DB) (*cache, error) {
 	if err := loadMSMore(db, c); err != nil {
 		return nil, err
 	}
+	if err := loadMaskAccess(db, c); err != nil {
+		return nil, err
+	}
 	return c, nil
 }
 
@@ -303,6 +310,7 @@ func (c *cache) dropChannel(id int64) {
 	delete(c.channels, id)
 	delete(c.levels, id)
 	delete(c.akicks, id)
+	delete(c.maskAccess, id)
 	delete(c.chanLevels, id)
 	delete(c.entryMsgs, id)
 	delete(c.chanLogs, id)
@@ -382,6 +390,7 @@ func (s *Store) VerifyCache() error {
 		{"channel memo owners", have.chanMemoOwner, want.chanMemoOwner}, {"channel memo ignores", have.chanIgnores, want.chanIgnores},
 		{"certs", have.certs, want.certs}, {"cert owners", have.certOwner, want.certOwner}, {"ajoins", have.ajoins, want.ajoins}, {"buddies", have.buddies, want.buddies},
 		{"vhosts", have.vhosts, want.vhosts}, {"vhost requests", have.vreqs, want.vreqs},
+		{"mask access", have.maskAccess, want.maskAccess},
 	}
 	for _, p := range parts {
 		if !reflect.DeepEqual(p.have, p.want) {
@@ -401,6 +410,7 @@ func (c *cache) trimmed() *cache {
 	cp.ignores = trimMap(c.ignores)
 	cp.levels = trimMap(c.levels)
 	cp.akicks = trimMap(c.akicks)
+	cp.maskAccess = trimMap(c.maskAccess)
 	cp.chanLevels = trimMap(c.chanLevels)
 	cp.entryMsgs = trimMap(c.entryMsgs)
 	cp.chanLogs = trimMap(c.chanLogs)

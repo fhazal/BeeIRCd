@@ -89,6 +89,8 @@ func migrateChannels(db *sql.DB) error {
 		{"suspend_until", "INTEGER NOT NULL DEFAULT 0"},
 		{"mlock_params", "TEXT NOT NULL DEFAULT ''"},
 		{"chanstats", "INTEGER NOT NULL DEFAULT 0"},
+		{"signkick_on", "INTEGER NOT NULL DEFAULT 0"},
+		{"memo_hardmax", "INTEGER NOT NULL DEFAULT 0"},
 	}
 	for _, col := range cols {
 		var n int

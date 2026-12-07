@@ -484,7 +484,7 @@ func TestChanServClone(t *testing.T) {
 	ember.send("CS CLONE #bchat #dev AKICK")
 	ember.expect(csLine("ember", "Copied from #bchat to #dev: 0 AKICKs."))
 	bee.send("CS CLONE #bchat #dev NOPE")
-	bee.expect(csLine("Bee", "Syntax: CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS]"))
+	bee.expect(csLine("Bee", "Syntax: CLONE #from #to [ALL|ACCESS|AKICK|BADWORDS|LEVELS]"))
 }
 
 func TestChanServFlags(t *testing.T) {

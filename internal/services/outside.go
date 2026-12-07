@@ -69,7 +69,7 @@ func (s *Services) CheckOper(busy *bool, gone func() bool, key int64, src, name,
 // here, may be asked from the outside source and make the account. Not
 // while READONLY is on: that would store a new account.
 func (s *Services) OutsideCreates(name string) bool {
-	return !s.off && !s.readonly && s.cfg.Auth.On() && s.cfg.Auth.Creates() && s.DefconLevel() > 4 &&
+	return !s.off && !s.readonly && s.cfg.Auth.On() && s.cfg.Auth.Creates() && !s.defconOn("nonewnicks") &&
 		irc.ValidNick(name, s.cfg.Limits.NickLen) && s.registerForbidden(name) == ""
 }
 
