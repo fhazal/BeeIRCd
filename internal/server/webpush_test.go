@@ -476,6 +476,16 @@ func TestWebPushMention(t *testing.T) {
 	if w == nil || !slices.Equal(w.chans, []string{"#hive", "#honey"}) || !slices.Equal(w.nicks, []string{"bee"}) || !w.mentions || !w.private {
 		t.Fatalf("watch entry: %+v", w)
 	}
+	// A second visit with no channels (a script, a phone app) quits:
+	// the channels are added to, not forgotten.
+	again := login(t, s, "bee")
+	again.send("NS IDENTIFY " + pw)
+	again.expect(" 900 bee ")
+	again.send("QUIT")
+	wpGone(t, s, "bee")
+	if w := wpEntry(s, "bee"); w == nil || !slices.Equal(w.chans, []string{"#hive", "#honey"}) {
+		t.Fatalf("watch entry after an empty visit: %+v", w)
+	}
 
 	ann := login(t, s, "ann")
 	joinAll("#hive", ann)

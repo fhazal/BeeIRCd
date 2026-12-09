@@ -593,7 +593,7 @@ func (s *Server) wpIndex() {
 	}
 }
 
-// wpBeforeEvent keeps, on the services server, the channels a watched
+// wpBeforeEvent adds, on the services server, the channels a watched
 // account was in when it disconnects or logs out (before ev applies).
 func (s *Server) wpBeforeEvent(ev state.Event) {
 	if s.svc.Off() || s.svc.ReadOnly() {
@@ -618,7 +618,15 @@ func (s *Server) wpBeforeEvent(ev state.Event) {
 		return
 	}
 	now := time.Now()
+	// Added to what is remembered, not replacing it: another session of
+	// the account (a phone app, a script) quitting with no channels must
+	// not forget where the person chats. Old ones fall off after wpRemember.
 	chans := map[string]time.Time{}
+	for name, at := range s.store.WebPushChans(a.ID) {
+		if now.Sub(at) < wpRemember {
+			chans[name] = at
+		}
+	}
 	for _, ch := range u.Channels {
 		chans[ch.Name] = now
 	}
