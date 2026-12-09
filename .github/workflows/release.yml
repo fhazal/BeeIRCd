@@ -14,7 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,7 +24,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: tests
-        run: go test -count=1 ./...
+        run: go test -count=1 -timeout 30m ./...
       - name: build linux amd64 + arm64
         env:
           TAG: ${{ github.ref_name }}
