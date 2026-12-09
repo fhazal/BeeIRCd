@@ -46,7 +46,7 @@ func lineProblem(raw string) string {
 		}
 		line = line[sp+1:]
 	}
-	if len(line)+2 > 512 {
+	if len(line)+2 > 512 && (len(line) > maxWebPushBody || !webPushLine(line, true)) {
 		return fmt.Sprintf("body is %d bytes with CRLF (limit 512)", len(line)+2)
 	}
 	if strings.HasPrefix(line, ":") {
@@ -110,6 +110,9 @@ func TestLineProblem(t *testing.T) {
 		{":srv MODE #a  +n\r\n", "empty middle parameter"},
 		{": PING x\r\n", "empty source"},
 		{":n PRIVMSG #a :" + strings.Repeat("x", 500) + "\r\n", "body is 517 bytes with CRLF (limit 512)"},
+		{":srv WEBPUSH REGISTER https://push.example/" + strings.Repeat("x", 600) + "\r\n", ""},
+		{":srv FAIL WEBPUSH INVALID_PARAMS https://push.example/" + strings.Repeat("x", 600) + " :Bad\r\n", ""},
+		{":srv FAIL CHATHISTORY x " + strings.Repeat("x", 600) + " :Bad\r\n", "body is 631 bytes with CRLF (limit 512)"},
 	} {
 		if got := lineProblem(tc.line); got != tc.want {
 			t.Errorf("lineProblem(%q) = %q, want %q", tc.line, got, tc.want)

@@ -329,7 +329,7 @@ func (c *Client) close() {
 }
 
 // clip cuts a line to the IRC limits: 510 bytes after the tags, and tags
-// that are too long are dropped.
+// that are too long are dropped. WEBPUSH answers get maxWebPushBody.
 func clip(line string) string {
 	if strings.HasPrefix(line, "@") {
 		if sp := strings.IndexByte(line, ' '); sp > 0 {
@@ -337,10 +337,17 @@ func clip(line string) string {
 			if len(tags) > 8191 {
 				tags = ""
 			}
-			return tags + irc.Truncate(rest, irc.MaxLine)
+			return tags + clipBody(rest)
 		}
 	}
-	return irc.Truncate(line, irc.MaxLine)
+	return clipBody(line)
+}
+
+func clipBody(body string) string {
+	if len(body) > irc.MaxLine && webPushLine(body, true) {
+		return irc.Truncate(body, maxWebPushBody)
+	}
+	return irc.Truncate(body, irc.MaxLine)
 }
 
 func (c *Client) writeLoop() {
@@ -504,10 +511,38 @@ func (c *Client) readLoop() {
 // Client input limits (IRCv3 message-tags): the tag section, '@' and the
 // space after it included, holds at most 4096 bytes; the rest of the line
 // at most 510 (512 with CRLF). Longer lines are refused with 417, not cut.
+// WEBPUSH lines may be longer, see maxWebPushBody.
 const (
 	maxInputTags = 4096
 	maxInputBody = irc.MaxLine
 )
+
+// maxWebPushBody is the limit after the tags for a WEBPUSH command and for
+// our WEBPUSH and FAIL WEBPUSH answers: they carry a push service address,
+// up to 1024 bytes (webpush.CheckEndpoint). Microsoft's (Edge, Windows) are
+// about 400, so with the keys a REGISTER is over 510.
+const maxWebPushBody = 2048
+
+// webPushLine reports whether body (a line without its tags) is a WEBPUSH
+// line: the command, or with fail also FAIL WEBPUSH.
+func webPushLine(body string, fail bool) bool {
+	if strings.HasPrefix(body, ":") {
+		sp := strings.IndexByte(body, ' ')
+		if sp < 0 {
+			return false
+		}
+		body = strings.TrimLeft(body[sp+1:], " ")
+	}
+	cmd, rest, _ := strings.Cut(body, " ")
+	if strings.EqualFold(cmd, "WEBPUSH") {
+		return true
+	}
+	if !fail || !strings.EqualFold(cmd, "FAIL") {
+		return false
+	}
+	sub, _, _ := strings.Cut(strings.TrimLeft(rest, " "), " ")
+	return strings.EqualFold(sub, "WEBPUSH")
+}
 
 // inputTooLong reports whether line (without CRLF) breaks those limits.
 func inputTooLong(line string) bool {
@@ -521,7 +556,10 @@ func inputTooLong(line string) bool {
 		}
 		line = line[sp+1:]
 	}
-	return len(line) > maxInputBody
+	if len(line) > maxInputBody {
+		return len(line) > maxWebPushBody || !webPushLine(line, false)
+	}
+	return false
 }
 
 func readLine(r *bufio.Reader) (string, error) {

@@ -672,6 +672,57 @@ func TestWebPushLeaf(t *testing.T) {
 	waitLink(t, "the copy again", func() bool { return wpEntry(leaf.s, "bee") != nil })
 }
 
+// A push address as long as Microsoft's (Edge on Windows, about 400 bytes)
+// makes a REGISTER over 510 bytes: taken on a leaf, passed to the hub and
+// answered whole, and a push still reaches it. Other long lines still 417.
+func TestWebPushLongEndpoint(t *testing.T) {
+	hub, leaf := linkedPair(t)
+	phone := newPhone(t)
+	wpTrust(hub.s, phone)
+	waitLink(t, "the leaf has the key", func() bool {
+		ok := false
+		leaf.s.onLoop(func() { ok = leaf.s.wp.known })
+		return ok
+	})
+	both := []*linkNode{hub, leaf}
+	bee := pmUser(t, leaf, both, "bee", "draft/webpush", "labeled-response")
+
+	ep := phone.endpoint("w/?token=" + strings.Repeat("BQYAAAAJA2EGpIvG%2fqqSOTm", 17))
+	reg := "WEBPUSH REGISTER " + ep + " " + phone.keys()
+	if len(reg) <= irc.MaxLine || len(reg) > maxWebPushBody {
+		t.Fatalf("REGISTER is %d bytes, want over %d", len(reg), irc.MaxLine)
+	}
+	bee.send(reg)
+	bee.expect(":leaf.test.local WEBPUSH REGISTER " + ep)
+	bee.send("@label=l1 WEBPUSH LIST")
+	if l := bee.expect(" WEBPUSH DEVICE "); !strings.Contains(l, " WEBPUSH DEVICE "+ep+" 127.0.0.1 ") {
+		t.Errorf("DEVICE line cut: %s", l)
+	}
+	bee.expect(":leaf.test.local WEBPUSH END")
+	bee.send("WEBPUSH REGISTER " + ep + " p256dh=AAAA;auth=BBBB")
+	bee.expect(":leaf.test.local FAIL WEBPUSH INVALID_PARAMS " + ep + " :")
+	bee.send("WEBPUSH REGISTER " + ep + strings.Repeat("x", maxWebPushBody) + " " + phone.keys())
+	bee.expectNumeric("417")
+	bee.send("PRIVMSG bee :" + strings.Repeat("b", 600))
+	bee.expectNumeric("417")
+
+	bee.send("QUIT")
+	for _, n := range both {
+		wpGone(t, n.s, "bee")
+	}
+	ann := login(t, leaf.s, "ann")
+	ann.send("PRIVMSG bee :long address")
+	ann.expect("bee is offline and gets a notification")
+	if m := phone.push(t); m.Params[1] != "" || m.Source != "ann!~ann@127.0.0.1" {
+		t.Errorf("push to the long address: %q", m.String())
+	}
+	bee2 := capLogin(t, leaf.s, "bee2", "draft/webpush")
+	bee2.send("NS IDENTIFY bee " + pw)
+	bee2.expect(" 900 ")
+	bee2.send("WEBPUSH UNREGISTER " + ep)
+	bee2.expect(":leaf.test.local WEBPUSH UNREGISTER " + ep)
+}
+
 // The link lines carry what they should: a services server's list
 // arrives whole (BEGIN ... END) and changes one entry at a time.
 func TestWebPushListLines(t *testing.T) {

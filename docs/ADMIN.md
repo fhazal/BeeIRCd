@@ -1501,7 +1501,10 @@ p256dh=<key>;auth=<secret>`, `WEBPUSH UNREGISTER <endpoint>` (IRCv3
 <endpoint> <label> <created> <last-used|0>` lines, then `WEBPUSH END`) and
 `WEBPUSH SET [mentions|private|text on|off]` (answer `WEBPUSH SETTINGS
 mentions=on private=on text=off`). Errors are `FAIL WEBPUSH
-INVALID_PARAMS|INTERNAL_ERROR|MAX_REGISTRATIONS|ACCOUNT_REQUIRED|DISABLED`.
+INVALID_PARAMS|INTERNAL_ERROR|MAX_REGISTRATIONS|ACCOUNT_REQUIRED|DISABLED`. Push
+addresses can be long (Microsoft's, for Edge on Windows, are about 400
+bytes), so `WEBPUSH` lines and their answers may be up to 2048 bytes after
+the tags instead of the usual 510.
 
 ### Auto-join
 
