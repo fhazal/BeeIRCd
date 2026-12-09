@@ -747,9 +747,11 @@ func nickChar(b byte) bool {
 	return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || strings.IndexByte("[]\\`_^{|}-", b) >= 0
 }
 
+var wpOneLine = strings.NewReplacer("\r", " ", "\n", " ", "\x00", "")
+
 // wpCut keeps a message's text one line and short enough for a link line.
 func wpCut(text string) string {
-	return irc.Truncate(strings.ReplaceAll(text, "\n", " "), wpMaxText)
+	return irc.Truncate(wpOneLine.Replace(text), wpMaxText)
 }
 
 // wpAsk counts a request for account key about where (a channel, or

@@ -563,6 +563,9 @@ func TestWebPushLimits(t *testing.T) {
 	if words := nickWords("hey Bee: [bee] bee's bee-keeper"); !words["bee"] || !words["[bee]"] || words["bees"] {
 		t.Errorf("nick words: %v", words)
 	}
+	if got := wpCut("one\r\ntwo\x00"); got != "one  two" {
+		t.Errorf("one line: %q", got)
+	}
 }
 
 // No services on the network: no cap, no token, WEBPUSH says so.
