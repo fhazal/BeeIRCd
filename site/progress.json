@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T05:30:00+08:00",
+  "updated": "2026-12-10T05:45:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -22,8 +22,12 @@
     "start": "2026-12-08T04:00:00+08:00",
     "end": "2026-12-14T12:00:00+08:00"
   },
-  "next": "Phone notifications go into 1.8; then watch 1.8.0-rc1 a few days and release the final 1.8.0.",
+  "next": "Watch 1.8.0-rc1 a few days, then test everything and release the final 1.8.0 with phone notifications.",
   "done": [
+    [
+      "2026-12-10T05:45",
+      "Phone notifications are in the main code of BeeIRCd and BeeRoom: they come with 1.8.0."
+    ],
     [
       "2026-12-10T05:30",
       "Web chats fixed for iPhones: the home-screen app no longer hides under the clock and swipe bar, Settings is reachable, and a chat that lost its connection reloads when you come back."
