@@ -1421,7 +1421,7 @@ Unknown settings are refused, so a typo shows up in `beeircd check`.
 | `web_redirect` | – | A web address, like `"https://chat.example.org/"`: browsers that open an IRC port by mistake are sent there. Browsers refuse ports 6665–6669 and 6697 themselves (ERR_UNSAFE_PORT) and never reach the server, so this only helps on a port like 8067; or link people straight to the web chat or the Hive Panel |
 | `oper_tag` | – | A short text after every oper's rank in WHOIS, like `"(IRCop)"`: "is a Network Administrator (IRCop)" |
 | `ipv6_clone_mask` | `64` | How much of an IPv6 address counts as one place for `session_limit` (and a class's), OperServ session limits, `max_session_kill` and the connect throttle (UnrealIRCd's `ipv6-clone-mask`). One home or VPS usually gets a whole `/64`, so by default all its addresses share one count, its throttle Z-line covers the range and a session AKILL is on `*@2001:db8:1:2::/64`; OperServ SESSION and the Hive Panel show that range. `16` to `128`; `128` counts every address on its own (as before 1.8). IPv4 is always per address. OperServ `EXCEPTION`s still match the person's own address, and the connect throttle's exemptions too |
-| `ircv3_drafts` | `true` | On by default since 1.7.3 (`ircv3_drafts = false` turns them off). Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history and private chat history forget it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels) and `draft/channel-rename` (`RENAME`); both are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
+| `ircv3_drafts` | `true` | On by default since 1.7.3 (`ircv3_drafts = false` turns them off). Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history and private chat history forget it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels), `draft/channel-rename` (`RENAME`) and `draft/webpush` (phone notifications; also needs `[webpush]`, see [Phone notifications](#phone-notifications)); metadata and rename are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
 
 ### Metadata and channel rename
 
@@ -1443,6 +1443,65 @@ Two of the IRCv3 drafts behind `ircv3_drafts` (AdminServ `ircv3-drafts`) need a 
 - Refused when the new name is in use, registered or forbidden, when it changes the type prefix (`#` stays `#`), when the channel was renamed in the last 10 minutes, when services are in read-only mode, or when someone in the channel is on an UnrealIRCd or InspIRCd server (or a BeeIRCd older than 1.5), because the channel would split in two. A registered channel can't be renamed on a server that doesn't run services; do it on the services server.
 - Clients without the capability see the person leave the old name and join the new one (PART, then JOIN, TOPIC and NAMES).
 - Hive Panel: the channel page has a **Rename** button.
+
+### Phone notifications
+
+With `draft/webpush` (on with `ircv3_drafts` and `[webpush] enabled`, both
+on by default), a web or phone app (BeeRoom, for one) can sign up a phone
+or browser for push notifications. When the account is connected nowhere,
+or every connected session of it is away (a bouncer or an app that stays
+connected sets AWAY when the person leaves), that device gets a
+notification for:
+
+- a private message to one of the account's nicks (`PRIVMSG`, also
+  `/me`; not `NOTICE` or other CTCP). When nobody has that nick the sender
+  gets the usual "No such nick" and a notice `<nick> is offline and gets a
+  notification`; when the nick is online but away, the message is delivered
+  and the sender gets only the usual away reply;
+- its nick said as a word (any case) in a channel it was in when it last
+  disconnected (remembered 14 days) or where it has ChanServ access.
+
+At most one notification per account a minute for each channel or sender,
+and 30 an hour. Nothing comes from services or from a nick on the
+account's MemoServ `IGNORE` list. The notification carries the message as
+an IRC line (`@time=...;msgid=... :nick!user@host PRIVMSG <target> :<text>`);
+by default without the text (tag `beeircd.org/hidden`), only who wrote and
+where.
+
+People manage it in their app, or with NickServ: `/ns push list` (the
+devices), `/ns push del <n>`, `/ns push set mentions|private|text on|off`
+(mentions and private on, text off by default). Up to `max_devices` (5)
+devices per account; a dropped or expired account takes its devices with it,
+and a device the push service reports gone (HTTP 404 or 410) is removed.
+
+How it works:
+
+- The services server makes a VAPID key pair once and keeps it in the
+  services database; its public half is offered to clients as the
+  `VAPID=` token in 005. The subscriptions and choices are kept there too,
+  and the services server does all the sending, in the background with a
+  10-second limit per push and a queue that drops pushes when full.
+- Pushes go only to `https://` addresses, and never to an address inside
+  your own network: loopback, private, link-local, multicast and similar
+  ranges are refused when a device signs up and again after DNS lookup,
+  when connecting.
+- Other BeeIRCd servers get the key and a small watch list (per account:
+  its nicks, the channels to look in, and whether mentions and private
+  messages are on) over the link, offer `draft/webpush` while the services
+  server is linked, pass `WEBPUSH` commands to it, and ask it for a push
+  when one of their own people writes to a watched account. Channel traffic
+  itself never goes to the services server. A server without services and
+  without a BeeIRCd services server linked doesn't offer it.
+- Messages from people on UnrealIRCd or InspIRCd servers don't make a
+  push (those servers don't know the watch list).
+
+The `WEBPUSH` command (for apps): `WEBPUSH REGISTER <endpoint>
+p256dh=<key>;auth=<secret>`, `WEBPUSH UNREGISTER <endpoint>` (IRCv3
+`draft/webpush`) and BeeIRCd's own `WEBPUSH LIST` (`WEBPUSH DEVICE
+<endpoint> <label> <created> <last-used|0>` lines, then `WEBPUSH END`) and
+`WEBPUSH SET [mentions|private|text on|off]` (answer `WEBPUSH SETTINGS
+mentions=on private=on text=off`). Errors are `FAIL WEBPUSH
+INVALID_PARAMS|INTERNAL_ERROR|MAX_REGISTRATIONS|ACCOUNT_REQUIRED|DISABLED`.
 
 ### Auto-join
 
