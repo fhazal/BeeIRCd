@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T02:45:00+08:00",
+  "updated": "2026-12-10T03:05:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "Watch 1.8.0-rc1 for a few days, then the final 1.8.0, IPv6 on SKINTERNET, and push notifications for phones.",
   "done": [
+    [
+      "2026-12-10T03:00",
+      "Rehash notice shows the IPv6 block size the server really uses (64) instead of 0 when it is not set."
+    ],
     [
       "2026-12-10T02:42",
       "SKINTERNET updated to 1.8.0-rc1 on both servers; everyone stayed connected."
