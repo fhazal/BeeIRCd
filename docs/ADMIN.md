@@ -2190,6 +2190,16 @@ Signed tokens (IRCv3 EXTJWT) that tell another service, like a video call or a f
 
 A token holds the nick (`sub`), the server (`iss`), the account, the user modes and when it runs out (`exp`); for a channel also the channel name, when the person joined and their rank there.
 
+### [webpush]
+
+Phone notifications (IRCv3 `draft/webpush`, see [Phone notifications](#phone-notifications)). They also need `[server] ircv3_drafts` on and services on the network. All of it applies on `beeircd rehash`.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `enabled` | `true` | Offer `draft/webpush` and send pushes. `false` on the services server stops pushes for the whole network; on another server it only stops offering it there |
+| `max_devices` | `5` | How many phones and browsers one account may sign up (1 to 50) |
+| `subject` | mailto: of `[tls] acme_email`, else `https://<[server] name>` | The contact push services (Google, Apple, Mozilla, Microsoft) may write to about this server's pushes (VAPID `sub`): a `mailto:` or `https://` address. Only the services server's setting is used |
+
 ### [[deny_dcc]]
 
 | Setting | Default | Meaning |
