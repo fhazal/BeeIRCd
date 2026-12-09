@@ -103,6 +103,7 @@ type Store struct {
 	bs    *bsCache // BotServ tables (botserv.go)
 	md    *mdCache // IRCv3 metadata (metadata.go)
 	cs    *csCache // chanstats counts (chanstats.go)
+	wp    *wpCache // phone notifications (webpush.go)
 	notes []string // what the migrations changed, for the server log
 	// linkLoginsNew: the database comes from a version before 1.7.1 (it
 	// had accounts but no link_logins table until this Open).
@@ -200,7 +201,7 @@ func Open(path string) (*Store, error) {
 	if err := db.QueryRow("SELECT count(*) FILTER (WHERE name = 'accounts'), count(*) FILTER (WHERE name = 'link_logins') FROM sqlite_master WHERE type = 'table'").Scan(&hadAccounts, &hadLinkLogins); err != nil {
 		return fail(err)
 	}
-	if _, err := db.Exec(schema + channelSchema + operSchema + chanExtraSchema + netbanSchema + nsMoreSchema + msMoreSchema + hostServSchema + historySchema + panelSchema + botServSchema + botKickSchema + spamfilterSchema + helpServSchema + readMarkerSchema + reputationSchema + whowasSchema + linkLoginSchema + metadataSchema + fieldsSchema + chanStatsSchema); err != nil {
+	if _, err := db.Exec(schema + channelSchema + operSchema + chanExtraSchema + netbanSchema + nsMoreSchema + msMoreSchema + hostServSchema + historySchema + panelSchema + botServSchema + botKickSchema + spamfilterSchema + helpServSchema + readMarkerSchema + reputationSchema + whowasSchema + linkLoginSchema + metadataSchema + fieldsSchema + chanStatsSchema + webPushSchema); err != nil {
 		return fail(err)
 	}
 	if err := migrateLevels(db); err != nil {
@@ -255,7 +256,11 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return fail(err)
 	}
-	return &Store{db: db, c: c, bs: bs, md: md, cs: cs, notes: notes, linkLoginsNew: hadAccounts > 0 && hadLinkLogins == 0}, nil
+	wp, err := loadWebPush(db)
+	if err != nil {
+		return fail(err)
+	}
+	return &Store{db: db, c: c, bs: bs, md: md, cs: cs, wp: wp, notes: notes, linkLoginsNew: hadAccounts > 0 && hadLinkLogins == 0}, nil
 }
 
 // Notes says what opening the database changed in it (old settings that

@@ -552,6 +552,7 @@ func (s *Store) DeleteAccount(id int64) ([]FounderChange, error) {
 	s.bsDropAccount(id)
 	delete(s.md.accounts, id)
 	delete(s.md.acctFields, id)
+	s.wp.dropAccount(id)
 	return changes, nil
 }
 
