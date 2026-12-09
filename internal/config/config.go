@@ -102,6 +102,8 @@ type Config struct {
 	OperClasses []OperClass `toml:"operclass"`
 	// Log is [log]: extra lines for the server log.
 	Log LogConf `toml:"log"`
+	// WebPush is [webpush], phone notifications (webpush.go).
+	WebPush WebPush `toml:"webpush"`
 
 	// Path is the file this was read from; AdminServ writes changes there.
 	Path string `toml:"-"`
@@ -928,6 +930,9 @@ func (c *Config) Check() error {
 		return err
 	}
 	if err := c.checkSpamReport(); err != nil {
+		return err
+	}
+	if err := c.WebPush.check(); err != nil {
 		return err
 	}
 	if err := c.checkSmall(); err != nil {
