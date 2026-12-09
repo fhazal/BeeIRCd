@@ -34,7 +34,7 @@ func (s *Services) ReadOnly() bool { return s.readonly }
 // BotServ BADWORDS (after the channel).
 var readonlyAllow = map[string]map[string]bool{
 	"NickServ": readonlySet("IDENTIFY", "LOGOUT", "RECOVER", "STATUS", "ALIST", "INFO", "LIST", "GLIST",
-		"GETEMAIL", "UPDATE", "ACCESS LIST", "CERT LIST", "AJOIN LIST", "BUDDY LIST"),
+		"GETEMAIL", "UPDATE", "ACCESS LIST", "CERT LIST", "AJOIN LIST", "BUDDY LIST", "PUSH LIST"),
 	"ChanServ": readonlySet("INFO", "STATUS", "SEEN", "LIST", "GETKEY", "INVITE", "KICK", "BAN", "UNBAN",
 		"OP", "DEOP", "VOICE", "DEVOICE", "HALFOP", "DEHALFOP", "PROTECT", "DEPROTECT",
 		"OWNER", "DEOWNER", "UP", "DOWN", "SYNC", "ENFORCE",

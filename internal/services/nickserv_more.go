@@ -17,6 +17,7 @@ import (
 
 func nsMoreCommands() map[string]svcCmd {
 	return map[string]svcCmd{
+		"PUSH": nsPushCmd(),
 		"CERT": {"CERT {ADD | DEL | LIST} [nick] [fingerprint]", "certificates that identify you",
 			"CERT ADD [nick] [fingerprint]\nCERT DEL [nick] <fingerprint>\nCERT LIST [nick]\nModifies or displays the certificate list for your nick.\nIf you connect to IRC and provide a client certificate with a\nmatching fingerprint in the cert list, you will be\nautomatically identified to services. Services Operators\nmay provide a nick to modify other users' certificate lists.\nCERT ADD adds the certificate you are connected with now; SASL EXTERNAL\nlogs in with it before you even pick a nick.\nExample: /ns cert add", nsCert},
 		"AJOIN": {"AJOIN {ADD | DEL | LIST} [nick] [#chan] [key]", "channels you join when you identify",

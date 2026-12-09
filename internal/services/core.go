@@ -171,6 +171,7 @@ type Services struct {
 	holdHook       func()                           // see OnNickHolds
 	renameHook     func(old, new string)            // see OnAccountRename
 	dropHook       func(name string)                // see OnAccountDrop
+	webPushHook    func(account string)             // see OnWebPush
 	sessionHits    map[string]int                   // session limit refusals by IP while it has connections (max_session_kill)
 	lastReg        map[string]time.Time             // last REGISTER by IP (or UID without one), for reg_interval
 	banRegexps     map[string]*regexp.Regexp        // compiled SNLINE /regex/ masks
