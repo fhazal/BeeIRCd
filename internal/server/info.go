@@ -151,6 +151,7 @@ var helpTopics = map[string][]string{
 	"WHOIS":    {"WHOIS <nick>", "Shows who someone is."},
 	"WHOWAS":   {"WHOWAS <nick> [count]", "Shows who used a nick that is gone."},
 
+	"WEBPUSH":        {"WEBPUSH REGISTER|UNREGISTER|LIST|SET [...]", "Signs a phone or browser up for notifications of private messages and mentions while you are connected nowhere or away (IRCv3 webpush, when the network offers the drafts; you must be logged in). Your app does this for you; /ns push list shows the devices."},
 	"PRIVATEHISTORY": {"PRIVATEHISTORY [ON|OFF]", "Shows or changes whether the server keeps your private messages so your devices can fetch them (only where the network turned private history on; you must be logged in). OFF: nothing of yours is kept and what was kept is deleted."},
 }
 
