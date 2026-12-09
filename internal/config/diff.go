@@ -82,11 +82,30 @@ func diffStruct(section string, x, y reflect.Value) []Change {
 		secret := strings.Contains(key, "secret") || strings.Contains(key, "password")
 		if as, ok := show(a); ok && !secret {
 			bs, _ := show(b)
+			if d, ok := unsetDefault[section+"."+key]; ok {
+				as, bs = unsetAs(as, d), unsetAs(bs, d)
+				if as == bs {
+					continue // unset and the default written out: nothing changes
+				}
+			}
 			ch.Old, ch.New = as, bs
 		}
 		out = append(out, ch)
 	}
 	return out
+}
+
+// unsetDefault are settings where 0 means "not set, use the default", so a
+// rehash shows the number the server really uses instead of 0.
+var unsetDefault = map[string]string{
+	"server.ipv6_clone_mask": fmt.Sprint(DefaultIPv6CloneMask),
+}
+
+func unsetAs(v, d string) string {
+	if v == "0" {
+		return d
+	}
+	return v
 }
 
 // show writes a plain value; lists, maps and structs give ok false.

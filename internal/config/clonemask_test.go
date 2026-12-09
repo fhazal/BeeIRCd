@@ -33,3 +33,20 @@ func TestIPv6CloneMask(t *testing.T) {
 		}
 	}
 }
+
+// A rehash shows an unset ipv6_clone_mask as the 64 it means, and writing
+// the default out is no change at all.
+func TestCloneMaskDiffShowsDefault(t *testing.T) {
+	a, b := &Config{}, &Config{}
+	b.Server.IPv6CloneMask = 128
+	if got := changes(Diff(a, b)); !strings.Contains(got, "ipv6_clone_mask 64 → 128") {
+		t.Errorf("unset -> 128 shows %q", got)
+	}
+	if got := changes(Diff(b, a)); !strings.Contains(got, "ipv6_clone_mask 128 → 64") {
+		t.Errorf("128 -> unset shows %q", got)
+	}
+	b.Server.IPv6CloneMask = 64
+	if got := changes(Diff(a, b)); strings.Contains(got, "ipv6_clone_mask") {
+		t.Errorf("unset -> 64 should be no change, shows %q", got)
+	}
+}
