@@ -675,6 +675,9 @@ func (s *Server) linkUp(l *linkConn) {
 	for _, line := range s.pmHistoryBurst(l) { // after the SASL server is known there
 		l.send(line)
 	}
+	for _, line := range s.wpBurst(l) {
+		l.send(line)
+	}
 	s.lnotice("Finished bursting to \x02%s\x02.", p.Name)
 	s.linkBroadcast(l, fmt.Sprintf(":%s SID %s 2 %s :%s", s.cfg.Server.SID, p.Name, p.SID, p.Description))
 	s.saslServerBack(s.links.servers[p.SID])
@@ -1005,6 +1008,7 @@ func (s *Server) splitOff(sid, near, far, reason string) (servers, users int) {
 	users = s.quitSplit(gone, near, far)
 	for k := range gone {
 		s.saslServerGone(s.links.servers[k])
+		s.wpServerGone(s.links.servers[k])
 		delete(s.links.servers, k)
 		delete(s.roBy, k)
 	}
@@ -1102,6 +1106,7 @@ func (s *Server) dropLink(l *linkConn, reason string) {
 	users := s.quitSplit(behind, s.cfg.Server.Name, l.peer.Name)
 	for sid := range behind {
 		s.saslServerGone(s.links.servers[sid])
+		s.wpServerGone(s.links.servers[sid])
 		delete(s.links.servers, sid)
 		delete(s.roBy, sid)
 	}

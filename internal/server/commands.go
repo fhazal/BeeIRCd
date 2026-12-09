@@ -62,6 +62,7 @@ func init() {
 		"CHATHISTORY":  {1, false, (*Server).cmdChathistory},
 		"MARKREAD":     {0, false, (*Server).cmdMarkread},
 		"METADATA":     {0, false, (*Server).cmdMetadata},
+		"WEBPUSH":      {1, false, (*Server).cmdWebpush},
 		"ISUPPORT":     {0, true, (*Server).cmdISupport},
 		"BATCH":        {1, false, (*Server).cmdBatch},
 		"REDACT":       {0, false, (*Server).cmdRedact},

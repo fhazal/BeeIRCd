@@ -53,6 +53,9 @@ func (s *Server) offered() []string {
 		}
 		out = append(out, d)
 	}
+	if s.wp.pub != "" {
+		out = append(out, webpushCap) // the key is known (webpush.go)
+	}
 	return out
 }
 
@@ -128,6 +131,7 @@ func (s *Server) draftsChanged(on bool) {
 			s.capReply(c, sub, strings.Join(names, " "))
 		}
 	}
+	s.wpSync() // draft/webpush comes and goes with them
 }
 
 func (s *Server) cmdCap(c *Client, m irc.Message) {
@@ -641,6 +645,9 @@ func (s *Server) isupport(c *Client) []string {
 	}
 	if s.cfg.ExtJWT.On() {
 		out = append(out, "EXTJWT=1")
+	}
+	if s.wp.pub != "" {
+		out = append(out, "VAPID="+s.wp.pub)
 	}
 	return out
 }

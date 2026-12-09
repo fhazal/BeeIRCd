@@ -157,6 +157,7 @@ func (s *Server) message(c *Client, m irc.Message, verb string) {
 				if verb == "PRIVMSG" {
 					s.noteTalk(ch, c.uid)              // Hive Panel Spotlight
 					s.svc.ChannelText(c.uid, ch, text) // BotServ kickers
+					s.wpMention(c, ch, o, text)        // phone notifications (webpush.go)
 				}
 			}
 			continue
@@ -164,6 +165,9 @@ func (s *Server) message(c *Client, m irc.Message, verb string) {
 		t := s.net.UserByNick(name)
 		if t == nil {
 			fail(irc.ErrNoSuchNick, name, "No such nick/channel")
+			if verb == "PRIVMSG" {
+				s.wpOffline(c, name, text) // a phone that gets a notification (webpush.go)
+			}
 			continue
 		}
 		if why := s.restrictedMessage(c, verb, false); why != "" && !tagOnly && !t.Service {
@@ -237,6 +241,7 @@ func (s *Server) message(c *Client, m irc.Message, verb string) {
 		s.recordPrivate(u, t, o)
 		if verb == "PRIVMSG" && t.Away != "" {
 			s.reply(c, irc.RplAway, t.Nick, t.Away)
+			s.wpAway(c, t, o, text) // every session away: a phone notification too (webpush.go)
 		}
 	}
 }

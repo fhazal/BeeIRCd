@@ -453,6 +453,19 @@ func (n *Network) Users() []*User {
 	return out
 }
 
+// AccountHere reports whether someone logged in to account (any case) is
+// connected and not away, services left out: every session of the
+// account away (a bouncer or an app that stays connected) counts as gone.
+func (n *Network) AccountHere(account string) bool {
+	key := irc.Fold(account)
+	for _, u := range n.users {
+		if u.Account != "" && !u.Service && u.Away == "" && irc.Fold(u.Account) == key {
+			return true
+		}
+	}
+	return false
+}
+
 // PeopleCounts counts users who aren't services, and how many of them
 // are invisible (+i) and opers (+o), without building a list (LUSERS runs
 // at every connect).

@@ -94,7 +94,8 @@ type Server struct {
 	pmOff   map[string]bool
 	pmKnown bool
 	pmNext  map[string]bool
-	ml      *mlOut // the multiline message being delivered
+	wp      wpState // phone notifications (webpush.go)
+	ml      *mlOut  // the multiline message being delivered
 	// recent are the last minutes' messages, for REDACT.
 	recent recentMsgs
 	// renamedAt is when each channel (folded) last got its name, for the
@@ -284,8 +285,8 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 	})
 	svc.OnOperData(func() { s.syncQlines(); s.syncExcepts(); s.gateDenyChanged() })
 	svc.OnNickHolds(s.syncQlines)
-	svc.OnAccountRename(s.privateAccountRenamed)
-	svc.OnAccountDrop(s.privateAccountDropped)
+	svc.OnAccountRename(s.accountRenamed)
+	svc.OnAccountDrop(s.accountDropped)
 	s.sinks = append(s.sinks, svc.Event)
 	svc.OnServerHelp(s.helpLines)
 	svc.Start()
@@ -293,6 +294,7 @@ func newServer(cfg *config.Config, logger *log.Logger, child *gate.Child, r *res
 		"AdminServ changes the server while it runs; changes are saved to beeircd.conf. Commands:", 'a', s.adminServCommands())
 	svc.AddCommands("OperServ", s.operServExtras())
 	svc.SyncLogChannel("")
+	s.wpSetup() // phone notifications: the key and watch list, once services are up
 	if cfg.Services.Admin != "" && len(cfg.Services.AdminHosts) == 0 {
 		logger.Printf("warning: [services] admin_hosts is empty, so the admin %s may /oper from any host (with the oper password)", cfg.Services.Admin)
 		if cfg.Services.AdminPassword == "" {
@@ -463,6 +465,7 @@ func (s *Server) Serve(ctx context.Context) error {
 			s.antiSpamTick(now)
 			s.groupTick(now)
 			s.certTick(now)
+			s.wpTick(now)
 			s.svc.Tick(now)
 			s.svc.ExpireDue(now)
 			s.reap()
@@ -655,6 +658,7 @@ func (s *Server) finishStop(snap history.Snapshot) {
 	case <-time.After(3 * time.Second):
 		s.log.Printf("some connections did not close in time")
 	}
+	s.wpStop()
 	s.saveHistorySnapshot(snap)
 	s.svc.SaveSeen()
 	s.svc.SaveChanStats()
