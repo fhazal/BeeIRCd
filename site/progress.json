@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T20:55:00+08:00",
+  "updated": "2026-12-10T21:40:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "Watch 1.8.0-rc1 a few days, then test everything and release the final 1.8.0 with phone notifications.",
   "done": [
+    [
+      "2026-12-10T21:40",
+      "Fixed a rare crash found while watching 1.8.0-rc1: a connection that dropped at the very moment it arrived tripped the server (it caught it and kept running). Now such a connection is simply closed."
+    ],
     [
       "2026-12-10T20:55",
       "Fixed a flood in the #services log: a Discord bridge that kept retrying filled it with lines. Now it gets one summary a minute, and the docs say how to let a bridge through on 1.8."
