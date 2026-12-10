@@ -568,6 +568,13 @@ func (a *acceptor) acceptLoop(l listener) {
 				return
 			}
 		}
+		if conn.RemoteAddr() == nil {
+			// The peer was gone before the kernel could name it (a reset
+			// right after the handshake): nothing to serve, and every
+			// later step needs its address.
+			conn.Close()
+			continue
+		}
 		// Nagle on, like InspIRCd and UnrealIRCd: the kernel merges the many
 		// small lines a busy channel sends into fewer packets. Go turns it
 		// off by default, which costs a packet (and a trip through the

@@ -163,6 +163,10 @@ type Client struct {
 func (s *Server) newClient(conn net.Conn, isTLS bool) {
 	now := time.Now()
 	ip := remoteIP(conn)
+	if ip == "" {
+		conn.Close()
+		return
+	}
 	_, ws := conn.(*wsConn)
 	certfp := ""
 	if gc, ok := conn.(*gate.Conn); ok { // TLS and WebSocket were done in the gate
@@ -256,9 +260,13 @@ func (s *Server) newClient(conn net.Conn, isTLS bool) {
 }
 
 func remoteIP(conn net.Conn) string {
-	host, _, err := net.SplitHostPort(conn.RemoteAddr().String())
+	a := conn.RemoteAddr()
+	if a == nil {
+		return "" // the peer was gone before accept named it
+	}
+	host, _, err := net.SplitHostPort(a.String())
 	if err != nil {
-		return conn.RemoteAddr().String()
+		return a.String()
 	}
 	return host
 }

@@ -274,6 +274,10 @@ func (s *Server) linkAcceptLoop(ln net.Listener) {
 				return
 			}
 		}
+		if conn.RemoteAddr() == nil { // the peer was gone before accept named it
+			conn.Close()
+			continue
+		}
 		if s.links.pending.Add(1) > linkMaxPending {
 			s.links.pending.Add(-1)
 			conn.Close()
