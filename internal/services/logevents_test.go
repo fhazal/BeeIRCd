@@ -156,16 +156,22 @@ func TestLogBanHitsCapped(t *testing.T) {
 	svc.Tick(now.Add(10 * time.Second))
 	wantLines(t, "window over", h.takeSaid(), "OperServ #services: ... and 2 more hits on *@bad.example")
 
-	// The summary also comes with the first hit after a window.
+	// The summary also comes with the first hit after a window; a mask
+	// still hitting after a capped window only gets a summary a minute.
 	for range 6 {
 		svc.LogBanHit("zline", "192.0.2.*", "192.0.2.9", "Admin", "bots")
 	}
 	h.takeSaid()
 	now = now.Add(15 * time.Second)
 	svc.LogBanHit("zline", "192.0.2.*", "192.0.2.9", "Admin", "bots")
-	wantLines(t, "next window", h.takeSaid(),
-		"OperServ #services: ... and 1 more hits on 192.0.2.*",
-		"OperServ #services: ZLINE: 192.0.2.* hit 192.0.2.9 (set by Admin: bots)")
+	wantLines(t, "next window", h.takeSaid(), "OperServ #services: ... and 1 more hits on 192.0.2.*")
+	svc.Tick(now.Add(time.Minute))
+	wantLines(t, "quiet minute", h.takeSaid(), "OperServ #services: ... and 1 more hits on 192.0.2.* in the last minute")
+	svc.Tick(now.Add(2 * time.Minute)) // a minute with no hits: back to normal
+	wantLines(t, "quiet over", h.takeSaid())
+	now = now.Add(2*time.Minute + time.Second)
+	svc.LogBanHit("zline", "192.0.2.*", "192.0.2.9", "Admin", "bots")
+	wantLines(t, "normal again", h.takeSaid(), "OperServ #services: ZLINE: 192.0.2.* hit 192.0.2.9 (set by Admin: bots)")
 
 	svc.LogSessionLimit("192.0.2.7", 3, "Bee!~bee@real.example")
 	svc.LogSessionLimit("192.0.2.7", 3, "")
@@ -220,5 +226,45 @@ func TestLogEventFilter(t *testing.T) {
 	wantLines(t, "no log channel", h.takeSaid())
 	if len(svc.hitCaps) != 0 {
 		t.Errorf("flood caps kept with no log channel: %d", len(svc.hitCaps))
+	}
+}
+
+// A client retrying without a pause (a bridge over its session limit)
+// gets 5 lines, a summary, then one summary a minute, not a line flood.
+func TestLogSessionRetryStorm(t *testing.T) {
+	svc, h := newLogServices(t, nil)
+	start := time.Date(2026, 12, 10, 20, 44, 0, 0, time.UTC)
+	now := start
+	svc.now = func() time.Time { return now }
+	const ip = "fd75:f5f5:226f:1::/64"
+	// 3 minutes at 20 hits a second, with Tick each second.
+	var got []string
+	for sec := range 180 {
+		now = start.Add(time.Duration(sec) * time.Second)
+		for range 20 {
+			svc.LogSessionLimit(ip, 5, "")
+		}
+		svc.Tick(now)
+		got = append(got, h.takeSaid()...)
+	}
+	sum := "OperServ #services: ... and "
+	var lines, firstSum, minuteSums int
+	for _, l := range got {
+		switch {
+		case strings.HasPrefix(l, "OperServ #services: SESSION: limit of 5 reached for fd75:f5f5:226f:1::/64"):
+			lines++
+		case strings.HasPrefix(l, sum) && strings.HasSuffix(l, " in the last minute"):
+			minuteSums++
+		case strings.HasPrefix(l, sum):
+			firstSum++
+		default:
+			t.Fatalf("unexpected line %q", l)
+		}
+	}
+	if lines != 5 || firstSum != 1 || minuteSums != 2 {
+		t.Fatalf("3 minute storm: %d lines, %d first summaries, %d minute summaries (want 5, 1, 2): %q", lines, firstSum, minuteSums, got)
+	}
+	if want := sum + "1200 more hits on fd75:f5f5:226f:1::/64 in the last minute"; got[len(got)-1] != want {
+		t.Fatalf("last summary %q, want %q", got[len(got)-1], want)
 	}
 }

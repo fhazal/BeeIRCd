@@ -1874,6 +1874,20 @@ an oper notice.
 The person counts as TLS (+z) only when the gateway says `secure` and its own
 link to BeeIRCd is TLS or on the same machine.
 
+**Discord and other bridges.** A bridge like go-discord-irc or matterbridge
+gives each bridged user a made-up IPv6 address, all inside one `/64`. Since
+1.8 IPv6 is counted per `/64` (`[server] ipv6_clone_mask`), so all of them
+share one `session_limit`, and new bridged users are refused (the bridge then
+retries over and over). Give the bridge's range a session exception:
+
+```
+/msg OperServ EXCEPTION ADD fd75:f5f5:226f:1::/64 0 Discord bridge
+```
+
+(use your bridge's range: it is in the connect notices and in
+`/msg OperServ SESSION LIST`; `0` means no limit). Real people through a web
+chat like BeeRoom need nothing: each of them has their own address.
+
 The easy way to add one (the BeeRoom installer does this for you):
 
 ```sh

@@ -21,10 +21,13 @@ func (s *Services) logEventOn(ev string) bool {
 }
 
 // Flood cap for ban and session hits: at most hitMax lines per ban mask
-// (or IP) in hitWindow, then one "... and N more hits" line.
+// (or IP) in hitWindow, then one "... and N more hits" line. A mask that
+// keeps hitting after that (a client retrying without a pause) goes
+// quiet: one summary per quietWindow until a quiet window has no hits.
 const (
-	hitWindow = 10 * time.Second
-	hitMax    = 5
+	hitWindow   = 10 * time.Second
+	hitMax      = 5
+	quietWindow = time.Minute
 )
 
 // hitCap counts the lines of one ban mask in the current window.
@@ -34,6 +37,15 @@ type hitCap struct {
 	dropped int
 	sv      *service
 	label   string // the mask or IP the summary names
+	quiet   bool   // still hitting after a capped window: summaries only
+}
+
+// window is how long h counts before its summary.
+func (h *hitCap) window() time.Duration {
+	if h.quiet {
+		return quietWindow
+	}
+	return hitWindow
 }
 
 // capped posts text from sv unless key already had hitMax lines in this
@@ -41,27 +53,45 @@ type hitCap struct {
 func (s *Services) capped(key, label string, sv *service, text string) {
 	now := s.now()
 	h := s.hitCaps[key]
-	if h != nil && now.Sub(h.start) >= hitWindow {
-		s.hitSummary(h)
-		h = nil
+	if h != nil && now.Sub(h.start) >= h.window() {
+		h = s.closeHitCap(key, h, now)
 	}
 	if h == nil {
 		h = &hitCap{start: now, sv: sv, label: label}
 		s.hitCaps[key] = h
 	}
 	h.n++
-	if h.n > hitMax {
+	if h.quiet || h.n > hitMax {
 		h.dropped++
 		return
 	}
 	s.logTo(sv, text)
 }
 
+// closeHitCap ends h's window with its summary. A window that held lines
+// back is followed by a quiet one (returned); otherwise key is cleared and
+// the next hit shows again.
+func (s *Services) closeHitCap(key string, h *hitCap, now time.Time) *hitCap {
+	s.hitSummary(h)
+	if h.dropped == 0 {
+		delete(s.hitCaps, key)
+		return nil
+	}
+	next := &hitCap{start: now, sv: h.sv, label: h.label, quiet: true}
+	s.hitCaps[key] = next
+	return next
+}
+
 // hitSummary posts how many lines a window held back.
 func (s *Services) hitSummary(h *hitCap) {
-	if h.dropped > 0 {
-		s.logTo(h.sv, "... and "+strconv.Itoa(h.dropped)+" more hits on "+h.label)
+	if h.dropped == 0 {
+		return
 	}
+	text := "... and " + strconv.Itoa(h.dropped) + " more hits on " + h.label
+	if h.quiet {
+		text += " in the last minute"
+	}
+	s.logTo(h.sv, text)
 }
 
 // flushHitCaps closes the windows that are over (from Tick).
@@ -75,9 +105,8 @@ func (s *Services) flushHitCaps(now time.Time) {
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		if h := s.hitCaps[k]; now.Sub(h.start) >= hitWindow {
-			s.hitSummary(h)
-			delete(s.hitCaps, k)
+		if h := s.hitCaps[k]; now.Sub(h.start) >= h.window() {
+			s.closeHitCap(k, h, now)
 		}
 	}
 }
