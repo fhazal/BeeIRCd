@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T05:45:00+08:00",
+  "updated": "2026-12-10T20:55:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "Watch 1.8.0-rc1 a few days, then test everything and release the final 1.8.0 with phone notifications.",
   "done": [
+    [
+      "2026-12-10T20:55",
+      "Fixed a flood in the #services log: a Discord bridge that kept retrying filled it with lines. Now it gets one summary a minute, and the docs say how to let a bridge through on 1.8."
+    ],
     [
       "2026-12-10T05:45",
       "Phone notifications are in the main code of BeeIRCd and BeeRoom: they come with 1.8.0."
