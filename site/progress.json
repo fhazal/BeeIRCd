@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T22:58:00+08:00",
+  "updated": "2026-12-13T01:26:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -24,6 +24,10 @@
   },
   "next": "Watch 1.8.0-rc1 a few days, then test everything and release the final 1.8.0 with phone notifications.",
   "done": [
+    [
+      "2026-12-13T01:26",
+      "Discord bridges work out of the box on 1.8: a web chat gateway can now count each of its users on their own address (clone_mask = 128), and a client that keeps getting refused no longer floods the server log."
+    ],
     [
       "2026-12-10T22:58",
       "Fixed a rare crash found while watching 1.8.0-rc1: a connection that dropped at the very moment it arrived tripped the server (it caught it and kept running). Now such a connection is simply closed."
