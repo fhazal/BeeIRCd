@@ -117,7 +117,6 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	c.identBusy, c.identAnswer = false, "" // an ident answer was the gateway's
 	c.hostDone = true
 	c.dnsblBusy, c.dnsblListed = false, nil
-	s.log.Printf("webirc %s: %s is %s (%s)", name, old, ip, host)
 
 	if z := s.svc.ZlineFor(ip); z != nil {
 		s.svc.LogBanHit(z.Kind, z.Mask, ip, z.SetBy, z.Reason)
@@ -135,10 +134,11 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	}
 	if n := s.sessions(ip); n > max {
 		s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
-		s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d) (WEBIRC %s)", orStr(c.nick, "[Unknown user]"), ip, n, max, name)
+		s.snoMaxPerIP(c.ipKey, "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d) (WEBIRC %s)", orStr(c.nick, "[Unknown user]"), ip, n, max, name)
 		s.quit(c, s.cfg.Messages.TooManyText())
 		return
 	}
+	s.log.Printf("webirc %s: %s is %s (%s)", name, old, ip, host)
 	s.dnsblStart(c)
 	if c.closed {
 		return

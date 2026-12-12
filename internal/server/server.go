@@ -111,6 +111,7 @@ type Server struct {
 	throttle     connThrottle
 	throttleSkip func(ip string) bool
 	noticeAt     map[string]time.Time // snoticeEvery
+	logCaps      logCap               // capped maxperip lines (logcap.go)
 	// Control socket, reloadable certificate, today's safety counts.
 	ctl         net.Listener
 	certs       *tlsutil.Reloader
@@ -460,6 +461,7 @@ func (s *Server) Serve(ctx context.Context) error {
 			s.floodTick(now)
 			s.historyTick(now)
 			s.throttleTick(now)
+			s.logCapTick(now)
 			s.repTick(now)
 			s.whowasTick(now)
 			s.antiSpamTick(now)

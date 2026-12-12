@@ -377,7 +377,7 @@ func (s *Server) tryRegister(c *Client) {
 		c.sessionLate = false
 		if n, max := s.sessions(c.ip), s.svc.SessionLimitFor(c.ip, c.host); n > max {
 			s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
-			s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", c.nick, c.ip, n, max)
+			s.snoMaxPerIP(c.ipKey, "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", c.nick, c.ip, n, max)
 			s.quit(c, s.cfg.Messages.TooManyText())
 			return
 		}

@@ -224,7 +224,7 @@ func (s *Server) newClient(conn net.Conn, isTLS bool) {
 			c.sessionLate = true // an exception on its hostname may still let it in
 		} else {
 			s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
-			s.sno('a', "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", orStr(c.nick, "[Unknown user]"), ip, n, max)
+			s.snoMaxPerIP(c.ipKey, "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", orStr(c.nick, "[Unknown user]"), ip, n, max)
 			s.quit(c, s.cfg.Messages.TooManyText())
 			return
 		}
