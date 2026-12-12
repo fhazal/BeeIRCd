@@ -889,7 +889,7 @@ func (s *Server) restoreClient(cs *clientSnap, uid string, u *state.User, conn n
 	// The server's own books, as newClient, tryRegister and the commands
 	// keep them.
 	s.clients[uid] = c
-	s.countIP(c) // under this server's ipv6_clone_mask
+	s.countIP(c) // under this server's ipv6_clone_mask, or the clone_mask of its [[webirc]] block (c.webirc)
 	switch {
 	case c.registered:
 		s.local++

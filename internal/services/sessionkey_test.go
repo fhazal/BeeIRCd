@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fhazal/beeircd/internal/config"
 	"github.com/fhazal/beeircd/internal/state"
 	"github.com/fhazal/beeircd/internal/store"
 )
@@ -52,5 +53,33 @@ func TestSessionAutokillRange(t *testing.T) {
 	ak := svc.liveAkills()
 	if len(ak) != 1 || ak[0].Mask != "*@2001:db8:1:2::/64" {
 		t.Fatalf("AKILLs: %+v", ak)
+	}
+}
+
+// People who came through a [[webirc]] block with clone_mask = 128 (a
+// Discord bridge) are counted per address in SESSION and the Hive Panel,
+// as the server counts them; everyone else in the /64 still per /64.
+func TestSessionCountsWebircCloneMask(t *testing.T) {
+	svc, _ := newServices(t)
+	svc.cfg.WebIRC = []config.WebIRC{{Name: "discord", CloneMask: 128}, {Name: "beeroom"}}
+	for i, u := range []state.User{
+		{IP: "fd75:f5f5:226f:1::10", Gateway: "discord"},
+		{IP: "fd75:f5f5:226f:1::11", Gateway: "discord"},
+		{IP: "fd75:f5f5:226f:1::12", Gateway: "beeroom"},
+		{IP: "fd75:f5f5:226f:1::13"},
+	} {
+		uid := "0BEAAAAA" + string(rune('A'+i))
+		u.UID = uid
+		svc.clients[uid] = &Client{s: svc, user: &u, ip: u.IP}
+	}
+	c := svc.sessionCounts()
+	if c["fd75:f5f5:226f:1::10"] != 1 || c["fd75:f5f5:226f:1::11"] != 1 || c["fd75:f5f5:226f:1::/64"] != 2 || len(c) != 3 {
+		t.Fatalf("counts: %v", c)
+	}
+	if k := svc.viewKey("fd75:f5f5:226f:1::10"); k != "fd75:f5f5:226f:1::10" {
+		t.Errorf("SESSION VIEW of a bridged address: %s", k)
+	}
+	if k := svc.viewKey("fd75:f5f5:226f:1::13"); k != "fd75:f5f5:226f:1::/64" {
+		t.Errorf("SESSION VIEW of a plain address: %s", k)
 	}
 }

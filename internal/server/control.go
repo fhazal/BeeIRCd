@@ -431,7 +431,7 @@ func (s *Server) rehash(by string) (*control.Rehash, error) {
 	if old.Server.OperTag != fresh.Server.OperTag {
 		s.resendOperLooks()
 	}
-	if old.Server.CloneMask() != fresh.Server.CloneMask() {
+	if cloneMasksChanged(&old, fresh) {
 		s.recountIPs() // the counts were kept under the old ranges
 	}
 	if old.Services.LogChannel != fresh.Services.LogChannel {

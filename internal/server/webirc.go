@@ -108,8 +108,8 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	s.doneUnregistered(c)
 	s.uncountIP(c)
 	c.ip, c.host = ip, host
+	c.webirc = name // before countIP: the block's clone_mask counts
 	s.countIP(c)
-	c.webirc = name
 	c.certfp = "" // the gateway's certificate is not the person's
 	c.tls = gatewayTLS && slices.Contains(strings.Fields(flags), "secure")
 	// Forget lookups still running for the gateway's IP.
@@ -132,7 +132,7 @@ func (s *Server) webircApply(c *Client, name, ip, host, flags string) {
 	if n, ok := s.svc.SessionExcept(ip, host); ok {
 		max = n // the gateway gave the hostname: an exception on it counts too
 	}
-	if n := s.sessions(ip); n > max {
+	if n := s.clientSessions(c); n > max {
 		s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
 		s.snoMaxPerIP(c.ipKey, "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d) (WEBIRC %s)", orStr(c.nick, "[Unknown user]"), ip, n, max, name)
 		s.quit(c, s.cfg.Messages.TooManyText())

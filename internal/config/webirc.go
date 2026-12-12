@@ -22,6 +22,12 @@ type WebIRC struct {
 	// Hosts are the gateway's IPs or CIDRs; WEBIRC from anywhere else is
 	// refused.
 	Hosts []string `toml:"hosts"`
+	// CloneMask is how much of an IPv6 address counts as one place for
+	// the people of this gateway (session limit, logging-in cap, connect
+	// throttle), like [server] ipv6_clone_mask: 128 counts every address
+	// on its own, for a bridge that gives each of its users a made-up
+	// address in one /64. 0 = [server] ipv6_clone_mask.
+	CloneMask int `toml:"clone_mask"`
 }
 
 // webircMinSecret is the shortest plain password accepted.
@@ -62,6 +68,21 @@ func (c *Config) WebIRCFor(ip string) []WebIRC {
 	return out
 }
 
+// CloneMaskFor is the IPv6 clone mask people who came through gateway
+// (a [[webirc]] name, "" = none) are counted with: the block's clone_mask,
+// else [server] ipv6_clone_mask. A name no longer in the file (removed by
+// a rehash) uses the server's.
+func (c *Config) CloneMaskFor(gateway string) int {
+	if gateway != "" {
+		for _, w := range c.WebIRC {
+			if w.CloneMask != 0 && strings.EqualFold(w.Name, gateway) {
+				return w.CloneMask
+			}
+		}
+	}
+	return c.Server.CloneMask()
+}
+
 func (c *Config) checkWebIRC() error {
 	seen := make(map[string]bool)
 	for i, w := range c.WebIRC {
@@ -82,6 +103,8 @@ func (c *Config) checkWebIRC() error {
 			return fmt.Errorf("%s: the password may not have spaces", where)
 		case len(w.Hosts) == 0:
 			return fmt.Errorf("%s needs hosts: the gateway's IPs, like [\"127.0.0.1\"]", where)
+		case w.CloneMask != 0 && (w.CloneMask < 16 || w.CloneMask > 128):
+			return fmt.Errorf("%s: clone_mask %d: use 16 to 128 (64 counts a whole /64 as one place, 128 every address on its own)", where, w.CloneMask)
 		}
 		seen[name] = true
 		for _, h := range w.Hosts {

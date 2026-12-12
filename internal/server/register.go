@@ -375,7 +375,7 @@ func (s *Server) tryRegister(c *Client) {
 		// Over its IP's limit at connect; now the hostname is known. (With
 		// connect classes, classAdmit below checks it.)
 		c.sessionLate = false
-		if n, max := s.sessions(c.ip), s.svc.SessionLimitFor(c.ip, c.host); n > max {
+		if n, max := s.clientSessions(c), s.svc.SessionLimitFor(c.ip, c.host); n > max {
 			s.svc.LogSessionLimit(c.ipKey, max, c.logMask(c.nick))
 			s.snoMaxPerIP(c.ipKey, "Client %s with IP %s rejected: maxperip limit exceeded (%d local, max %d)", c.nick, c.ip, n, max)
 			s.quit(c, s.cfg.Messages.TooManyText())

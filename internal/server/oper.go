@@ -546,9 +546,10 @@ func (s *Server) cmdGlobops(c *Client, m irc.Message) {
 	s.linkBroadcast(nil, irc.Message{Source: c.uid, Command: "GLOBOPS", Params: []string{text}, Trailing: true}.String())
 }
 
-// sessions counts the connections from ip: from its whole IPv6 range
-// ([server] ipv6_clone_mask), see cloneKey.
-func (s *Server) sessions(ip string) int { return s.perIP[s.cloneKey(ip)] }
+// clientSessions counts the connections counted with c, under its clone
+// key: its whole IPv6 range ([server] ipv6_clone_mask), or what the
+// [[webirc]] block it came through says (clone_mask), see clientCloneKey.
+func (s *Server) clientSessions(c *Client) int { return s.perIP[c.ipKey] }
 
 // outsideOpers reports whether oper passwords are asked from the outside
 // login source ([auth] opers).

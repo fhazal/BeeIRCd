@@ -1420,7 +1420,7 @@ Unknown settings are refused, so a typo shows up in `beeircd check`.
 | `ping_cookie` | `false` | Every new connection must answer a PING with a random word before it is let in; this stops programs that send without reading |
 | `web_redirect` | – | A web address, like `"https://chat.example.org/"`: browsers that open an IRC port by mistake are sent there. Browsers refuse ports 6665–6669 and 6697 themselves (ERR_UNSAFE_PORT) and never reach the server, so this only helps on a port like 8067; or link people straight to the web chat or the Hive Panel |
 | `oper_tag` | – | A short text after every oper's rank in WHOIS, like `"(IRCop)"`: "is a Network Administrator (IRCop)" |
-| `ipv6_clone_mask` | `64` | How much of an IPv6 address counts as one place for `session_limit` (and a class's), OperServ session limits, `max_session_kill` and the connect throttle (UnrealIRCd's `ipv6-clone-mask`). One home or VPS usually gets a whole `/64`, so by default all its addresses share one count, its throttle Z-line covers the range and a session AKILL is on `*@2001:db8:1:2::/64`; OperServ SESSION and the Hive Panel show that range. `16` to `128`; `128` counts every address on its own (as before 1.8). IPv4 is always per address. OperServ `EXCEPTION`s still match the person's own address, and the connect throttle's exemptions too |
+| `ipv6_clone_mask` | `64` | How much of an IPv6 address counts as one place for `session_limit` (and a class's), OperServ session limits, `max_session_kill` and the connect throttle (UnrealIRCd's `ipv6-clone-mask`). One home or VPS usually gets a whole `/64`, so by default all its addresses share one count, its throttle Z-line covers the range and a session AKILL is on `*@2001:db8:1:2::/64`; OperServ SESSION and the Hive Panel show that range. `16` to `128`; `128` counts every address on its own (as before 1.8). A `[[webirc]]` block's `clone_mask` overrides it for the people of that gateway (for Discord bridges). IPv4 is always per address. OperServ `EXCEPTION`s still match the person's own address, and the connect throttle's exemptions too |
 | `ircv3_drafts` | `true` | On by default since 1.7.3 (`ircv3_drafts = false` turns them off). Offer the IRCv3 drafts that aren't final yet to clients that ask: `draft/read-marker` (read position shared by all your devices), `draft/pre-away` (bouncers and phones set AWAY while connecting), `draft/extended-isupport` (the 005 list before sign-in with `ISUPPORT`), `draft/multiline` (a pasted block of up to 24 lines or 4096 bytes is one message, checked once by the spam filter and flood rules; clients without it and other servers get the lines one by one), `draft/message-redaction` (`REDACT` takes a message back: the sender for 15 minutes, channel ops and IRC operators at any time; clients with it hide the message, +H history and private chat history forget it, other BeeIRCd servers pass it on; clients without it still show the message), `draft/account-registration` (`REGISTER <nick|*> <email|*> <password>` and `VERIFY <nick> <code>` from a client's sign-up screen, with NickServ's rules: `force_email`, `registration`, `reg_delay`; offered on the server that runs services, once the connection is complete), `draft/metadata-2` (avatar, colour, status and more on people and channels), `draft/channel-rename` (`RENAME`) and `draft/webpush` (phone notifications; also needs `[webpush]`, see [Phone notifications](#phone-notifications)); metadata and rename are described under "Metadata and channel rename" below. Clients that don't ask see no change. AdminServ `SET ircv3-drafts` switches it live (clients with cap-notify hear CAP NEW / DEL) |
 
 ### Metadata and channel rename
@@ -1870,6 +1870,7 @@ an oper notice.
 | `name` | – | Shown to opers in WHOIS and the connect notice, like `"beeroom"` |
 | `password` | – | The secret the gateway sends: 16+ random characters, or a `beeircd mkpasswd` hash (slower: checked for every connection) |
 | `hosts` | – | The gateway's IPs or CIDRs, like `["127.0.0.1"]`; names are not allowed |
+| `clone_mask` | `[server] ipv6_clone_mask` | How much of an IPv6 address counts as one place for the people of this gateway (`session_limit`, the logging-in cap, the connect throttle). `16` to `128`; `128` counts every address on its own, for a bridge that gives each user a made-up address in one `/64` |
 
 The person counts as TLS (+z) only when the gateway says `secure` and its own
 link to BeeIRCd is TLS or on the same machine.
@@ -1877,8 +1878,20 @@ link to BeeIRCd is TLS or on the same machine.
 **Discord and other bridges.** A bridge like go-discord-irc or matterbridge
 gives each bridged user a made-up IPv6 address, all inside one `/64`. Since
 1.8 IPv6 is counted per `/64` (`[server] ipv6_clone_mask`), so all of them
-share one `session_limit`, and new bridged users are refused (the bridge then
-retries over and over). Give the bridge's range a session exception:
+would share one `session_limit`, and new bridged users are refused (the
+bridge then retries over and over). Set `clone_mask = 128` on the bridge's block, so each bridged
+user counts on their own address (one address still has its normal limit):
+
+```toml
+[[webirc]]
+name = "discord"
+password = "a-long-random-secret-here"
+hosts = ["127.0.0.1"]
+clone_mask = 128
+```
+
+A bridge that doesn't use WEBIRC (it connects each user straight from its own
+addresses) needs a session exception on its range instead:
 
 ```
 /msg OperServ EXCEPTION ADD fd75:f5f5:226f:1::/64 0 Discord bridge

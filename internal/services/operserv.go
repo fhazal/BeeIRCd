@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"net/netip"
 	"runtime"
 	"sort"
 	"strconv"
@@ -510,15 +511,49 @@ func osForbidList(s *Services, c *Client, kindArg string) {
 // sessionCounts is how many people each IP has on the network. IPv6
 // addresses are counted per range, as the server counts them for the
 // session limit: the key is like 2001:db8:1:2::/64 ([server]
-// ipv6_clone_mask).
+// ipv6_clone_mask), or what the [[webirc]] block a person came through
+// says (clone_mask), see clientCloneKey.
 func (s *Services) sessionCounts() map[string]int {
 	counts := map[string]int{}
 	for _, oc := range s.clients {
 		if !oc.closed {
-			counts[s.cloneKey(oc.ip)]++
+			counts[s.clientCloneKey(oc)]++
 		}
 	}
 	return counts
+}
+
+// clientCloneKey is what the server counts oc under: with the clone_mask
+// of the [[webirc]] block a person of this server came through
+// (state.User.Gateway), else [server] ipv6_clone_mask.
+func (s *Services) clientCloneKey(oc *Client) string {
+	gateway := ""
+	if oc.user != nil {
+		gateway = oc.user.Gateway
+	}
+	return irc.CloneKey(oc.ip, s.cfg.CloneMaskFor(gateway))
+}
+
+// viewKey is the clone key SESSION VIEW shows for ip: the key the server
+// counts someone on that address under when they came through a
+// [[webirc]] block with its own clone_mask (a bridge counted per address),
+// else the server's range.
+func (s *Services) viewKey(ip string) string {
+	key := s.cloneKey(ip)
+	a, err := netip.ParseAddr(ip)
+	if err != nil {
+		return key
+	}
+	ip = a.Unmap().WithZone("").String() // as WEBIRC stores it
+	for _, oc := range s.clients {
+		if oc.closed || oc.ip != ip || oc.user == nil || oc.user.Gateway == "" {
+			continue
+		}
+		if k := s.clientCloneKey(oc); k != key {
+			return k
+		}
+	}
+	return key
 }
 
 // cloneKey is what the server counts connections from ip under.
@@ -586,7 +621,7 @@ func osSession(s *Services, c *Client, args []string) {
 			s.os(c, "Syntax: SESSION VIEW <ip>")
 			return
 		}
-		key := s.cloneKey(ip)
+		key := s.viewKey(ip)
 		s.os(c, "%s has %d of %d connections.", key, counts[key], s.sessionLimit(ip))
 	case "LIMIT":
 		s.os(c, "The limit is an AdminServ setting now: /as set session-limit <n>")

@@ -47,7 +47,7 @@ func (s *Server) throttleExempt(ip string) bool {
 func (s *Server) admitConn(c *Client, now time.Time) string {
 	lim := s.cfg.Limits
 	if !s.throttleExempt(c.ip) {
-		if s.throttleCount(c.ip, now) {
+		if s.throttleCountKey(c.ip, c.ipKey, now) {
 			return "Throttled: reconnecting too fast, try again later"
 		}
 		if s.throttle.unreg[c.ipKey] >= lim.MaxUnregisteredPerIP {
@@ -70,11 +70,17 @@ func (s *Server) admitConn(c *Client, now time.Time) string {
 // counted with the rest of its range (cloneKey): someone with a /64 can't
 // get round the throttle by taking a new address each time.
 func (s *Server) throttleCount(ip string, now time.Time) bool {
+	return s.throttleCountKey(ip, s.cloneKey(ip), now)
+}
+
+// throttleCountKey is throttleCount for a connection counted under key: a
+// client's own clone key (a [[webirc]] clone_mask may count it per
+// address).
+func (s *Server) throttleCountKey(ip, key string, now time.Time) bool {
 	n, per, ok := s.cfg.Limits.ConnectLimit()
 	if !ok {
 		return false
 	}
-	key := s.cloneKey(ip)
 	t := &s.throttle
 	h := t.hits[key]
 	if h == nil {

@@ -219,7 +219,7 @@ func (s *Server) newClient(conn net.Conn, isTLS bool) {
 		s.quit(c, why)
 		return
 	}
-	if n, max := s.sessions(ip), s.sessionMax(ip); n > max && !s.webircGateway(ip) {
+	if n, max := s.clientSessions(c), s.sessionMax(ip); n > max && !s.webircGateway(ip) {
 		if s.cfg.ResolveHosts() && s.svc.HostExcepts() {
 			c.sessionLate = true // an exception on its hostname may still let it in
 		} else {
