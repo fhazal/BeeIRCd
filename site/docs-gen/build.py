@@ -348,8 +348,19 @@ class Build:
                  toc=intro_toc, src="ADMIN.md")
         self.anchor[("ADMIN.md", "beeircdconf")] = self.url("config")
         self.anchor[("ADMIN.md", "changing-settings")] = self.url("config", "changing-settings")
+        # a plain ### heading among the sections (like "Phone notifications"
+        # after [server]) belongs to the section page before it
+        extra, cur, on = {}, None, False
+        for lv, t, _ in sections(md):
+            if lv == 2: on = (t == "beeircd.conf"); cur = None
+            elif lv == 3 and on:
+                if t in secs: cur = t
+                elif cur: extra.setdefault(cur, []).append(t)
         for t in secs:
-            self.config_page(t, get(md, t), old)
+            body = get(md, t) or ""
+            for t2 in extra.get(t, []):
+                body += "\n\n## %s\n%s" % (t2, get(md, t2) or "")
+            self.config_page(t, body, old)
 
     def conf_titles(self, md):
         res, on = [], False
@@ -369,7 +380,7 @@ class Build:
         if oldbody:
             for k, (kind, d) in enumerate(blocks(oldbody)):
                 if kind == "table":
-                    for r in d[1]: oldkeys |= set(re.findall(r"`([a-z_]+)`", r[0]))
+                    for r in d[1]: oldkeys |= set(re.findall(r"`([a-z0-9_]+)`", r[0]))
         bl = blocks(body)
         lead = ""
         if bl and bl[0][0] == "p":
@@ -391,7 +402,7 @@ class Build:
                 trs = []
                 conf_lines.append(("sec", block_name))
                 for r in rows:
-                    keys = re.findall(r"`([a-z_]+)`", r[0]) or [r[0]]
+                    keys = re.findall(r"`([a-z0-9_]+)`", r[0]) or [r[0]]
                     has_def = len(head) >= 3 and head[1] == "Default"
                     default = r[1] if has_def else ""
                     meaning = r[2] if has_def else (r[1] if len(r) > 1 else "")
