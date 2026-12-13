@@ -458,14 +458,32 @@ func Load(path string) (*Config, error) {
 	return load(path, string(raw))
 }
 
+// LoadForUpdate is Load for "beeircd update": settings this program doesn't
+// know are skipped, as they may be new in the version being installed
+// (which then checks the whole file before it takes over).
+func LoadForUpdate(path string) (*Config, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, &noConfigError{path: path, err: err}
+		}
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return loadOpt(path, string(raw), false)
+}
+
 // load is Load for text that is (or is about to be) the file at path.
 func load(path, text string) (*Config, error) {
+	return loadOpt(path, text, true)
+}
+
+func loadOpt(path, text string, strict bool) (*Config, error) {
 	var c Config
 	meta, err := toml.Decode(text, &c)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	if extra := meta.Undecoded(); len(extra) > 0 {
+	if extra := meta.Undecoded(); strict && len(extra) > 0 {
 		keys := make([]string, len(extra))
 		for i, k := range extra {
 			keys[i] = k.String()

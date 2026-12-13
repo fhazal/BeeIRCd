@@ -94,7 +94,7 @@ func newUpdater(path string, stdout io.Writer) (*updater, error) {
 		return u, fmt.Errorf("can't find this program's file: %w", err)
 	}
 	u.exe = exe
-	cfg, err := config.Load(path)
+	cfg, err := config.LoadForUpdate(path)
 	if err != nil {
 		return u, fmt.Errorf("config: %w", err)
 	}

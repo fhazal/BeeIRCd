@@ -90,6 +90,25 @@ func TestLoadErrors(t *testing.T) {
 	}
 }
 
+// beeircd update runs the old program on a config that may already hold a
+// setting from the new version: it skips it, while Load still refuses it.
+func TestLoadForUpdateSkipsNewSettings(t *testing.T) {
+	p := write(t, good+"\n[[webirc]]\nname = \"bridge\"\npassword = \"0123456789abcdef-bridge\"\nhosts = [\"127.0.0.1\"]\nsome_new_setting = 128\n")
+	if _, err := Load(p); err == nil || !strings.Contains(err.Error(), "unknown setting webirc.some_new_setting") {
+		t.Fatalf("Load: %v", err)
+	}
+	c, err := LoadForUpdate(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.WebIRC) != 1 || c.WebIRC[0].Name != "bridge" {
+		t.Errorf("webirc = %+v", c.WebIRC)
+	}
+	if _, err := LoadForUpdate(write(t, strings.Replace(good, `"0BE"`, `"BEE"`, 1))); err == nil {
+		t.Error("LoadForUpdate let a bad sid through")
+	}
+}
+
 // [channels] hide_lists takes b, e and I; hide_bans counts as b.
 func TestHideListsConfig(t *testing.T) {
 	c, err := Load(write(t, good+"\n[channels]\nhide_lists = \"eI\"\n"))

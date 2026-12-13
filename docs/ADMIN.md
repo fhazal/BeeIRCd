@@ -1890,6 +1890,11 @@ hosts = ["127.0.0.1"]
 clone_mask = 128
 ```
 
+Coming from 1.7.3 or 1.8.0-rc1: add the line right after `beeircd update`,
+then `beeircd rehash`. Those versions don't know the setting, and their
+`beeircd update` refuses a config that has it (fixed in 1.8.1). People
+already connected through the bridge stay through the update.
+
 A bridge that doesn't use WEBIRC (it connects each user straight from its own
 addresses) needs a session exception on its range instead:
 
