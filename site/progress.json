@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T05:40:00+08:00",
+  "updated": "2026-12-14T06:00:00+08:00",
   "gauges": [
     {
       "id": "g-v1",
@@ -22,8 +22,12 @@
     "start": "2026-12-14T05:40:00+08:00",
     "end": "2026-12-16T12:00:00+08:00"
   },
-  "next": "Test phone notifications on an Android phone, then watch 1.8.0 for a few days.",
+  "next": "Watch 1.8.0 on SKINTERNET for a few days.",
   "done": [
+    [
+      "2026-12-14T06:00",
+      "Phone notifications tested on a real Android phone: mentions and private messages arrive, and tapping one opens the chat."
+    ],
     [
       "2026-12-14T05:40",
       "SKINTERNET runs 1.8.0 on both servers: everyone stayed connected, the Discord bridges keep working, and phone notifications are on. Fixed: beeircd update refused a config that already had a setting from the new version."
