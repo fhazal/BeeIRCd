@@ -14,7 +14,7 @@
 </div>
 
 > [!NOTE]
-> **1.7.3 is out**: private chat history on every BeeIRCd server of a network, the last small UnrealIRCd, InspIRCd and Anope 2.0 features, and the IRCv3 drafts for modern apps on by default.
+> **1.8.0 is out**: phone notifications (with [BeeRoom](https://github.com/fhazal/BeeRoom) 1.3.0), IPv6 counted per /64 block, a setting for Discord bridges, and the last Anope 2.0 services options.
 
 ## 🐝 Why BeeIRCd
 
@@ -120,7 +120,7 @@ The full list, with what is planned and what is only an idea, is in [docs/FEATUR
 | **1.7.1** | 60 linking and security fixes | ✅ Released |
 | **1.7.2** | SASL over links, `sasl_server` | ✅ Released |
 | **1.7.3** | Last small UnrealIRCd / InspIRCd features (+c, hidden lists and modes, oper log, security group rules), private chat history | ✅ Released |
-| **1.8** | IPv6 counted per /64 block, `STATS o/m/p/i/z`, `SERVLIST`/`SQUERY`, last Anope 2.0 services options, then push notifications for phones | 🛠️ In progress |
+| **1.8** | IPv6 counted per /64 block, `STATS o/m/p/i/z`, `SERVLIST`/`SQUERY`, last Anope 2.0 services options, then push notifications for phones | ✅ Released |
 | **Later** | Module system | 🔭 Planned |
 
 ## 📦 Installing
