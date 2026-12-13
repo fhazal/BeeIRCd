@@ -17,7 +17,7 @@
   {
    "icon": "hex",
    "title": "[[webirc]] clone_mask",
-   "text": "A gateway block can say how its people are counted. ⚠️ Discord bridges (go-discord-irc, matterbridge) give every bridged user an IPv6 address in one /64, so on 1.8 they share one session limit and new bridged users are refused: before you update, add clone_mask = 128 to the bridge's [[webirc]] block (docs: ADMIN.md, [[webirc]]).",
+   "text": "A gateway block can say how its people are counted. ⚠️ Discord bridges (go-discord-irc, matterbridge) give every bridged user an IPv6 address in one /64, so on 1.8 they share one session limit and new bridged users are refused: right after you update, add clone_mask = 128 to the bridge's [[webirc]] block and run beeircd rehash (1.7.3 and 1.8.0-rc1 refuse to update with it already in the config; people already connected through the bridge stay) (docs: ADMIN.md, [[webirc]]).",
    "docs": "/docs/help/changelog/#v1-8-0",
    "docs_title": "Change log"
   },
